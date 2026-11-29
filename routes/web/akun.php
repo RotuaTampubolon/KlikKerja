@@ -4,6 +4,12 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminTwoFactorController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminUserSanctionController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WorkExperienceController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -21,6 +27,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/daftar/peran', [RoleSelectionController::class, 'show'])->name('role.show');
     Route::post('/daftar/peran', [RoleSelectionController::class, 'store'])->name('role.store');
     Route::post('/keluar', LogoutController::class)->name('logout');
+});
+
+Route::middleware(['auth', 'not.blocked', 'role:seeker'])->group(function () {
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profil/pengalaman', [WorkExperienceController::class, 'store'])
+        ->name('experience.store');
+    Route::put('/profil/pengalaman/{experience}', [WorkExperienceController::class, 'update'])
+        ->can('update', 'experience')
+        ->name('experience.update');
+    Route::delete('/profil/pengalaman/{experience}', [WorkExperienceController::class, 'destroy'])
+        ->can('delete', 'experience')
+        ->name('experience.destroy');
 });
 
 // Area Admin: URL berawalan /admin, nama route berawalan admin.
@@ -50,3 +69,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pengguna/{user}/pulihkan', [AdminUserSanctionController::class, 'restore'])->name('users.restore');
     });
 });
+
+        // /profil untuk semua peran yang sudah memilih. ProfileController yang memilah isinya.
+        Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
+            Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+            Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        });
+
+        // Pengalaman kerja: tetap hanya Pencari Kerja.
+        Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
+            // ... tiga route /profil/pengalaman yang sudah ada, tidak berubah ...
+ });
