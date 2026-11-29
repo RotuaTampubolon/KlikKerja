@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\DashboardController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -37,7 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Area yang hanya boleh dimasuki Admin. auth:admin mengirim tamu ke /admin/masuk,
     // role:admin memastikan perannya (konsisten dengan PRD).
     Route::middleware(['auth:admin', 'role:admin'])->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/keluar', [AdminAuthController::class, 'destroy'])->name('logout');
     });
 });
