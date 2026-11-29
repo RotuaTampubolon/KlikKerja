@@ -14,10 +14,13 @@ use App\Http\Controllers\AccountSettingsController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
-Route::view('/masuk', 'auth.masuk')->name('login');
+Route::view('/masuk', 'auth.masuk')
+    ->middleware('guest')
+    ->name('login');
 
 // Alur Google OAuth.
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
+    ->middleware('guest')
     ->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
     ->name('auth.google.callback');
@@ -91,3 +94,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->middleware('throttle:5,1')
                 ->name('settings.delete');
 });
+
