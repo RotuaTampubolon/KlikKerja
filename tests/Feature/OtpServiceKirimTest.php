@@ -79,7 +79,7 @@ class OtpServiceKirimTest extends TestCase
     {
         $user = $this->buatUser();
 
-        $this->assertDitolak(OtpDitolakException::NOMOR_TIDAK_VALID, fn () => $this->layanan()->kirim($user, '021555123'));
+        $this->assertDitolak(OtpDitolakException::NOMOR_TIDAK_VALID, fn() => $this->layanan()->kirim($user, '021555123'));
 
         $this->assertSame(0, OtpRequest::count());
         $this->assertSame([], $this->pengirim->terkirim);
@@ -90,7 +90,7 @@ class OtpServiceKirimTest extends TestCase
         $user = $this->buatUser();
         $this->layanan()->kirim($user, '081234567890');
 
-        $e = $this->assertDitolak(OtpDitolakException::TERLALU_CEPAT, fn () => $this->layanan()->kirim($user, '081234567890'));
+        $e = $this->assertDitolak(OtpDitolakException::TERLALU_CEPAT, fn() => $this->layanan()->kirim($user, '081234567890'));
 
         $this->assertSame(60, $e->sisaDetik);                                    // waktu beku: sisa tepat 60 detik
         $this->assertSame(1, OtpRequest::count());                               // yang ditolak tidak tersimpan
@@ -111,7 +111,7 @@ class OtpServiceKirimTest extends TestCase
         }
 
         // Permintaan ke-6 ditolak karena KUOTA, bukan karena jeda (jeda sudah terlewati).
-        $this->assertDitolak(OtpDitolakException::KUOTA_HABIS, fn () => $this->layanan()->kirim($user, '081234567890'));
+        $this->assertDitolak(OtpDitolakException::KUOTA_HABIS, fn() => $this->layanan()->kirim($user, '081234567890'));
 
         $this->travel(25)->hours();                                              // 24 jam berlalu
         $this->layanan()->kirim($user, '081234567890');                          // kuota pulih
@@ -130,14 +130,14 @@ class OtpServiceKirimTest extends TestCase
         }
 
         // Akun lain, nomor yang sama tetapi ditulis dengan format berbeda: tetap kena batas.
-        $this->assertDitolak(OtpDitolakException::KUOTA_HABIS, fn () => $this->layanan()->kirim($korban, '+62 812-3456-7890'));
+        $this->assertDitolak(OtpDitolakException::KUOTA_HABIS, fn() => $this->layanan()->kirim($korban, '+62 812-3456-7890'));
     }
 
     public function test_jeda_juga_berlaku_untuk_nomor_yang_sama_lintas_akun(): void
     {
         $this->layanan()->kirim($this->buatUser(), '081234567890');
 
-        $this->assertDitolak(OtpDitolakException::TERLALU_CEPAT, fn () => $this->layanan()->kirim($this->buatUser(), '6281234567890'));
+        $this->assertDitolak(OtpDitolakException::TERLALU_CEPAT, fn() => $this->layanan()->kirim($this->buatUser(), '6281234567890'));
     }
 
     public function test_pengirim_yang_gagal_tidak_menghabiskan_kuota(): void
@@ -157,5 +157,28 @@ class OtpServiceKirimTest extends TestCase
         }
 
         $this->assertSame(0, OtpRequest::count());                               // baris OTP ikut dibatalkan
+    }
+
+    public function test_nomor_yang_sudah_resmi_milik_akun_lain_ditolak_sebelum_otp_dikirim(): void
+    {
+        $pemilik = $this->buatUser();
+        $pemilik->whatsapp_number = '6281234567890';
+        $pemilik->save();
+
+        $this->assertDitolak(OtpDitolakException::NOMOR_TIDAK_DAPAT_DIPAKAI, fn() => $this->layanan()->kirim($this->buatUser(), '0812-3456-7890'));
+
+        $this->assertSame(0, OtpRequest::count());        // tidak ada OTP yang dibuat
+        $this->assertSame([], $this->pengirim->terkirim); // dan tidak ada yang dikirim
+    }
+
+    public function test_pemilik_resmi_nomor_boleh_meminta_otp_untuk_nomornya_sendiri(): void
+    {
+        $user = $this->buatUser();
+        $user->whatsapp_number = '6281234567890';
+        $user->save();
+
+        $this->layanan()->kirim($user, '081234567890');
+
+        $this->assertSame(1, OtpRequest::count());
     }
 }

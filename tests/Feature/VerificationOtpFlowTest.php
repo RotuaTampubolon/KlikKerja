@@ -213,4 +213,16 @@ class VerificationOtpFlowTest extends TestCase
             ->assertSee('sudah terverifikasi')
             ->assertDontSee('Kirim kode');
     }
+
+        public function test_nomor_yang_sudah_milik_akun_lain_ditolak_dengan_pesan_umum(): void
+    {
+        $pemilik = User::factory()->seeker()->create();
+        $pemilik->whatsapp_number = self::NOMOR_BAKU;
+        $pemilik->save();
+
+        $this->actingAs($this->pencariKerja())->post(route('verifikasi.otp.kirim'), ['nomor' => self::NOMOR])
+            ->assertSessionHasErrors(['otp' => 'Nomor ini tidak dapat digunakan. Gunakan nomor WhatsApp lain.']);
+
+        $this->assertSame([], $this->pengirim->terkirim);
+    }
 }

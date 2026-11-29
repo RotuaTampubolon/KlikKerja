@@ -12,6 +12,7 @@ class OtpDitolakException extends RuntimeException
     public const NOMOR_TIDAK_VALID = 'nomor_tidak_valid';     // format nomor salah
     public const TERLALU_CEPAT = 'terlalu_cepat';             // belum lewat jeda 60 detik
     public const KUOTA_HABIS = 'kuota_habis';                 // sudah 5 permintaan dalam 24 jam
+    public const NOMOR_TIDAK_DAPAT_DIPAKAI = 'nomor_tidak_dapat_dipakai'; // nomor sudah resmi milik akun lain
 
     // Alasan saat MEMERIKSA kode yang diketik pengguna.
     public const TIDAK_ADA_PERMINTAAN = 'tidak_ada_permintaan'; // belum pernah meminta kode untuk nomor ini
@@ -48,6 +49,13 @@ class OtpDitolakException extends RuntimeException
     public static function tidakAdaPermintaan(): self
     {
         return new self(self::TIDAK_ADA_PERMINTAAN, 'Belum ada kode untuk nomor ini. Minta kode terlebih dahulu.');
+    }
+
+    // Pesan SENGAJA umum: tidak menyebut "sudah terdaftar", supaya orang tidak bisa menebak-nebak
+    // nomor siapa saja yang menjadi anggota KlikKerja (privasi).
+    public static function nomorTidakDapatDipakai(): self
+    {
+        return new self(self::NOMOR_TIDAK_DAPAT_DIPAKAI, 'Nomor ini tidak dapat digunakan. Gunakan nomor WhatsApp lain.');
     }
 
     public static function kedaluwarsa(): self

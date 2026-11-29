@@ -31,7 +31,18 @@ class OtpService
         if ($nomor === null) {
             throw OtpDitolakException::nomorTidakValid();
         }
+        // Nomor yang SUDAH resmi milik akun lain tidak boleh diverifikasi lagi: kolom users.whatsapp_number
+        // bersifat UNIQUE (satu nomor = satu akun). Ditolak DI SINI, sebelum OTP dikirim, supaya pengguna
+        // tahu sejak awal dan biaya OTP tidak terbuang. Akun pemilik nomor itu sendiri dikecualikan.
+        $dipakaiAkunLain = User::query()
+            ->where('whatsapp_number', $nomor)
+            ->where('id', '!=', $user->id)
+            ->exists();
 
+        if ($dipakaiAkunLain) {
+            throw OtpDitolakException::nomorTidakDapatDipakai();
+        }
+        
         // Semua dalam satu transaksi: kalau pengiriman gagal, baris OTP ikut dibatalkan
         // sehingga permintaan yang gagal tidak menghabiskan kuota pengguna.
         return DB::transaction(function () use ($user, $nomor) {
