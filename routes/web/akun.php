@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminUserSanctionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkExperienceController;
+use App\Http\Controllers\AccountSettingsController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -80,3 +81,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
             // ... tiga route /profil/pengalaman yang sudah ada, tidak berubah ...
  });
+
+        // Pengaturan akun: semua peran yang sudah memilih peran.
+        Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
+            Route::get('/pengaturan', [AccountSettingsController::class, 'show'])->name('settings.show');
+            Route::put('/pengaturan', [AccountSettingsController::class, 'update'])->name('settings.update');
+            // throttle: tindakan serius, batasi percobaan beruntun.
+            Route::post('/pengaturan/hapus-akun', [AccountSettingsController::class, 'requestDeletion'])
+                ->middleware('throttle:5,1')
+                ->name('settings.delete');
+});
