@@ -33,4 +33,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Notification::class);
     }
+
+    public function supportTickets(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(SupportTicket::class);
+}
 }
