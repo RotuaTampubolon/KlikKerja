@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\JobPostingController;
@@ -9,5 +8,19 @@ Route::get('/', function () {
 });
 
 // Modul 3: Lowongan
-Route::get('/lowongan-saya', [JobPostingController::class, 'index'])
-    ->name('job-postings.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/lowongan-saya', [JobPostingController::class, 'index'])
+        ->name('job-postings.index');
+
+    Route::get('/lowongan-saya/buat', [JobPostingController::class, 'create'])
+        ->name('job-postings.create');
+
+    Route::post('/lowongan-saya', [JobPostingController::class, 'store'])
+        ->name('job-postings.store');
+
+    Route::get('/lowongan-saya/{jobPosting}/edit', [JobPostingController::class, 'edit'])
+        ->name('job-postings.edit');
+
+    Route::put('/lowongan-saya/{jobPosting}', [JobPostingController::class, 'update'])
+        ->name('job-postings.update');
+});

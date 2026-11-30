@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -128,6 +127,12 @@
 
                         </div>
 
+                        <div class="mt-4">
+                            <a href="{{ route('job-postings.edit', $job) }}"
+                               class="inline-flex rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-50">
+                                Edit Lowongan
+                            </a>
+                        </div>
                     </article>
                 @endforeach
 

@@ -1,0 +1,732 @@
+[
+    {
+        "district": "Medan Amplas",
+        "district_slug": "medan-amplas",
+        "villages": [
+            {
+                "name": "Amplas",
+                "slug": "medan-amplas-amplas"
+            },
+            {
+                "name": "Bangun Mulia",
+                "slug": "medan-amplas-bangun-mulia"
+            },
+            {
+                "name": "Harjosari I",
+                "slug": "medan-amplas-harjosari-i"
+            },
+            {
+                "name": "Harjosari II",
+                "slug": "medan-amplas-harjosari-ii"
+            },
+            {
+                "name": "Sitirejo II",
+                "slug": "medan-amplas-sitirejo-ii"
+            },
+            {
+                "name": "Sitirejo III",
+                "slug": "medan-amplas-sitirejo-iii"
+            },
+            {
+                "name": "Timbang Deli",
+                "slug": "medan-amplas-timbang-deli"
+            }
+        ]
+    },
+    {
+        "district": "Medan Area",
+        "district_slug": "medan-area",
+        "villages": [
+            {
+                "name": "Kota Matsum I",
+                "slug": "medan-area-kota-matsum-i"
+            },
+            {
+                "name": "Kota Matsum II",
+                "slug": "medan-area-kota-matsum-ii"
+            },
+            {
+                "name": "Kota Matsum IV",
+                "slug": "medan-area-kota-matsum-iv"
+            },
+            {
+                "name": "Pandau Hulu II",
+                "slug": "medan-area-pandau-hulu-ii"
+            },
+            {
+                "name": "Pasar Merah Timur",
+                "slug": "medan-area-pasar-merah-timur"
+            },
+            {
+                "name": "S. Rengas Permata",
+                "slug": "medan-area-s-rengas-permata"
+            },
+            {
+                "name": "Sei Rengas II",
+                "slug": "medan-area-sei-rengas-ii"
+            },
+            {
+                "name": "Sukaramai I",
+                "slug": "medan-area-sukaramai-i"
+            },
+            {
+                "name": "Sukaramai II",
+                "slug": "medan-area-sukaramai-ii"
+            },
+            {
+                "name": "Tegal Sari I",
+                "slug": "medan-area-tegal-sari-i"
+            },
+            {
+                "name": "Tegal Sari II",
+                "slug": "medan-area-tegal-sari-ii"
+            },
+            {
+                "name": "Tegal Sari III",
+                "slug": "medan-area-tegal-sari-iii"
+            }
+        ]
+    },
+    {
+        "district": "Medan Barat",
+        "district_slug": "medan-barat",
+        "villages": [
+            {
+                "name": "Glugur Kota",
+                "slug": "medan-barat-glugur-kota"
+            },
+            {
+                "name": "Karang Berombak",
+                "slug": "medan-barat-karang-berombak"
+            },
+            {
+                "name": "Kesawan",
+                "slug": "medan-barat-kesawan"
+            },
+            {
+                "name": "Pulo Brayan Kota",
+                "slug": "medan-barat-pulo-brayan-kota"
+            },
+            {
+                "name": "Sei Agul",
+                "slug": "medan-barat-sei-agul"
+            },
+            {
+                "name": "Silalas",
+                "slug": "medan-barat-silalas"
+            }
+        ]
+    },
+    {
+        "district": "Medan Baru",
+        "district_slug": "medan-baru",
+        "villages": [
+            {
+                "name": "Babura",
+                "slug": "medan-baru-babura"
+            },
+            {
+                "name": "Darat",
+                "slug": "medan-baru-darat"
+            },
+            {
+                "name": "Merdeka",
+                "slug": "medan-baru-merdeka"
+            },
+            {
+                "name": "Padang Bulan",
+                "slug": "medan-baru-padang-bulan"
+            },
+            {
+                "name": "Petisah Hulu",
+                "slug": "medan-baru-petisah-hulu"
+            },
+            {
+                "name": "Titi Rante",
+                "slug": "medan-baru-titi-rante"
+            }
+        ]
+    },
+    {
+        "district": "Medan Belawan",
+        "district_slug": "medan-belawan",
+        "villages": [
+            {
+                "name": "Bagan Deli",
+                "slug": "medan-belawan-bagan-deli"
+            },
+            {
+                "name": "Belawan Bahagia",
+                "slug": "medan-belawan-belawan-bahagia"
+            },
+            {
+                "name": "Belawan Bahari",
+                "slug": "medan-belawan-belawan-bahari"
+            },
+            {
+                "name": "Belawan I",
+                "slug": "medan-belawan-belawan-i"
+            },
+            {
+                "name": "Belawan II",
+                "slug": "medan-belawan-belawan-ii"
+            },
+            {
+                "name": "Belawan Sicanang",
+                "slug": "medan-belawan-belawan-sicanang"
+            }
+        ]
+    },
+    {
+        "district": "Medan Deli",
+        "district_slug": "medan-deli",
+        "villages": [
+            {
+                "name": "Kota Bangun",
+                "slug": "medan-deli-kota-bangun"
+            },
+            {
+                "name": "Mabar",
+                "slug": "medan-deli-mabar"
+            },
+            {
+                "name": "Mabar Hilir",
+                "slug": "medan-deli-mabar-hilir"
+            },
+            {
+                "name": "Tanjung Mulia",
+                "slug": "medan-deli-tanjung-mulia"
+            },
+            {
+                "name": "Tanjung Mulia Hilir",
+                "slug": "medan-deli-tanjung-mulia-hilir"
+            },
+            {
+                "name": "Titipapan",
+                "slug": "medan-deli-titipapan"
+            }
+        ]
+    },
+    {
+        "district": "Medan Denai",
+        "district_slug": "medan-denai",
+        "villages": [
+            {
+                "name": "Binjai",
+                "slug": "medan-denai-binjai"
+            },
+            {
+                "name": "Denai",
+                "slug": "medan-denai-denai"
+            },
+            {
+                "name": "Medan Tenggara",
+                "slug": "medan-denai-medan-tenggara"
+            },
+            {
+                "name": "Tegal Sari Mandala I",
+                "slug": "medan-denai-tegal-sari-mandala-i"
+            },
+            {
+                "name": "Tegal Sari Mandala II",
+                "slug": "medan-denai-tegal-sari-mandala-ii"
+            },
+            {
+                "name": "Tegal Sari Mandala III",
+                "slug": "medan-denai-tegal-sari-mandala-iii"
+            }
+        ]
+    },
+    {
+        "district": "Medan Helvetia",
+        "district_slug": "medan-helvetia",
+        "villages": [
+            {
+                "name": "Cinta Damai",
+                "slug": "medan-helvetia-cinta-damai"
+            },
+            {
+                "name": "Dwi Kora",
+                "slug": "medan-helvetia-dwi-kora"
+            },
+            {
+                "name": "Helvetia",
+                "slug": "medan-helvetia-helvetia"
+            },
+            {
+                "name": "Helvetia Tengah",
+                "slug": "medan-helvetia-helvetia-tengah"
+            },
+            {
+                "name": "Helvetia Timur",
+                "slug": "medan-helvetia-helvetia-timur"
+            },
+            {
+                "name": "Sei Sikambing C II",
+                "slug": "medan-helvetia-sei-sikambing-c-ii"
+            },
+            {
+                "name": "Tanjung Gusta",
+                "slug": "medan-helvetia-tanjung-gusta"
+            }
+        ]
+    },
+    {
+        "district": "Medan Johor",
+        "district_slug": "medan-johor",
+        "villages": [
+            {
+                "name": "Gedung Johor",
+                "slug": "medan-johor-gedung-johor"
+            },
+            {
+                "name": "Kedai Durian",
+                "slug": "medan-johor-kedai-durian"
+            },
+            {
+                "name": "Kwala Bekala",
+                "slug": "medan-johor-kwala-bekala"
+            },
+            {
+                "name": "Pangkalan Masyhur",
+                "slug": "medan-johor-pangkalan-masyhur"
+            },
+            {
+                "name": "Suka Maju",
+                "slug": "medan-johor-suka-maju"
+            },
+            {
+                "name": "Titi Kuning",
+                "slug": "medan-johor-titi-kuning"
+            }
+        ]
+    },
+    {
+        "district": "Medan Kota",
+        "district_slug": "medan-kota",
+        "villages": [
+            {
+                "name": "Kotamatsum III",
+                "slug": "medan-kota-kotamatsum-iii"
+            },
+            {
+                "name": "Masjid",
+                "slug": "medan-kota-masjid"
+            },
+            {
+                "name": "Pandau Hulu I",
+                "slug": "medan-kota-pandau-hulu-i"
+            },
+            {
+                "name": "Pasar Baru",
+                "slug": "medan-kota-pasar-baru"
+            },
+            {
+                "name": "Pasar Merah Barat",
+                "slug": "medan-kota-pasar-merah-barat"
+            },
+            {
+                "name": "Pusat Pasar",
+                "slug": "medan-kota-pusat-pasar"
+            },
+            {
+                "name": "Sei Rengas I",
+                "slug": "medan-kota-sei-rengas-i"
+            },
+            {
+                "name": "Sitirejo I",
+                "slug": "medan-kota-sitirejo-i"
+            },
+            {
+                "name": "Sudirejo I",
+                "slug": "medan-kota-sudirejo-i"
+            },
+            {
+                "name": "Sudirejo II",
+                "slug": "medan-kota-sudirejo-ii"
+            },
+            {
+                "name": "Teladan Barat",
+                "slug": "medan-kota-teladan-barat"
+            },
+            {
+                "name": "Teladan Timur",
+                "slug": "medan-kota-teladan-timur"
+            }
+        ]
+    },
+    {
+        "district": "Medan Labuhan",
+        "district_slug": "medan-labuhan",
+        "villages": [
+            {
+                "name": "Besar",
+                "slug": "medan-labuhan-besar"
+            },
+            {
+                "name": "Martubung",
+                "slug": "medan-labuhan-martubung"
+            },
+            {
+                "name": "Nelayan Indah",
+                "slug": "medan-labuhan-nelayan-indah"
+            },
+            {
+                "name": "Pekan Labuhan",
+                "slug": "medan-labuhan-pekan-labuhan"
+            },
+            {
+                "name": "Sei Mati",
+                "slug": "medan-labuhan-sei-mati"
+            },
+            {
+                "name": "Tangkahan",
+                "slug": "medan-labuhan-tangkahan"
+            }
+        ]
+    },
+    {
+        "district": "Medan Maimun",
+        "district_slug": "medan-maimun",
+        "villages": [
+            {
+                "name": "Aur",
+                "slug": "medan-maimun-aur"
+            },
+            {
+                "name": "Hamdan",
+                "slug": "medan-maimun-hamdan"
+            },
+            {
+                "name": "Jati",
+                "slug": "medan-maimun-jati"
+            },
+            {
+                "name": "Kampung Baru",
+                "slug": "medan-maimun-kampung-baru"
+            },
+            {
+                "name": "Sei Mati",
+                "slug": "medan-maimun-sei-mati"
+            },
+            {
+                "name": "Sukaraja",
+                "slug": "medan-maimun-sukaraja"
+            }
+        ]
+    },
+    {
+        "district": "Medan Marelan",
+        "district_slug": "medan-marelan",
+        "villages": [
+            {
+                "name": "Labuhan Deli",
+                "slug": "medan-marelan-labuhan-deli"
+            },
+            {
+                "name": "Paya Pasir",
+                "slug": "medan-marelan-paya-pasir"
+            },
+            {
+                "name": "Rengas Pulau",
+                "slug": "medan-marelan-rengas-pulau"
+            },
+            {
+                "name": "Tanah Enam Ratus",
+                "slug": "medan-marelan-tanah-enam-ratus"
+            },
+            {
+                "name": "Terjun",
+                "slug": "medan-marelan-terjun"
+            }
+        ]
+    },
+    {
+        "district": "Medan Perjuangan",
+        "district_slug": "medan-perjuangan",
+        "villages": [
+            {
+                "name": "Pahlawan",
+                "slug": "medan-perjuangan-pahlawan"
+            },
+            {
+                "name": "Pandau Hilir",
+                "slug": "medan-perjuangan-pandau-hilir"
+            },
+            {
+                "name": "Sei Kera Hilir I",
+                "slug": "medan-perjuangan-sei-kera-hilir-i"
+            },
+            {
+                "name": "Sei Kera Hilir II",
+                "slug": "medan-perjuangan-sei-kera-hilir-ii"
+            },
+            {
+                "name": "Sei Kera Hulu",
+                "slug": "medan-perjuangan-sei-kera-hulu"
+            },
+            {
+                "name": "Sidorame Barat I",
+                "slug": "medan-perjuangan-sidorame-barat-i"
+            },
+            {
+                "name": "Sidorame Barat II",
+                "slug": "medan-perjuangan-sidorame-barat-ii"
+            },
+            {
+                "name": "Sidorame Timur",
+                "slug": "medan-perjuangan-sidorame-timur"
+            },
+            {
+                "name": "Tegalrejo",
+                "slug": "medan-perjuangan-tegalrejo"
+            }
+        ]
+    },
+    {
+        "district": "Medan Petisah",
+        "district_slug": "medan-petisah",
+        "villages": [
+            {
+                "name": "Petisah Tengah",
+                "slug": "medan-petisah-petisah-tengah"
+            },
+            {
+                "name": "Sei Putih Barat",
+                "slug": "medan-petisah-sei-putih-barat"
+            },
+            {
+                "name": "Sei Putih Tengah",
+                "slug": "medan-petisah-sei-putih-tengah"
+            },
+            {
+                "name": "Sei Putih Timur I",
+                "slug": "medan-petisah-sei-putih-timur-i"
+            },
+            {
+                "name": "Sei Putih Timur II",
+                "slug": "medan-petisah-sei-putih-timur-ii"
+            },
+            {
+                "name": "Sei Sikambing D",
+                "slug": "medan-petisah-sei-sikambing-d"
+            },
+            {
+                "name": "Sekip",
+                "slug": "medan-petisah-sekip"
+            }
+        ]
+    },
+    {
+        "district": "Medan Polonia",
+        "district_slug": "medan-polonia",
+        "villages": [
+            {
+                "name": "Anggrung",
+                "slug": "medan-polonia-anggrung"
+            },
+            {
+                "name": "Madras Hulu",
+                "slug": "medan-polonia-madras-hulu"
+            },
+            {
+                "name": "Polonia",
+                "slug": "medan-polonia-polonia"
+            },
+            {
+                "name": "Sari Rejo",
+                "slug": "medan-polonia-sari-rejo"
+            },
+            {
+                "name": "Suka Damai",
+                "slug": "medan-polonia-suka-damai"
+            }
+        ]
+    },
+    {
+        "district": "Medan Selayang",
+        "district_slug": "medan-selayang",
+        "villages": [
+            {
+                "name": "Asam Kumbang",
+                "slug": "medan-selayang-asam-kumbang"
+            },
+            {
+                "name": "Beringin",
+                "slug": "medan-selayang-beringin"
+            },
+            {
+                "name": "P Bulan Selayang I",
+                "slug": "medan-selayang-p-bulan-selayang-i"
+            },
+            {
+                "name": "P Bulan Selayang II",
+                "slug": "medan-selayang-p-bulan-selayang-ii"
+            },
+            {
+                "name": "Sempakata",
+                "slug": "medan-selayang-sempakata"
+            },
+            {
+                "name": "Tanjungsari",
+                "slug": "medan-selayang-tanjungsari"
+            }
+        ]
+    },
+    {
+        "district": "Medan Sunggal",
+        "district_slug": "medan-sunggal",
+        "villages": [
+            {
+                "name": "Babura Sunggal",
+                "slug": "medan-sunggal-babura-sunggal"
+            },
+            {
+                "name": "Lalang",
+                "slug": "medan-sunggal-lalang"
+            },
+            {
+                "name": "Sei Sikambing B",
+                "slug": "medan-sunggal-sei-sikambing-b"
+            },
+            {
+                "name": "Simpang Tanjung",
+                "slug": "medan-sunggal-simpang-tanjung"
+            },
+            {
+                "name": "Sunggal",
+                "slug": "medan-sunggal-sunggal"
+            },
+            {
+                "name": "Tanjung Rejo",
+                "slug": "medan-sunggal-tanjung-rejo"
+            }
+        ]
+    },
+    {
+        "district": "Medan Tembung",
+        "district_slug": "medan-tembung",
+        "villages": [
+            {
+                "name": "Bandar Selamat",
+                "slug": "medan-tembung-bandar-selamat"
+            },
+            {
+                "name": "Bantan",
+                "slug": "medan-tembung-bantan"
+            },
+            {
+                "name": "Bantan Timur",
+                "slug": "medan-tembung-bantan-timur"
+            },
+            {
+                "name": "Indra Kasih",
+                "slug": "medan-tembung-indra-kasih"
+            },
+            {
+                "name": "Sidorejo",
+                "slug": "medan-tembung-sidorejo"
+            },
+            {
+                "name": "Sidorejo Hilir",
+                "slug": "medan-tembung-sidorejo-hilir"
+            },
+            {
+                "name": "Tembung",
+                "slug": "medan-tembung-tembung"
+            }
+        ]
+    },
+    {
+        "district": "Medan Timur",
+        "district_slug": "medan-timur",
+        "villages": [
+            {
+                "name": "Durian",
+                "slug": "medan-timur-durian"
+            },
+            {
+                "name": "Gaharu",
+                "slug": "medan-timur-gaharu"
+            },
+            {
+                "name": "Gang Buntu",
+                "slug": "medan-timur-gang-buntu"
+            },
+            {
+                "name": "Glugur Darat I",
+                "slug": "medan-timur-glugur-darat-i"
+            },
+            {
+                "name": "Glugur Darat II",
+                "slug": "medan-timur-glugur-darat-ii"
+            },
+            {
+                "name": "P Berayan Bengkel",
+                "slug": "medan-timur-p-berayan-bengkel"
+            },
+            {
+                "name": "P Berayan Darat I",
+                "slug": "medan-timur-p-berayan-darat-i"
+            },
+            {
+                "name": "P Berayan Darat II",
+                "slug": "medan-timur-p-berayan-darat-ii"
+            },
+            {
+                "name": "PB Bengkel Baru",
+                "slug": "medan-timur-pb-bengkel-baru"
+            },
+            {
+                "name": "Perintis",
+                "slug": "medan-timur-perintis"
+            },
+            {
+                "name": "Sidodadi",
+                "slug": "medan-timur-sidodadi"
+            }
+        ]
+    },
+    {
+        "district": "Medan Tuntungan",
+        "district_slug": "medan-tuntungan",
+        "villages": [
+            {
+                "name": "Baru Ladang Bambu",
+                "slug": "medan-tuntungan-baru-ladang-bambu"
+            },
+            {
+                "name": "Kemenangan Tani",
+                "slug": "medan-tuntungan-kemenangan-tani"
+            },
+            {
+                "name": "Laucih",
+                "slug": "medan-tuntungan-laucih"
+            },
+            {
+                "name": "Mangga",
+                "slug": "medan-tuntungan-mangga"
+            },
+            {
+                "name": "Namo Gajah",
+                "slug": "medan-tuntungan-namo-gajah"
+            },
+            {
+                "name": "Sidomulyo",
+                "slug": "medan-tuntungan-sidomulyo"
+            },
+            {
+                "name": "Simalingkar B",
+                "slug": "medan-tuntungan-simalingkar-b"
+            },
+            {
+                "name": "Simpang Selayang",
+                "slug": "medan-tuntungan-simpang-selayang"
+            },
+            {
+                "name": "Tanjung Selamat",
+                "slug": "medan-tuntungan-tanjung-selamat"
+            }
+        ]
+    }
+]
