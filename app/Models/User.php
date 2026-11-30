@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Enums\VerificationStatus;
 
 // FILLABLE = daftar kolom yang BOLEH diisi sekaligus lewat User::create([...])
 // atau $user->fill([...]). Kolom di luar daftar ini diabaikan (perlindungan
@@ -57,7 +58,10 @@ class User extends Authenticatable
             // Nilai NULL tetap NULL (belum memilih peran). Mengisi nilai di luar
             // enum, misalnya 'admin', akan menimbulkan error ValueError.
             'role' => Role::class,
+            // 'unverified' dst. di database -> objek enum VerificationStatus.
+            'verification_status' => VerificationStatus::class,
         ];
+        
     }
 
     // Sisi lawan dari belongsTo: satu user punya satu profil Pencari Kerja.
