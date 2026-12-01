@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\ProfileController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
@@ -42,4 +43,22 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(
     Route::delete('/profil/pengalaman/{experience}', [WorkExperienceController::class, 'destroy'])
         ->name('experience.destroy')
         ->middleware('can:delete,experience');
+});
+
+// Area Admin: URL berawalan /admin, nama route berawalan admin.
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Halaman khusus tamu. throttle:5,1 = maksimal 5 percobaan login per menit per IP.
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('/masuk', [AdminAuthController::class, 'create'])->name('login');
+        Route::post('/masuk', [AdminAuthController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('login.store');
+    });
+
+    // Area yang hanya boleh dimasuki Admin. auth:admin mengirim tamu ke /admin/masuk,
+    // role:admin memastikan perannya (konsisten dengan PRD).
+    Route::middleware(['auth:admin', 'role:admin'])->group(function () {
+        Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::post('/keluar', [AdminAuthController::class, 'destroy'])->name('logout');
+    });
 });
