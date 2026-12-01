@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id',
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class JobPosting extends Model
 {
     /**
-     * Get the employer who owns the job posting.
+     * Pemberi kerja pemilik lowongan.
      */
     public function user(): BelongsTo
     {
@@ -38,7 +39,7 @@ class JobPosting extends Model
     }
 
     /**
-     * Get the category of the job posting.
+     * Kategori lowongan.
      */
     public function category(): BelongsTo
     {
@@ -46,10 +47,19 @@ class JobPosting extends Model
     }
 
     /**
-     * Get the region of the job posting.
+     * Wilayah lowongan.
      */
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
+    }
+
+    /**
+     * Daftar lamaran yang masuk ke lowongan ini.
+     * applications.job_id mengacu ke job_postings.id.
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class, 'job_id');
     }
 }
