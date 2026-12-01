@@ -1,7 +1,8 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\JobPostingController;
 use App\Http\Controllers\RegionController;
+use App\Http\Controllers\EmployerProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,3 +34,14 @@ Route::middleware(['auth', 'not.blocked', 'role:employer', 'identity.verified'])
     Route::put('/lowongan-saya/{jobPosting}', [JobPostingController::class, 'update'])
         ->name('job-postings.update');
 });
+
+
+// Profil Pemberi Kerja
+Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:employer'])
+    ->group(function () {
+        Route::get('/profil', [EmployerProfileController::class, 'show'])
+            ->name('profile.show');
+
+        Route::put('/profil', [EmployerProfileController::class, 'update'])
+            ->name('profile.update');
+    });
