@@ -4,12 +4,11 @@ namespace App\Enums;
 
 enum NotificationType: string
 {
-    case NewApplication = 'new_application';
-    case ApplicationSeen = 'application_seen';
-    case ApplicationAccepted = 'application_accepted';
-    case ApplicationRejected = 'application_rejected';
-    case VerificationResult = 'verification_result';
-    case Warning = 'warning';
-    case Sanction = 'sanction';
-    case ModerationAction = 'moderation_action';
+    case NewApplication = 'new_application';             // Lamaran baru
+    case ApplicationSeen = 'application_seen';           // Status jadi Dilihat
+    case ApplicationAccepted = 'application_accepted';   // Lamaran diterima
+    case ApplicationRejected = 'application_rejected';   // Lamaran ditolak
+    case VerificationResult = 'verification_result';     // Hasil verifikasi
+    case Sanction = 'sanction';                          // Peringatan atau sanksi
+    case Moderation = 'moderation';                      // Tindakan moderasi
 }
