@@ -15,7 +15,7 @@ class JobPostingTest extends TestCase
 
     public function test_authenticated_user_can_view_job_posting_index(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
 
         $response = $this->actingAs($user)->get('/lowongan-saya');
 
@@ -25,7 +25,7 @@ class JobPostingTest extends TestCase
 
     public function test_authenticated_user_can_view_create_job_posting_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
 
         $response = $this->actingAs($user)->get('/lowongan-saya/buat');
 
@@ -51,7 +51,7 @@ class JobPostingTest extends TestCase
 
     public function test_authenticated_user_can_store_job_posting(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $response = $this->actingAs($user)
@@ -74,7 +74,7 @@ class JobPostingTest extends TestCase
 
     public function test_job_posting_with_zero_wage_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -92,7 +92,7 @@ class JobPostingTest extends TestCase
 
     public function test_job_posting_with_zero_worker_count_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -110,7 +110,7 @@ class JobPostingTest extends TestCase
 
     public function test_job_posting_with_past_work_date_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -131,7 +131,7 @@ class JobPostingTest extends TestCase
      */
     public function test_job_posting_with_end_time_before_start_time_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -153,7 +153,7 @@ class JobPostingTest extends TestCase
      */
     public function test_job_posting_with_invalid_job_type_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -174,7 +174,7 @@ class JobPostingTest extends TestCase
      */
     public function test_job_posting_with_invalid_wage_unit_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -191,7 +191,7 @@ class JobPostingTest extends TestCase
     }
     public function test_job_posting_with_invalid_payment_method_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -208,7 +208,7 @@ class JobPostingTest extends TestCase
     }
     public function test_job_posting_with_invalid_payment_time_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -226,7 +226,7 @@ class JobPostingTest extends TestCase
 
     public function test_job_posting_without_location_detail_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -245,7 +245,7 @@ class JobPostingTest extends TestCase
 
     public function test_job_posting_without_description_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -263,7 +263,7 @@ class JobPostingTest extends TestCase
 
     public function test_authenticated_user_can_view_edit_job_posting_form(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -285,7 +285,7 @@ class JobPostingTest extends TestCase
 
     public function test_authenticated_user_can_update_own_job_posting(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
@@ -318,8 +318,8 @@ class JobPostingTest extends TestCase
 
     public function test_user_cannot_view_edit_form_for_another_users_job_posting(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = User::factory()->employer()->identityVerified()->create();
+        $otherUser = User::factory()->employer()->identityVerified()->create();
 
         [$category, $region] = $this->createCategoryAndRegion();
         $data = $this->validJobPostingData($category, $region);
@@ -340,8 +340,8 @@ class JobPostingTest extends TestCase
 
     public function test_user_cannot_update_another_users_job_posting(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = User::factory()->employer()->identityVerified()->create();
+        $otherUser = User::factory()->employer()->identityVerified()->create();
 
         [$category, $region] = $this->createCategoryAndRegion();
         $data = $this->validJobPostingData($category, $region);

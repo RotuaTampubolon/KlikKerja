@@ -1,3 +1,4 @@
+﻿
 <?php
 
 use App\Http\Controllers\JobPostingController;
@@ -7,8 +8,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Route modul Akun (Anggota 1).
+require __DIR__.'/web/akun.php';
+
 // Modul 3: Lowongan
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not.blocked', 'role:employer', 'identity.verified'])->group(function () {
     Route::get('/lowongan-saya', [JobPostingController::class, 'index'])
         ->name('job-postings.index');
 
