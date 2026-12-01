@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -91,28 +90,77 @@
                         @enderror
                     </div>
 
-                    {{-- Wilayah --}}
+                    {{-- Wilayah Bertingkat --}}
                     <div>
-                        <label for="region_id" class="mb-1 block font-medium">
+                        <label class="mb-2 block font-medium">
                             Wilayah Pekerjaan <span class="text-red-600">*</span>
                         </label>
 
-                        <select id="region_id" name="region_id"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Wilayah --</option>
+                        {{-- Provinsi --}}
+                        <div class="mb-3">
+                            <label for="province" class="mb-1 block text-sm text-gray-600">
+                                Provinsi
+                            </label>
 
-                            @foreach ($regions as $region)
-                                <option value="{{ $region->id }}"
-                                    {{ old('region_id') == $region->id ? 'selected' : '' }}>
-                                    {{ $region->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            <select id="province"
+                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
+                                    required>
+                                <option value="">-- Pilih Provinsi --</option>
+                            </select>
+                        </div>
+
+                        {{-- Kabupaten/Kota --}}
+                        <div class="mb-3">
+                            <label for="regency" class="mb-1 block text-sm text-gray-600">
+                                Kabupaten/Kota
+                            </label>
+
+                            <select id="regency"
+                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
+                                    disabled>
+                                <option value="">-- Pilih Kabupaten/Kota --</option>
+                            </select>
+                        </div>
+
+                        {{-- Kecamatan --}}
+                        <div class="mb-3">
+                            <label for="district" class="mb-1 block text-sm text-gray-600">
+                                Kecamatan
+                            </label>
+
+                            <select id="district"
+                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
+                                    disabled>
+                                <option value="">-- Pilih Kecamatan --</option>
+                            </select>
+                        </div>
+
+                        {{-- Desa/Kelurahan --}}
+                        <div>
+                            <label for="village" class="mb-1 block text-sm text-gray-600">
+                                Desa/Kelurahan
+                            </label>
+
+                            <select id="village"
+                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
+                                    disabled>
+                                <option value="">-- Pilih Desa/Kelurahan --</option>
+                            </select>
+                        </div>
+
+                        {{-- ID wilayah yang dikirim ke controller --}}
+                        <input type="hidden" id="region_id" name="region_id"
+                               value="{{ old('region_id') }}">
+
+                        <p class="mt-2 text-sm text-gray-500">
+                            Pilih wilayah secara berurutan. Pilihan wilayah terakhir akan digunakan.
+                        </p>
 
                         @error('region_id')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
+
+                        <p id="region-error" class="mt-1 hidden text-sm text-red-600"></p>
                     </div>
 
                     {{-- Deskripsi --}}
@@ -395,6 +443,197 @@
         </form>
 
     </main>
+
+    {{-- Script Dropdown Wilayah Bertingkat --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const provinceSelect = document.getElementById('province');
+            const regencySelect = document.getElementById('regency');
+            const districtSelect = document.getElementById('district');
+            const villageSelect = document.getElementById('village');
+            const regionIdInput = document.getElementById('region_id');
+            const regionError = document.getElementById('region-error');
+
+            const selects = [
+                provinceSelect,
+                regencySelect,
+                districtSelect,
+                villageSelect
+            ];
+
+            function resetSelect(select, placeholder) {
+                select.innerHTML = '';
+                select.add(new Option(placeholder, ''));
+                select.value = '';
+                select.disabled = true;
+            }
+
+            function populateSelect(select, regions, placeholder) {
+                resetSelect(select, placeholder);
+
+                regions.forEach(region => {
+                    select.add(new Option(region.name, region.id));
+                });
+
+                select.disabled = regions.length === 0;
+            }
+
+            async function fetchRegions(parentId = null) {
+                const url = parentId
+                    ? `/wilayah/${parentId}`
+                    : '/wilayah';
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data wilayah.');
+                }
+
+                const result = await response.json();
+
+                return result.data;
+            }
+
+            function clearRegionError() {
+                regionError.textContent = '';
+                regionError.classList.add('hidden');
+            }
+
+            function showRegionError(message) {
+                regionError.textContent = message;
+                regionError.classList.remove('hidden');
+            }
+
+            // Saat pilihan berubah, kosongkan pilihan di tingkat bawah.
+            function clearBelow(level) {
+                for (let i = level + 1; i < selects.length; i++) {
+                    resetSelect(selects[i], selects[i].options[0].text);
+                }
+            }
+
+            function updateRegionId(select) {
+                regionIdInput.value = select.value || '';
+            }
+
+            provinceSelect.addEventListener('change', async function () {
+                clearBelow(0);
+                updateRegionId(provinceSelect);
+                clearRegionError();
+
+                if (!provinceSelect.value) {
+                    return;
+                }
+
+                try {
+                    const regions = await fetchRegions(provinceSelect.value);
+                    populateSelect(regencySelect, regions, '-- Pilih Kabupaten/Kota --');
+                } catch (error) {
+                    showRegionError(error.message);
+                }
+            });
+
+            regencySelect.addEventListener('change', async function () {
+                clearBelow(1);
+                updateRegionId(regencySelect);
+                clearRegionError();
+
+                if (!regencySelect.value) {
+                    return;
+                }
+
+                try {
+                    const regions = await fetchRegions(regencySelect.value);
+                    populateSelect(districtSelect, regions, '-- Pilih Kecamatan --');
+                } catch (error) {
+                    showRegionError(error.message);
+                }
+            });
+
+            districtSelect.addEventListener('change', async function () {
+                clearBelow(2);
+                updateRegionId(districtSelect);
+                clearRegionError();
+
+                if (!districtSelect.value) {
+                    return;
+                }
+
+                try {
+                    const regions = await fetchRegions(districtSelect.value);
+                    populateSelect(villageSelect, regions, '-- Pilih Desa/Kelurahan --');
+                } catch (error) {
+                    showRegionError(error.message);
+                }
+            });
+
+            villageSelect.addEventListener('change', function () {
+                updateRegionId(villageSelect);
+                clearRegionError();
+            });
+
+            // Mengambil data provinsi saat halaman dibuka.
+            try {
+                const provinces = await fetchRegions();
+                populateSelect(provinceSelect, provinces, '-- Pilih Provinsi --');
+
+                // Mengembalikan pilihan wilayah jika form sebelumnya gagal validasi.
+                const oldRegionId = regionIdInput.value;
+
+                if (oldRegionId) {
+                    async function findRegionPath(regions, targetId, path = []) {
+                        for (const region of regions) {
+                            const currentPath = [...path, region];
+
+                            if (String(region.id) === String(targetId)) {
+                                return currentPath;
+                            }
+
+                            const children = await fetchRegions(region.id);
+
+                            const result = await findRegionPath(
+                                children,
+                                targetId,
+                                currentPath
+                            );
+
+                            if (result) {
+                                return result;
+                            }
+                        }
+
+                        return null;
+                    }
+
+                    const path = await findRegionPath(provinces, oldRegionId);
+
+                    if (path) {
+                        provinceSelect.value = path[0].id;
+
+                        if (path.length > 1) {
+                            const regencies = await fetchRegions(path[0].id);
+                            populateSelect(regencySelect, regencies, '-- Pilih Kabupaten/Kota --');
+                            regencySelect.value = path[1].id;
+                        }
+
+                        if (path.length > 2) {
+                            const districts = await fetchRegions(path[1].id);
+                            populateSelect(districtSelect, districts, '-- Pilih Kecamatan --');
+                            districtSelect.value = path[2].id;
+                        }
+
+                        if (path.length > 3) {
+                            const villages = await fetchRegions(path[2].id);
+                            populateSelect(villageSelect, villages, '-- Pilih Desa/Kelurahan --');
+                            villageSelect.value = path[3].id;
+                        }
+                    }
+                }
+            } catch (error) {
+                showRegionError('Data wilayah gagal dimuat. Silakan refresh halaman.');
+                console.error(error);
+            }
+        });
+    </script>
 
 </body>
 </html>

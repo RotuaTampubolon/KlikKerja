@@ -1,12 +1,17 @@
-﻿
-<?php
+﻿<?php
 
 use App\Http\Controllers\JobPostingController;
+use App\Http\Controllers\RegionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// API Wilayah bertingkat (Provinsi -> Kabupaten/Kota -> Kecamatan -> Desa/Kelurahan)
+Route::get('/wilayah/{parent?}', [RegionController::class, 'index'])
+    ->where('parent', '[0-9]+')
+    ->name('regions.index');
 
 // Route modul Akun (Anggota 1).
 require __DIR__.'/web/akun.php';
