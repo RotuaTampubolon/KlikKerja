@@ -8,6 +8,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Route modul Akun (Anggota 1). Setiap anggota punya file sendiri di routes/web/.
+require __DIR__.'/web/akun.php';
+
+// Sementara: route tiket dari draf awal Anggota 4. Akan dipindah ke
+// routes/web/lamaran.php dan disesuaikan dengan endpoint panduan di Tahap 6.
 Route::middleware('auth')->group(function () {
     Route::get('/support-tickets', [SupportTicketController::class, 'index'])
         ->name('support-tickets.index');
