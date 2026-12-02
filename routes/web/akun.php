@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WorkExperienceController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
