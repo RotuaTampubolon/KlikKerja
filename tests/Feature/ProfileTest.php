@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Enums\AccountType;
 
 class ProfileTest extends TestCase
 {
@@ -65,10 +66,65 @@ class ProfileTest extends TestCase
         $this->actingAs($sudah)->get('/profil')->assertSee('Terverifikasi');
     }
 
-    public function test_pemberi_kerja_tidak_bisa_membuka_profil_pencari(): void
+    public function test_pemberi_kerja_membuka_halaman_profil_usaha(): void
+    {
+        
+        $user = User::factory()->employer()->create();
+
+        $this->actingAs($user, 'web')
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee('Jenis akun');
+
+        // Membuka halaman TIDAK membuat baris: profil baru lahir saat disimpan.
+        $this->assertDatabaseMissing('employer_profiles', ['user_id' => $user->id]);
+    }
+
+    public function test_pemberi_kerja_menyimpan_profil(): void
+    {
+        $user = User::factory()->employer()->create();
+        $type = AccountType::cases()[0];
+
+        $this->actingAs($user, 'web')
+            ->put('/profil', [
+                'account_type' => $type->value,
+                'display_name' => 'Warung Bu Sari',
+                'additional_info' => 'Butuh kurir harian',
+            ])
+            ->assertRedirectToRoute('profile.show');
+
+        $this->assertDatabaseHas('employer_profiles', [
+            'user_id' => $user->id,
+            'account_type' => $type->value,
+            'display_name' => 'Warung Bu Sari',
+        ]);
+    }
+
+    public function test_nama_wajib_diisi(): void
     {
         $user = User::factory()->employer()->create();
 
-        $this->actingAs($user)->get('/profil')->assertForbidden();
+        $this->actingAs($user, 'web')
+            ->put('/profil', ['account_type' => AccountType::cases()[0]->value, 'display_name' => ''])
+            ->assertSessionHasErrors('display_name');
+    }
+
+    public function test_jenis_akun_tidak_valid_ditolak(): void
+    {
+        $user = User::factory()->employer()->create();
+
+        $this->actingAs($user, 'web')
+            ->put('/profil', ['account_type' => 'bukan-jenis', 'display_name' => 'Usaha'])
+            ->assertSessionHasErrors('account_type');
+    }
+
+    public function test_pemberi_kerja_tidak_bisa_membuka_pengalaman_kerja(): void
+    {
+        $user = User::factory()->employer()->create();
+
+        // Route pengalaman kerja tetap khusus Pencari Kerja (role:seeker).
+        $this->actingAs($user, 'web')
+            ->post('/profil/pengalaman', ['title' => 'x', 'workplace' => 'y', 'started_at' => '2024-01-01'])
+            ->assertForbidden();
     }
 }

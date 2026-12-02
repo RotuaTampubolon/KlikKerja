@@ -6,22 +6,24 @@ use App\Http\Requests\UpdateSeekerProfileRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Enums\Role;
+use App\Http\Requests\UpdateEmployerProfileRequest;
 
 class ProfileController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request)
     {
-        $user = $request->user();
+        // Pemberi Kerja punya halaman profil sendiri.
+        if ($request->user()->role === Role::Employer) {
+            return app(EmployerProfileController::class)->show($request);
+        }
 
-        // firstOrCreate pada relasi: ambil profil milik user ini, atau buat kalau belum ada
-        // (user_id terisi otomatis dari relasi). Tidak ada ID dari URL yang dipercaya.
-        $profile = $user->seekerProfile()->firstOrCreate();
-
-        // Terbaru di atas. Pengalaman tanpa tanggal mulai (NULL) otomatis terakhir.
+        // --- Bagian Pencari Kerja: hanya menyentuh seekerProfile ---
+        $profile = $request->user()->seekerProfile()->firstOrCreate([]);
         $experiences = $profile->workExperiences()->orderByDesc('started_at')->get();
 
         return view('profil.pencari', [
-            'user' => $user,
+            'user' => $request->user(),
             'profile' => $profile,
             'experiences' => $experiences,
         ]);
@@ -29,6 +31,12 @@ class ProfileController extends Controller
 
     public function update(UpdateSeekerProfileRequest $request): RedirectResponse
     {
+
+        if ($request->user()->role === Role::Employer) {
+        // Form Request dibuat lewat container supaya validasinya tetap berjalan.
+            return app(EmployerProfileController::class)->update(app(UpdateEmployerProfileRequest::class));
+        }
+
         $profile = $request->user()->seekerProfile()->firstOrCreate();
 
         // validated() hanya berisi kolom yang lolos aturan (di sini: summary),
