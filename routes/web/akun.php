@@ -74,16 +74,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
-        // /profil untuk semua peran yang sudah memilih. ProfileController yang memilah isinya.
-        Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
-            Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
-            Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
-        });
+// /profil untuk semua peran yang sudah memilih. ProfileController memilah isinya.
+// /profil untuk semua peran yang sudah memilih peran. ProfileController memilih isinya.
+Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+});
 
-        // Pengalaman kerja: tetap hanya Pencari Kerja.
-        Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
-            // ... tiga route /profil/pengalaman yang sudah ada, tidak berubah ...
- });
+// Pengalaman kerja: hanya Pencari Kerja.
+// role:seeker di level route = pertahanan pertama; policy (can) = pertahanan kedua.
+Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
+    Route::post('/profil/pengalaman', [WorkExperienceController::class, 'store'])
+        ->name('experience.store');
+    Route::put('/profil/pengalaman/{experience}', [WorkExperienceController::class, 'update'])
+        ->can('update', 'experience')
+        ->name('experience.update');
+    Route::delete('/profil/pengalaman/{experience}', [WorkExperienceController::class, 'destroy'])
+        ->can('delete', 'experience')
+        ->name('experience.destroy');
+});
+
 
         // Pengaturan akun: semua peran yang sudah memilih peran.
         Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
@@ -94,4 +104,3 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->middleware('throttle:5,1')
                 ->name('settings.delete');
 });
-
