@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Enums\VerificationStatus;
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // - password: pengguna login lewat Google
@@ -34,8 +36,10 @@ class User extends Authenticatable
             'password' => 'hashed',
             // String di database -> objek enum (NULL tetap NULL).
             'role' => Role::class,
+            // 'unverified' dst. di database -> objek enum VerificationStatus.
             'verification_status' => VerificationStatus::class,
         ];
+        
     }
 
     // Satu user punya satu profil Pencari Kerja.

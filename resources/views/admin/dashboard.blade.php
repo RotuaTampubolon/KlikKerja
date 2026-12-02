@@ -12,6 +12,7 @@
         <h1 class="text-xl font-bold">Dashboard Admin</h1>
         {{-- auth('admin')->user() = Admin yang sedang login --}}
         <p class="mt-1 text-sm text-gray-600">Masuk sebagai {{ auth('admin')->user()->name }}</p>
+            <a href="{{ route('admin.users.index') }}" class="mt-4 inline-block text-blue-600 underline">Kelola pengguna</a>
 
         {{-- Kartu ringkasan. $kartu disusun oleh DashboardStatistik, view hanya menampilkan. --}}
         <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Ringkasan">
