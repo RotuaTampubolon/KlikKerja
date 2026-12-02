@@ -45,7 +45,7 @@ class EmployerProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('profile.show'));
-        $response->assertSessionHas('status', 'Profil berhasil disimpan.');
+        $response->assertSessionHas('status', 'Profil disimpan.');
 
         $this->assertDatabaseHas('employer_profiles', [
             'user_id' => $user->id,
@@ -82,7 +82,7 @@ class EmployerProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('profile.show'));
-        $response->assertSessionHas('status', 'Profil berhasil disimpan.');
+        $response->assertSessionHas('status', 'Profil disimpan.');
 
         $this->assertDatabaseHas('employer_profiles', [
             'user_id' => $user->id,
@@ -96,12 +96,16 @@ class EmployerProfileTest extends TestCase
         $this->assertDatabaseCount('employer_profiles', 1);
     }
 
-    public function test_seeker_cannot_access_employer_profile(): void
+    public function test_seeker_sees_seeker_profile_instead_of_employer_profile(): void
     {
         $user = User::factory()->seeker()->create();
 
         $response = $this->actingAs($user)->get(route('profile.show'));
 
-        $response->assertForbidden();
+        $response->assertOk();
+        $response->assertViewIs('profil.pencari');
+        $this->assertDatabaseMissing('employer_profiles', [
+            'user_id' => $user->id,
+        ]);
     }
 }

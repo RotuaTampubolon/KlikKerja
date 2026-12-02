@@ -24,12 +24,10 @@ class EmployerProfileController extends Controller
 
     public function update(UpdateEmployerProfileRequest $request): RedirectResponse
     {
-        $request->user()
-            ->employerProfile()
-            ->updateOrCreate([], $request->validated());
+        // updateOrCreate: aman dijalankan meski profil belum pernah dibuat.
+        // Hanya field hasil validasi yang masuk. user_id terisi otomatis oleh relasi.
+        $request->user()->employerProfile()->updateOrCreate([], $request->validated());
 
-        return redirect()
-            ->route('profile.show')
-            ->with('status', 'Profil berhasil disimpan.');
+        return redirect()->route('profile.show')->with('status', 'Profil disimpan.');
     }
 }

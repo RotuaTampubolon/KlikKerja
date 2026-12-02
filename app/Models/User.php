@@ -34,8 +34,10 @@ class User extends Authenticatable
             'password' => 'hashed',
             // String di database -> objek enum (NULL tetap NULL).
             'role' => Role::class,
+            // 'unverified' dst. di database -> objek enum VerificationStatus.
             'verification_status' => VerificationStatus::class,
         ];
+        
     }
 
     // Satu user punya satu profil Pencari Kerja.

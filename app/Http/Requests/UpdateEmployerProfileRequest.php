@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 
 class UpdateEmployerProfileRequest extends FormRequest
 {
+    // Akses dijaga middleware route (auth, role.chosen). Perannya dicek di controller.
     public function authorize(): bool
     {
         return true;
@@ -16,6 +17,7 @@ class UpdateEmployerProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Rule::enum: hanya nilai yang ada di enum AccountType yang diterima.
             'account_type' => ['required', Rule::enum(AccountType::class)],
             'display_name' => ['required', 'string', 'max:100'],
             'region_id' => ['nullable', 'integer', 'exists:regions,id'],
@@ -28,7 +30,7 @@ class UpdateEmployerProfileRequest extends FormRequest
         return [
             'account_type.required' => 'Jenis akun wajib dipilih.',
             'account_type.enum' => 'Jenis akun tidak valid.',
-            'display_name.required' => 'Nama usaha atau perorangan wajib diisi.',
+            'display_name.required' => 'Nama wajib diisi.',
             'display_name.max' => 'Nama maksimal 100 karakter.',
             'region_id.integer' => 'Wilayah yang dipilih tidak valid.',
             'region_id.exists' => 'Wilayah yang dipilih tidak ditemukan.',
