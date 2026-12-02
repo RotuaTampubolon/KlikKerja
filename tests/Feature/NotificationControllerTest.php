@@ -13,11 +13,16 @@ class NotificationControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+{
+    parent::setUp();
+    $this->withoutVite();
+}
     private function makeUser(): User
-    {
-        // ASUMSI: sesuaikan dengan MiddlewareTest (peran sudah dipilih).
-        return User::factory()->create();
-    }
+{
+    // Pencari Kerja yang sudah memilih peran, belum terverifikasi identitas.
+    return User::factory()->seeker()->create();
+}
 
     private function notify(User $user, string $message = 'Pesan uji'): Notification
     {
@@ -102,9 +107,4 @@ class NotificationControllerTest extends TestCase
 
         $this->actingAs($user)->get(route('notifications.index'))->assertOk();
     }
-    protected function setUp(): void
-{
-    parent::setUp();
-    $this->withoutVite();
-}
 }
