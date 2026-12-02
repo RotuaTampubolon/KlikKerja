@@ -102,4 +102,9 @@ class NotificationControllerTest extends TestCase
 
         $this->actingAs($user)->get(route('notifications.index'))->assertOk();
     }
+    protected function setUp(): void
+{
+    parent::setUp();
+    $this->withoutVite();
+}
 }

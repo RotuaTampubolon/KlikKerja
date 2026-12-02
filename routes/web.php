@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -10,6 +9,10 @@ Route::get('/', function () {
 
 // Route modul Akun (Anggota 1). Setiap anggota punya file sendiri di routes/web/.
 require __DIR__.'/web/akun.php';
+require __DIR__.'/web/lamaran.php';
+
+// Route modul Lamaran, Kontak, dan Notifikasi (Anggota 4).
+require __DIR__.'/web/lamaran.php';
 
 // Sementara: route tiket dari draf awal Anggota 4. Akan dipindah ke
 // routes/web/lamaran.php dan disesuaikan dengan endpoint panduan di Tahap 6.

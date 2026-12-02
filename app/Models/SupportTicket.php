@@ -13,6 +13,7 @@ class SupportTicket extends Model
         'subject',
         'message',
         'status',
+        'assigned_to',   // <- baru
     ];
 
     protected function casts(): array
@@ -25,5 +26,11 @@ class SupportTicket extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // <- baru
+    public function assignedAdmin(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to');
     }
 }
