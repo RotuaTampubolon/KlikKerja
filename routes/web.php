@@ -2,9 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route '/' bawaan Laravel dihapus: beranda kini ada di routes/web/publik.php.
 
-// Route modul Akun (Anggota 1). Setiap anggota punya file sendiri di routes/web/.
-require __DIR__.'/web/akun.php';
+require __DIR__.'/web/akun.php';        // milik Anggota 1
+require __DIR__.'/web/verifikasi.php';  // milik Anggota 2
+require __DIR__.'/web/publik.php';      // milik Anggota 2 (halaman publik)
