@@ -71,11 +71,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
-        // /profil untuk semua peran yang sudah memilih. ProfileController yang memilah isinya.
-        Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
-            Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
-            Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
-        });
+// /profil untuk semua peran yang sudah memilih. ProfileController memilah isinya.
+Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+});
 
         // Pengalaman kerja: tetap hanya Pencari Kerja.
         Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
@@ -91,3 +91,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->middleware('throttle:5,1')
                 ->name('settings.delete');
 });
+// Pengalaman kerja tetap khusus Pencari Kerja.
+Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
+    // route /profil/pengalaman (store, update, destroy)
+}); 
