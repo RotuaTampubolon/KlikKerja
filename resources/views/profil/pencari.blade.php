@@ -93,7 +93,7 @@
                             <form method="POST" action="{{ route('experience.update', $experience) }}" class="mt-2 space-y-2">
                                 @csrf
                                 @method('PUT')
-                                @include('profil._form-pengalaman', ['experience' => $experience])
+                                @include('profil.form-pengalaman', ['experience' => $experience])
                                 <button type="submit"
                                         class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">
                                     Simpan perubahan
@@ -119,7 +119,7 @@
                     <summary class="cursor-pointer text-sm font-medium text-blue-600">+ Tambah pengalaman</summary>
                     <form method="POST" action="{{ route('experience.store') }}" class="mt-2 space-y-2">
                         @csrf
-                        @include('profil._form-pengalaman')
+                        @include('profil.form-pengalaman')
                         <button type="submit"
                                 class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">
                             Tambah
