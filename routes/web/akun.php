@@ -5,11 +5,13 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminTwoFactorController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminUserSanctionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkExperienceController;
+use App\Http\Controllers\AccountSettingsController;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -57,7 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     Route::middleware(['auth:admin', 'role:admin'])->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/keluar', [AdminAuthController::class, 'destroy'])->name('logout');
   
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
@@ -76,7 +78,21 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
 });
 
+        // Pengalaman kerja: tetap hanya Pencari Kerja.
+        Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
+            // ... tiga route /profil/pengalaman yang sudah ada, tidak berubah ...
+ });
+
+        // Pengaturan akun: semua peran yang sudah memilih peran.
+        Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
+            Route::get('/pengaturan', [AccountSettingsController::class, 'show'])->name('settings.show');
+            Route::put('/pengaturan', [AccountSettingsController::class, 'update'])->name('settings.update');
+            // throttle: tindakan serius, batasi percobaan beruntun.
+            Route::post('/pengaturan/hapus-akun', [AccountSettingsController::class, 'requestDeletion'])
+                ->middleware('throttle:5,1')
+                ->name('settings.delete');
+});
 // Pengalaman kerja tetap khusus Pencari Kerja.
 Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
     // route /profil/pengalaman (store, update, destroy)
-}); 
+});
