@@ -7,9 +7,9 @@ use App\Models\User;
 
 class NotificationPolicy
 {
-    // Pengguna hanya boleh mengubah (menandai dibaca) notifikasi miliknya sendiri.
+    // Notifikasi hanya boleh diubah oleh pemiliknya.
     public function update(User $user, Notification $notification): bool
     {
-        return (int) $notification->user_id === (int) $user->id;
+        return $notification->user_id === $user->id;
     }
 }
