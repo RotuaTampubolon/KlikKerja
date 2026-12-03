@@ -7,18 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Content extends Model
 {
-    protected $fillable = ['type', 'title', 'body', 'is_active', 'sort_order'];
+    protected $fillable = ['type', 'title', 'body', 'is_published', 'sort_order'];
 
     protected function casts(): array
     {
         return [
             'type' => ContentType::class,
-            'is_active' => 'boolean',
+            'is_published' => 'boolean',
         ];
     }
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+      return $query->where('is_published', true);
     }
 }

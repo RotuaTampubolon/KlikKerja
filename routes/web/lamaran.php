@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
@@ -22,4 +23,13 @@ Route::middleware(['auth', 'role.chosen'])->group(function () {
         ->name('support-tickets.store');
     Route::get('/bantuan/tiket/{ticket}', [SupportTicketController::class, 'show'])
         ->name('support-tickets.show');
+});
+
+// Tahap 7: konten Admin. Guard 'admin' terpisah, jadi blok ini HARUS berada di
+// level paling luar, bukan di dalam grup pengguna di atas.
+Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'role:admin'])->group(function () {
+    Route::resource('konten', AdminContentController::class)
+        ->parameters(['konten' => 'content'])
+        ->names('contents')
+        ->except(['show']);
 });

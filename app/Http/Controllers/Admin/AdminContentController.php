@@ -30,7 +30,7 @@ class AdminContentController extends Controller
     public function create(): View
     {
         return view('admin.konten.form', [
-            'content' => new Content(['is_active' => true]),
+           'content' => new Content(['is_published' => true]),
             'types' => ContentType::cases(),
         ]);
     }
