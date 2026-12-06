@@ -11,17 +11,19 @@ use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ApplicantController extends Controller
 {
     public function index(Request $request, JobPosting $job): View
     {
-        abort_unless($job->user_id === $request->user()->id, 403); // ASUMSI: kolom user_id
+        abort_unless((int) $job->user_id === (int) $request->user()->id, 403);
 
         // Saat daftar dibuka, semua lamaran berstatus Terkirim menjadi Dilihat.
-        $newlySeen = $job->applications()
-            ->where('status', ApplicationStatus::Sent)
+        $newlySeen = Application::where('job_id', $job->id)
+            ->where('status', ApplicationStatus::Sent->value)
+            ->with('seekerProfile.user')
             ->get();
 
         DB::transaction(function () use ($newlySeen, $request) {
@@ -33,14 +35,14 @@ class ApplicantController extends Controller
         foreach ($newlySeen as $application) {
             NotificationService::send(
                 $application->seekerProfile->user,
-                NotificationType::ApplicationSeen, // ASUMSI: nama case
+                NotificationType::ApplicationSeen,
                 'Lamaran Anda untuk "'.$job->title.'" telah dilihat.',
                 'application',
                 $application->id,
             );
         }
 
-        $applicants = $job->applications()
+        $applicants = Application::where('job_id', $job->id)
             ->with('seekerProfile.user')
             ->latest()
             ->paginate(15);
@@ -51,14 +53,14 @@ class ApplicantController extends Controller
     public function update(UpdateApplicationStatusRequest $request, JobPosting $job, Application $application): RedirectResponse
     {
         // Pastikan lamaran ini memang milik lowongan di URL, lalu cek kepemilikan.
-        abort_unless($application->job_id === $job->id, 404);
-        $this->authorize('manage', $application);
+        abort_unless((int) $application->job_id === (int) $job->id, 404);
+        Gate::authorize('manage', $application);
 
         $new = ApplicationStatus::from($request->validated('status'));
 
         $error = DB::transaction(function () use ($application, $new, $request) {
             // Kunci baris supaya dua keputusan bersamaan tidak saling menimpa.
-            $locked = Application::lockForUpdate()->find($application->id);
+            $locked = Application::lockForUpdate()->findOrFail($application->id);
 
             if ($locked->status->isFinal()) {
                 return 'Status akhir tidak dapat diubah lagi.';
@@ -76,8 +78,8 @@ class ApplicantController extends Controller
         NotificationService::send(
             $application->seekerProfile->user,
             $new === ApplicationStatus::Accepted
-                ? NotificationType::ApplicationAccepted  // ASUMSI
-                : NotificationType::ApplicationRejected, // ASUMSI
+                ? NotificationType::ApplicationAccepted
+                : NotificationType::ApplicationRejected,
             $new === ApplicationStatus::Accepted
                 ? 'Lamaran Anda untuk "'.$job->title.'" diterima.'
                 : 'Lamaran Anda untuk "'.$job->title.'" ditolak.',
@@ -93,12 +95,14 @@ class ApplicantController extends Controller
     {
         $from = $application->status;
 
-        $application->update(['status' => $to]);
+        // status TIDAK ada di $fillable, jadi diisi langsung (bukan lewat update([...])).
+        $application->status = $to;
+        $application->save();
 
         $application->statusLogs()->create([
-            'from_status' => $from,   // ASUMSI: nama kolom log
-            'to_status' => $to,       // ASUMSI
-            'changed_by' => $actorId, // ASUMSI
+            'from_status' => $from,
+            'to_status' => $to,
+            'changed_by' => $actorId,
         ]);
     }
 }

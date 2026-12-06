@@ -8,35 +8,40 @@ use App\Models\JobPosting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class ContactController extends Controller
 {
     // Pencari Kerja melihat kontak Pemberi Kerja.
     public function forSeeker(Request $request, Application $application): Response
     {
-        $this->authorize('openContact', $application);
+        Gate::authorize('openContact', $application);
 
-        return $this->reveal($request, $application, $application->job->employer, 'seeker'); // ASUMSI: relasi employer
+        // Rute ini khusus pelamar; pemilik lowongan memakai rute di bawah.
+        abort_unless((int) $application->seekerProfile->user_id === (int) $request->user()->id, 404);
+
+        return $this->reveal($request, $application, User::findOrFail($application->job->user_id), 'seeker');
     }
 
     // Pemberi Kerja melihat kontak Pencari Kerja.
     public function forEmployer(Request $request, JobPosting $job, Application $application): Response
     {
         // Lamaran harus benar-benar milik lowongan di URL.
-        abort_unless($application->job_id === $job->id, 404);
+        abort_unless((int) $application->job_id === (int) $job->id, 404);
 
-        $this->authorize('openContact', $application);
+        Gate::authorize('openContact', $application);
+
+        abort_unless((int) $job->user_id === (int) $request->user()->id, 404);
 
         return $this->reveal($request, $application, $application->seekerProfile->user, 'employer');
     }
 
     private function reveal(Request $request, Application $application, User $target, string $viewer): Response
     {
-        // Setiap pembukaan dicatat.
+        // Setiap pembukaan dicatat. Tabel hanya punya application_id dan user_id.
         ContactAccessLog::create([
             'application_id' => $application->id,
-            'user_id' => $request->user()->id, // ASUMSI: nama kolom
-            'target_user_id' => $target->id,   // ASUMSI
+            'user_id' => $request->user()->id,
         ]);
 
         return response()
