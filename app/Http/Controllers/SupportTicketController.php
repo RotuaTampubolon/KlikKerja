@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AdminTaskType;
 use App\Http\Requests\StoreSupportTicketRequest;
 use App\Models\SupportTicket;
+use App\Services\AdminTaskQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,15 +26,14 @@ class SupportTicketController extends Controller
     // POST /bantuan/tiket
     public function store(StoreSupportTicketRequest $request): RedirectResponse
     {
-        SupportTicket::create([
+        $ticket = SupportTicket::create([
             'user_id' => $request->user()->id,
             ...$request->validated(),
             // status tidak diisi: default database = 'open'
         ]);
 
-        // TODO setelah AdminTaskQueue (Anggota 2) tersedia:
-        // ubah baris di atas menjadi $ticket = SupportTicket::create([...]);
-        // lalu panggil AdminTaskQueue::push('support_ticket', 'support_ticket', $ticket->id);
+        // Tiket masuk ke antrean Admin lewat service Anggota 2.
+        AdminTaskQueue::push(AdminTaskType::Ticket, 'support_ticket', $ticket->id);
 
         return redirect()->route('help.index')
             ->with('status', 'Tiket terkirim. Admin akan menindaklanjuti.');

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateSupportTicketRequest;
 use App\Models\Admin;
 use App\Models\SupportTicket;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,16 +34,24 @@ class AdminTicketController extends Controller
 
         return view('admin.tiket.show', [
             'ticket' => $ticket,
-            'admins' => Admin::orderBy('name')->get(), // ASUMSI: kolom name
+            'admins' => Admin::orderBy('name')->get(),
             'statuses' => SupportTicketStatus::cases(),
         ]);
     }
 
     public function update(UpdateSupportTicketRequest $request, SupportTicket $ticket): RedirectResponse
     {
+        $statusLama = $ticket->status;
+        $penugasLama = $ticket->assigned_to;
+
         $ticket->update($request->validated());
 
-        // TODO setelah AuditLogger (Anggota 2) tersedia: catat perubahan status dan penugasan.
+        AuditLogger::log($request->user('admin'), 'ticket.updated', $ticket, [
+            'status_dari' => $statusLama->value,
+            'status_ke' => $ticket->status->value,
+            'ditugaskan_dari' => $penugasLama,
+            'ditugaskan_ke' => $ticket->assigned_to,
+        ]);
 
         return back()->with('status', 'Tiket diperbarui.');
     }
