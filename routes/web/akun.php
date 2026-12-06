@@ -11,11 +11,8 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkExperienceController;
-<<<<<<< HEAD
 use App\Http\Controllers\AccountSettingsController;
-=======
 use Illuminate\Support\Facades\Route;
->>>>>>> origin/feature/job-postings
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -107,8 +104,4 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
 // Pengalaman kerja tetap khusus Pencari Kerja.
 Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
     // route /profil/pengalaman (store, update, destroy)
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> origin/feature/job-postings
