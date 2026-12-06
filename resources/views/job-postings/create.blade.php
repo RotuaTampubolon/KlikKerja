@@ -36,7 +36,7 @@
         </div>
 
         {{-- Form --}}
-        <form action="/lowongan-saya" method="POST"
+        <form action="{{ route('job-postings.preview') }}" method="POST"
               class="space-y-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
 
             @csrf

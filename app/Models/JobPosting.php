@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Enums\JobStatus;
+use App\Enums\JobType;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentTime;
+use App\Enums\WageUnit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'user_id',
@@ -30,36 +37,54 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class JobPosting extends Model
 {
-    /**
-     * Pemberi kerja pemilik lowongan.
-     */
+    protected function casts(): array
+    {
+        return [
+            'worker_count' => 'integer',
+            'wage' => 'decimal:2',
+            'is_hidden' => 'boolean',
+            'status' => JobStatus::class,
+            'job_type' => JobType::class,
+            'wage_unit' => WageUnit::class,
+            'payment_method' => PaymentMethod::class,
+            'payment_time' => PaymentTime::class,
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Kategori lowongan.
-     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Wilayah lowongan.
-     */
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
     }
 
-    /**
-     * Daftar lamaran yang masuk ke lowongan ini.
-     * applications.job_id mengacu ke job_postings.id.
-     */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'job_id');
+    }
+
+    public function moderations(): HasMany
+    {
+        return $this->hasMany(JobModeration::class);
+    }
+
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query
+            ->where('status', JobStatus::Active->value)
+            ->where('is_hidden', false);
     }
 }

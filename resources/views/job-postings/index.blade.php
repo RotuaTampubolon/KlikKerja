@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,7 +9,6 @@
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-800">
 
-    {{-- Header --}}
     <header class="border-b border-gray-200 bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
             <a href="/" class="text-2xl font-bold text-green-700">
@@ -21,10 +21,8 @@
         </div>
     </header>
 
-    {{-- Main Content --}}
     <main class="mx-auto max-w-7xl px-6 py-10">
 
-        {{-- Page Heading --}}
         <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-3xl font-bold text-gray-900">
@@ -36,13 +34,12 @@
                 </p>
             </div>
 
-            <a href="/lowongan-saya/buat"
+            <a href="{{ route('job-postings.create') }}"
                class="inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
                 + Buat Lowongan
             </a>
         </div>
 
-        {{-- Job Posting List --}}
         @if ($jobPostings->count() > 0)
 
             <div class="space-y-4">
@@ -52,7 +49,6 @@
 
                         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 
-                            {{-- Job Information --}}
                             <div class="flex-1">
                                 <h2 class="text-xl font-semibold text-gray-900">
                                     {{ $job->title }}
@@ -60,13 +56,13 @@
 
                                 <div class="mt-2 flex flex-wrap gap-2 text-sm text-gray-500">
                                     <span>
-                                        {{ $job->category->name ?? 'Kategori belum tersedia' }}
+                                        {{ $job->category?->name ?? 'Kategori belum tersedia' }}
                                     </span>
 
                                     <span>•</span>
 
                                     <span>
-                                        {{ $job->region->name ?? 'Wilayah belum tersedia' }}
+                                        {{ $job->region?->name ?? 'Wilayah belum tersedia' }}
                                     </span>
                                 </div>
 
@@ -82,7 +78,7 @@
                                     <div>
                                         <p class="text-sm text-gray-500">Jenis Pekerjaan</p>
                                         <p class="font-medium">
-                                            {{ $job->job_type }}
+                                            {{ $job->job_type->label() }}
                                         </p>
                                     </div>
 
@@ -97,27 +93,27 @@
                                         <p class="text-sm text-gray-500">Upah</p>
                                         <p class="font-medium text-green-700">
                                             Rp{{ number_format((float) $job->wage, 0, ',', '.') }}
-                                            /{{ $job->wage_unit }}
+                                            /{{ $job->wage_unit->label() }}
                                         </p>
                                     </div>
 
                                     <div>
                                         <p class="text-sm text-gray-500">Metode Pembayaran</p>
                                         <p class="font-medium">
-                                            {{ $job->payment_method }}
+                                            {{ $job->payment_method->label() }}
                                         </p>
                                     </div>
 
                                     <div>
                                         <p class="text-sm text-gray-500">Status</p>
 
-                                        @if ($job->status === 'active')
+                                        @if ($job->status === \App\Enums\JobStatus::Active)
                                             <span class="mt-1 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                                Aktif
+                                                {{ $job->status->label() }}
                                             </span>
                                         @else
                                             <span class="mt-1 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-                                                {{ ucfirst($job->status) }}
+                                                {{ $job->status->label() }}
                                             </span>
                                         @endif
                                     </div>
@@ -138,14 +134,12 @@
 
             </div>
 
-            {{-- Pagination --}}
             <div class="mt-6">
                 {{ $jobPostings->links() }}
             </div>
 
         @else
 
-            {{-- Empty State --}}
             <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
 
                 <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl">
@@ -161,7 +155,7 @@
                     Mulai buat lowongan untuk menemukan pekerja yang sesuai.
                 </p>
 
-                <a href="/lowongan-saya/buat"
+                <a href="{{ route('job-postings.create') }}"
                    class="mt-6 inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
                     Buat Lowongan Pertama
                 </a>

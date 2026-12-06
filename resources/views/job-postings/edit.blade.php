@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -49,6 +50,7 @@
                         @endforeach
                     </select>
                 </div>
+
                 <div>
                     <label for="region_id" class="mb-1 block font-medium">Wilayah</label>
                     <select id="region_id" name="region_id" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
@@ -74,11 +76,12 @@
                     <label for="worker_count" class="mb-1 block font-medium">Jumlah Pekerja</label>
                     <input id="worker_count" type="number" min="1" name="worker_count" value="{{ old('worker_count', $jobPosting->worker_count) }}" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                 </div>
+
                 <div>
                     <label for="job_type" class="mb-1 block font-medium">Jenis Pekerjaan</label>
                     <select id="job_type" name="job_type" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                         @foreach (['harian' => 'Harian', 'paruh_waktu' => 'Paruh Waktu', 'penuh_waktu' => 'Penuh Waktu', 'kontrak' => 'Kontrak'] as $value => $label)
-                            <option value="{{ $value }}" @selected(old('job_type', $jobPosting->job_type) === $value)>{{ $label }}</option>
+                            <option value="{{ $value }}" @selected(old('job_type', $jobPosting->job_type->value) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -94,6 +97,7 @@
                     <label for="start_time" class="mb-1 block font-medium">Jam Mulai</label>
                     <input id="start_time" type="time" name="start_time" value="{{ old('start_time', substr((string) $jobPosting->start_time, 0, 5)) }}" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                 </div>
+
                 <div>
                     <label for="end_time" class="mb-1 block font-medium">Jam Selesai</label>
                     <input id="end_time" type="time" name="end_time" value="{{ old('end_time', substr((string) $jobPosting->end_time, 0, 5)) }}" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
@@ -105,11 +109,12 @@
                     <label for="wage" class="mb-1 block font-medium">Upah (Rp)</label>
                     <input id="wage" type="number" min="1" name="wage" value="{{ old('wage', $jobPosting->wage) }}" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                 </div>
+
                 <div>
                     <label for="wage_unit" class="mb-1 block font-medium">Satuan Upah</label>
                     <select id="wage_unit" name="wage_unit" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                         @foreach (['per_jam' => 'Per Jam', 'per_hari' => 'Per Hari', 'per_pekerjaan' => 'Per Pekerjaan', 'per_bulan' => 'Per Bulan'] as $value => $label)
-                            <option value="{{ $value }}" @selected(old('wage_unit', $jobPosting->wage_unit) === $value)>{{ $label }}</option>
+                            <option value="{{ $value }}" @selected(old('wage_unit', $jobPosting->wage_unit->value) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -120,15 +125,16 @@
                     <label for="payment_method" class="mb-1 block font-medium">Metode Pembayaran</label>
                     <select id="payment_method" name="payment_method" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                         @foreach (['tunai' => 'Tunai', 'transfer' => 'Transfer'] as $value => $label)
-                            <option value="{{ $value }}" @selected(old('payment_method', $jobPosting->payment_method) === $value)>{{ $label }}</option>
+                            <option value="{{ $value }}" @selected(old('payment_method', $jobPosting->payment_method->value) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
+
                 <div>
                     <label for="payment_time" class="mb-1 block font-medium">Waktu Pembayaran</label>
                     <select id="payment_time" name="payment_time" required class="w-full rounded-lg border border-gray-300 px-4 py-2">
                         @foreach (['setelah_pekerjaan' => 'Setelah Pekerjaan', 'harian' => 'Harian', 'mingguan' => 'Mingguan', 'bulanan' => 'Bulanan'] as $value => $label)
-                            <option value="{{ $value }}" @selected(old('payment_time', $jobPosting->payment_time) === $value)>{{ $label }}</option>
+                            <option value="{{ $value }}" @selected(old('payment_time', $jobPosting->payment_time->value) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>

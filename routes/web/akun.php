@@ -1,15 +1,16 @@
 <?php
 
-use App\Http\Controllers\Auth\GoogleAuthController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\RoleSelectionController;
-use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminTwoFactorController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminUserSanctionController;
+use App\Http\Controllers\Admin\JobModerationController;
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkExperienceController;
+use Illuminate\Support\Facades\Route;
 
 // Halaman masuk. Nama 'login' WAJIB: middleware auth bawaan Laravel
 // mengarahkan tamu ke route bernama 'login'.
@@ -59,7 +60,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth:admin', 'role:admin'])->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
         Route::post('/keluar', [AdminAuthController::class, 'destroy'])->name('logout');
-  
+
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/pengguna/{user}', [AdminUserController::class, 'show'])->name('users.show');
 
@@ -67,6 +68,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pengguna/{user}/suspend', [AdminUserSanctionController::class, 'suspend'])->name('users.suspend');
         Route::post('/pengguna/{user}/blokir', [AdminUserSanctionController::class, 'ban'])->name('users.ban');
         Route::post('/pengguna/{user}/pulihkan', [AdminUserSanctionController::class, 'restore'])->name('users.restore');
+
+        Route::get('/laporan', [JobModerationController::class, 'reports'])->name('reports.index');
+        Route::get('/laporan/{report}', [JobModerationController::class, 'report'])->name('reports.show');
+        Route::post('/laporan/{report}/tutup', [JobModerationController::class, 'closeReport'])->name('reports.close');
+        Route::post('/lowongan/{jobPosting}/sembunyikan', [JobModerationController::class, 'hide'])->name('job-postings.hide');
+        Route::post('/lowongan/{jobPosting}/pulihkan', [JobModerationController::class, 'restore'])->name('job-postings.restore');
+        Route::post('/lowongan/{jobPosting}/hapus-publikasi', [JobModerationController::class, 'unpublish'])->name('job-postings.unpublish');
+        Route::get('/moderasi', [JobModerationController::class, 'history'])->name('moderations.index');
     });
 });
 
@@ -79,4 +88,4 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
 // Pengalaman kerja tetap khusus Pencari Kerja.
 Route::middleware(['auth', 'not.blocked', 'role.chosen', 'role:seeker'])->group(function () {
     // route /profil/pengalaman (store, update, destroy)
-}); 
+});
