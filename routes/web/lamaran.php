@@ -40,3 +40,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'role:admin'])
     Route::get('tiket/{ticket}', [AdminTicketController::class, 'show'])->name('tickets.show');
     Route::patch('tiket/{ticket}', [AdminTicketController::class, 'update'])->name('tickets.update');
 });
+// Tahap 2: melamar pekerjaan. Hanya Pencari Kerja terverifikasi.
+Route::middleware(['auth', 'role.chosen', 'not.blocked', 'identity.verified', 'role:seeker'])->group(function () {
+    Route::post('/lowongan/{job:slug}/lamar', [\App\Http\Controllers\ApplicationController::class, 'store'])->name('applications.store');
+    Route::get('/lamaran', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/lamaran/{application}', [\App\Http\Controllers\ApplicationController::class, 'show'])->name('applications.show');
+});
