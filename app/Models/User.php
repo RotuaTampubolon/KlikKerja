@@ -13,10 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/main
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // - password: pengguna login lewat Google
