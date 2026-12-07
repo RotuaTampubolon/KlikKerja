@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -17,10 +16,11 @@ class AdminContactRestrictionController extends Controller
 
         $restricted = $user->contact_restricted_at === null;
 
-        $user->update(['contact_restricted_at' => $restricted ? now() : null]);
+        $user->contact_restricted_at = $restricted ? now() : null;
+        $user->save();
 
-        // TODO: AuditLogger::log(...) setelah service Anggota 2 tersedia.
-        // Alasan: $data['reason']
+        // TODO: Integrasikan AuditLogger milik Anggota 2.
+        // Alasan pembatasan: $data['reason']
 
         return back()->with('status', $restricted
             ? 'Akses kontak pengguna dibatasi.'

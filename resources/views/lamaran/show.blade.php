@@ -26,7 +26,7 @@
         </p>
 
         @if ($application->status === \App\Enums\ApplicationStatus::Accepted)
-            <p><a href="{{ route('applications.contact', $application) }}">Lihat kontak Pemberi Kerja</a></p>
+            <p><a href="{{ route('applications.contact.seeker', $application) }}">Lihat kontak Pemberi Kerja</a></p>
         @else
             <p class="note">Kontak Pemberi Kerja baru bisa dibuka setelah lamaran Anda diterima.</p>
         @endif
