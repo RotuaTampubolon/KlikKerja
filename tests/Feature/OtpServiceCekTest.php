@@ -194,7 +194,7 @@ class OtpServiceCekTest extends TestCase
         $this->assertFalse($this->layanan()->sudahTerverifikasi($this->buatUser(), self::NOMOR)); // user lain
     }
 
-    
+
     public function test_nomor_terverifikasi_mengembalikan_nomor_milik_user_atau_null(): void
     {
         $user = $this->buatUser();

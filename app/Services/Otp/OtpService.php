@@ -17,7 +17,7 @@ class OtpService
     public const MASA_BERLAKU_MENIT = 5;         // kode berlaku 5 menit
     public const JEDA_KIRIM_ULANG_DETIK = 60;    // jeda minimal antar permintaan
     public const MAKS_PERMINTAAN_PER_HARI = 5;   // maksimal 5 permintaan per 24 jam
-    public const MAKS_PERCOBAAN = 5;             // maksimal 5 kali salah mengetik kode  
+    public const MAKS_PERCOBAAN = 5;             // maksimal 5 kali salah mengetik kode
 
     // Laravel mengisi $pengirim otomatis dari container (LogOtpSender, atau pengirim palsu saat test).
     public function __construct(private OtpSender $pengirim) {}
@@ -42,7 +42,7 @@ class OtpService
         if ($dipakaiAkunLain) {
             throw OtpDitolakException::nomorTidakDapatDipakai();
         }
-        
+
         // Semua dalam satu transaksi: kalau pengiriman gagal, baris OTP ikut dibatalkan
         // sehingga permintaan yang gagal tidak menghabiskan kuota pengguna.
         return DB::transaction(function () use ($user, $nomor) {

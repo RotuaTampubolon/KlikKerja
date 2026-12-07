@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\RegionType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'slug', 'type', 'parent_id'])]
+class Region extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'type' => RegionType::class,
+        ];
+    }
+
+    /**
+     * Relasi ke wilayah induk.
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Region::class, 'parent_id');
+    }
+
+    /**
+     * Relasi ke wilayah turunan.
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(Region::class, 'parent_id');
+    }
+
+    /**
+     * Relasi ke lowongan yang berada di wilayah ini.
+     */
+    public function jobPostings(): HasMany
+    {
+        return $this->hasMany(JobPosting::class);
+    }
+
+    /**
+     * Relasi ke profil pemberi kerja yang berada di wilayah ini.
+     */
+    public function employerProfiles(): HasMany
+    {
+        return $this->hasMany(EmployerProfile::class);
+    }
+}

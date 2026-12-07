@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-// Jenis tindakan Admin terhadap akun. 
+// Jenis tindakan Admin terhadap akun.
 // peringatan, suspend, blokir, pulihkan.
 enum SanctionType: string
 {
