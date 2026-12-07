@@ -15,6 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
+// Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // - password: pengguna login lewat Google
 // - role: diisi eksplisit lewat kode saat memilih peran (cegah mass assignment)
 // - verification_status, whatsapp_number, deletion_requested_at: diisi sistem
