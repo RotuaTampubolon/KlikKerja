@@ -40,6 +40,16 @@ class User extends Authenticatable
         ];
         
     }
+    // Relasi modul Lamaran/Notifikasi (Anggota 4).
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
 
     // Satu user punya satu profil Pencari Kerja.
     public function seekerProfile(): HasOne

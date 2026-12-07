@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\SupportTicketStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateSupportTicketRequest;
+use App\Models\Admin;
+use App\Models\SupportTicket;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AdminTicketController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $tickets = SupportTicket::with(['user', 'assignedAdmin'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.tiket.index', [
+            'tickets' => $tickets,
+            'statuses' => SupportTicketStatus::cases(),
+        ]);
+    }
+
+    public function show(SupportTicket $ticket): View
+    {
+        $ticket->load(['user', 'assignedAdmin']);
+
+        return view('admin.tiket.show', [
+            'ticket' => $ticket,
+            'admins' => Admin::orderBy('name')->get(),
+            'statuses' => SupportTicketStatus::cases(),
+        ]);
+    }
+
+    public function update(UpdateSupportTicketRequest $request, SupportTicket $ticket): RedirectResponse
+    {
+        $statusLama = $ticket->status;
+        $penugasLama = $ticket->assigned_to;
+
+        $ticket->update($request->validated());
+
+        AuditLogger::log($request->user('admin'), 'ticket.updated', $ticket, [
+            'status_dari' => $statusLama->value,
+            'status_ke' => $ticket->status->value,
+            'ditugaskan_dari' => $penugasLama,
+            'ditugaskan_ke' => $ticket->assigned_to,
+        ]);
+
+        return back()->with('status', 'Tiket diperbarui.');
+    }
+}
