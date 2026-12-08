@@ -16,11 +16,16 @@ use App\Http\Controllers\WorkExperienceController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman masuk.
-Route::view('/masuk', 'auth.masuk')->name('login');
+Route::view('/masuk', 'auth.masuk')
+    ->middleware('guest')
+    ->name('login');
 
 // Alur Google OAuth.
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
-    ->name('auth.google.redirect');
+    ->middleware('guest')
+        ->name('auth.google.redirect');
+        
+
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
     ->name('auth.google.callback');
 
