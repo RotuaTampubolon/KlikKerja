@@ -40,4 +40,3 @@ class AccountSettingsController extends Controller
         return redirect()->route('settings.show')->with('status', 'Penghapusan akun diajukan.');
     }
 }
-

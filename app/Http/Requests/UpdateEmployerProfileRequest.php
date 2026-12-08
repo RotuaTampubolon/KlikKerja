@@ -20,6 +20,7 @@ class UpdateEmployerProfileRequest extends FormRequest
             // Rule::enum: hanya nilai yang ada di enum AccountType yang diterima.
             'account_type' => ['required', Rule::enum(AccountType::class)],
             'display_name' => ['required', 'string', 'max:100'],
+            'region_id' => ['nullable', 'integer', 'exists:regions,id'],
             'additional_info' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -28,8 +29,11 @@ class UpdateEmployerProfileRequest extends FormRequest
     {
         return [
             'account_type.required' => 'Jenis akun wajib dipilih.',
+            'account_type.enum' => 'Jenis akun tidak valid.',
             'display_name.required' => 'Nama wajib diisi.',
             'display_name.max' => 'Nama maksimal 100 karakter.',
+            'region_id.integer' => 'Wilayah yang dipilih tidak valid.',
+            'region_id.exists' => 'Wilayah yang dipilih tidak ditemukan.',
             'additional_info.max' => 'Info tambahan maksimal 500 karakter.',
         ];
     }

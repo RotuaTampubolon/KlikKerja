@@ -13,9 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Enums\VerificationStatus;
 
+// Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // - password: pengguna login lewat Google
 // - role: diisi eksplisit lewat kode saat memilih peran (cegah mass assignment)
@@ -40,6 +39,16 @@ class User extends Authenticatable
             'verification_status' => VerificationStatus::class,
         ];
         
+    }
+    // Relasi modul Lamaran/Notifikasi (Anggota 4).
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
     }
 
     // Satu user punya satu profil Pencari Kerja.
