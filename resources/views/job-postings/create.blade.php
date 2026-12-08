@@ -10,34 +10,40 @@
 
     {{-- Header --}}
     <header class="border-b border-gray-200 bg-white">
-        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-            <a href="/" class="text-2xl font-bold text-green-700">
-                KlikKerja
+        <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">KK</span>
+                <span class="font-semibold text-gray-900">KlikKerja</span>
             </a>
 
-            <span class="text-sm text-gray-500">
+            <span class="text-xs sm:text-sm text-gray-500">
                 Area Pemberi Kerja
             </span>
         </div>
     </header>
 
     {{-- Main Content --}}
-    <main class="mx-auto max-w-5xl px-6 py-10">
+    <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+        <nav aria-label="Breadcrumb" class="mb-4 text-xs sm:text-sm text-gray-500">
+            <a href="{{ route('job-postings.index') }}" class="hover:text-gray-700">Lowongan Saya</a>
+            <span class="mx-1.5">/</span>
+            <span class="font-medium text-gray-900">Buat Lowongan</span>
+        </nav>
 
         {{-- Page Heading --}}
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">
+        <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
                 Buat Lowongan Pekerjaan
             </h1>
 
-            <p class="mt-2 text-gray-600">
+            <p class="mt-1.5 text-sm text-gray-600">
                 Lengkapi informasi pekerjaan yang ingin Anda tawarkan.
             </p>
         </div>
 
         {{-- Form --}}
         <form action="{{ route('job-postings.preview') }}" method="POST"
-              class="space-y-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+              class="space-y-8 rounded-xl bg-white p-6 shadow sm:p-8">
 
             @csrf
 
@@ -429,13 +435,13 @@
             <div class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-6 sm:flex-row sm:justify-end">
 
                 <a href="{{ route('job-postings.index') }}"
-                   class="rounded-lg border border-gray-300 px-6 py-3 text-center font-semibold text-gray-700 hover:bg-gray-100">
+                   class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                     Batal
                 </a>
 
                 <button type="submit"
-                        class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800">
-                    Simpan Lowongan
+                        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+                    Lihat Pratinjau
                 </button>
 
             </div>

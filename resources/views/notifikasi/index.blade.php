@@ -3,67 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Notifikasi</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
-        .wrap { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-        h1 { font-size: 1.25rem; margin: 0; }
-        .link-btn { background: none; border: 0; color: #2563eb; cursor: pointer; font-size: .85rem; padding: 0; }
-        .link-btn:hover { text-decoration: underline; }
-        .status { background: #ecfdf5; color: #047857; padding: .5rem .75rem; border-radius: .4rem; margin-bottom: .75rem; font-size: .85rem; }
-        ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; }
-        li { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem; border-bottom: 1px solid #e5e7eb; }
-        li:last-child { border-bottom: 0; }
-        li.unread { background: #eff6ff; }
-        .msg { margin: 0; font-size: .9rem; }
-        .meta { margin: .25rem 0 0; font-size: .75rem; color: #6b7280; }
-        .empty { padding: 1.5rem; text-align: center; color: #6b7280; font-size: .9rem; }
-    </style>
+    <title>Notifikasi - KlikKerja</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-<div class="wrap">
-    <div class="top">
-        <h1>Notifikasi</h1>
-        <div>
-            <a href="{{ route('profile.show') }}" class="link-btn">Kembali ke profil</a>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+    <header class="border-b border-gray-200 bg-white">
+        <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">KK</span>
+                <span class="font-semibold text-gray-900">KlikKerja</span>
+            </a>
+            <a href="{{ route('profile.show') }}"
+               class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                &larr; Kembali ke Profil
+            </a>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-gray-500">
+            <a href="{{ route('profile.show') }}" class="hover:text-gray-700">Profil</a>
+            <span class="mx-1.5">/</span>
+            <span class="font-medium text-gray-900">Notifikasi</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-bold text-gray-900">Notifikasi</h1>
             @if ($notifications->contains(fn ($n) => $n->read_at === null))
-                <form method="POST" action="{{ route('notifications.read-all') }}" style="display:inline">
+                <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
-                    <button class="link-btn">Tandai semua dibaca</button>
+                    <button class="rounded-lg border border-gray-300 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors">
+                        Tandai semua dibaca
+                    </button>
                 </form>
             @endif
         </div>
-    </div>
 
-    @if (session('status'))
-        <p class="status">{{ session('status') }}</p>
-    @endif
+        @if (session('status'))
+            <div class="flex items-start gap-2.5 rounded-lg border border-green-200 bg-green-50 p-3.5 text-sm text-green-800">
+                <svg class="h-5 w-5 shrink-0 text-green-600 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                </svg>
+                <p>{{ session('status') }}</p>
+            </div>
+        @endif
 
-    <ul>
-        @forelse ($notifications as $notification)
-            <li class="{{ $notification->read_at ? '' : 'unread' }}">
-                <div>
-                    <p class="msg">{{ $notification->message }}</p>
-                    <p class="meta">{{ $notification->created_at->diffForHumans() }}</p>
-                    @if (method_exists($notification, 'url') && ($url = $notification->url()))
-                        <a href="{{ $url }}" class="link-btn">Lihat detail</a>
-                    @endif
-                </div>
+        <section class="overflow-hidden rounded-xl bg-white shadow">
+            <ul class="divide-y divide-gray-100">
+                @forelse ($notifications as $notification)
+                    <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between {{ $notification->read_at ? 'bg-white' : 'bg-blue-50/70' }}">
+                        <div class="space-y-1">
+                            <p class="text-sm {{ $notification->read_at ? 'text-gray-700' : 'font-medium text-gray-900' }}">{{ $notification->message }}</p>
+                            <p class="text-xs text-gray-500">{{ $notification->created_at->diffForHumans() }}</p>
+                            @if (method_exists($notification, 'url') && ($url = $notification->url()))
+                                <a href="{{ $url }}" class="inline-block pt-1 text-xs font-medium text-blue-600 hover:underline">Lihat detail &rarr;</a>
+                            @endif
+                        </div>
 
-                @if ($notification->read_at === null)
-                    <form method="POST" action="{{ route('notifications.read', $notification) }}">
-                        @csrf
-                        <button class="link-btn">Tandai dibaca</button>
-                    </form>
-                @endif
-            </li>
-        @empty
-            <li class="empty">Belum ada notifikasi.</li>
-        @endforelse
-    </ul>
+                        @if ($notification->read_at === null)
+                            <form method="POST" action="{{ route('notifications.read', $notification) }}" class="shrink-0">
+                                @csrf
+                                <button class="rounded-lg border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 transition-colors">
+                                    Tandai dibaca
+                                </button>
+                            </form>
+                        @endif
+                    </li>
+                @empty
+                    <li class="p-10 text-center text-sm text-gray-500">Belum ada notifikasi.</li>
+                @endforelse
+            </ul>
+        </section>
 
-    <div style="margin-top:1rem">{{ $notifications->links() }}</div>
-</div>
+        <div>{{ $notifications->links() }}</div>
+    </main>
 </body>
 </html>

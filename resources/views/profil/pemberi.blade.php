@@ -6,38 +6,71 @@
     <title>Profil - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 p-4">
-    <main class="mx-auto w-full max-w-2xl space-y-6">
+<body class="min-h-screen bg-gray-50 text-gray-900">
+    <header class="border-b border-gray-200 bg-white">
+        <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">KK</span>
+                <span class="font-semibold text-gray-900">KlikKerja</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('settings.show') }}"
+                   class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Pengaturan Akun
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                        Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-gray-500">
+            <a href="{{ route('beranda') }}" class="hover:text-gray-700">Beranda</a>
+            <span class="mx-1.5">/</span>
+            <span class="font-medium text-gray-900">Profil Pemberi Kerja</span>
+        </nav>
 
         {{-- Identitas: nama dan foto berasal dari tabel users --}}
         <section class="rounded-xl bg-white p-6 shadow">
-            <div class="flex items-center gap-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 @if ($user->avatar_url)
                     {{-- no-referrer: foto Google kadang gagal dimuat tanpa ini --}}
                     <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}"
-                         class="h-16 w-16 rounded-full object-cover" referrerpolicy="no-referrer">
+                         class="h-16 w-16 shrink-0 rounded-full border border-gray-200 object-cover" referrerpolicy="no-referrer">
                 @endif
-                <div>
-                    <h1 class="text-xl font-bold">{{ $user->name }}</h1>
-                    <p class="text-sm text-gray-600">Pemberi Kerja</p>
-                    <div class="mt-1">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl font-bold text-gray-900">{{ $user->name }}</h1>
                         <x-verification-badge :status="$user->verification_status" />
                     </div>
+                    <p class="mt-1 text-sm text-gray-600">Pemberi Kerja</p>
                 </div>
             </div>
         </section>
 
-        {{-- Ringkasan --}}
+        {{-- Ringkasan / Informasi Pemberi Kerja --}}
         <section class="rounded-xl bg-white p-6 shadow">
-            <h2 class="text-lg font-semibold">Ringkasan</h2>
+            <h2 class="text-lg font-semibold text-gray-900">Informasi Pemberi Kerja</h2>
+            <p class="mt-1 text-sm text-gray-600">Lengkapi informasi usaha atau perorangan agar pencari kerja lebih mudah mengenali Anda.</p>
 
             @if (session('status'))
-                <p class="mt-2 text-sm text-green-700">{{ session('status') }}</p>
+                <div class="mt-4 flex items-start gap-2.5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                    <svg class="h-5 w-5 shrink-0 text-green-600 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                    </svg>
+                    <p>{{ session('status') }}</p>
+                </div>
             @endif
 
             @if ($errors->any())
-                <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    <ul class="list-inside list-disc">
+                <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+                    <ul class="list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -45,98 +78,102 @@
                 </div>
             @endif
 
-        <form method="POST" action="{{ route('profile.update') }}" class="mt-4 space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <label for="account_type" class="block text-sm font-medium">Jenis akun</label>
-                <select id="account_type" name="account_type" class="mt-1 w-full rounded-lg border p-2 text-sm" required>
-                    <option value="">Pilih jenis akun</option>
-                    @foreach ($accountTypes as $type)
-                        {{-- headline(): "individual" menjadi "Individual". Ganti dengan label() kalau enum Anda punya. --}}
-                        <option value="{{ $type->value }}" @selected(old('account_type', $profile->account_type?->value) === $type->value)>
-                            {{ str($type->value)->headline() }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('account_type')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="display_name" class="block text-sm font-medium">Nama (usaha atau perorangan)</label>
-                <input id="display_name" name="display_name" type="text" maxlength="100" required
-                    value="{{ old('display_name', $profile->display_name) }}"
-                    class="mt-1 w-full rounded-lg border p-2 text-sm">
-                @error('display_name')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="space-y-2">
-                <label class="block text-sm font-medium">Wilayah domisili (opsional)</label>
+            <form method="POST" action="{{ route('profile.update') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
 
                 <div>
-                    <label for="province" class="block text-xs text-gray-600">Provinsi</label>
-                    <select id="province" class="mt-1 w-full rounded-lg border p-2 text-sm">
-                        <option value="">-- Pilih Provinsi --</option>
+                    <label for="account_type" class="block text-sm font-medium text-gray-800">Jenis akun</label>
+                    <select id="account_type" name="account_type"
+                            class="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            required>
+                        <option value="">Pilih jenis akun</option>
+                        @foreach ($accountTypes as $type)
+                            {{-- headline(): "individual" menjadi "Individual". Ganti dengan label() kalau enum Anda punya. --}}
+                            <option value="{{ $type->value }}" @selected(old('account_type', $profile->account_type?->value) === $type->value)>
+                                {{ str($type->value)->headline() }}
+                            </option>
+                        @endforeach
                     </select>
+                    @error('account_type')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
-                    <label for="regency" class="block text-xs text-gray-600">Kabupaten/Kota</label>
-                    <select id="regency" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
-                        <option value="">-- Pilih Kabupaten/Kota --</option>
-                    </select>
+                    <label for="display_name" class="block text-sm font-medium text-gray-800">Nama (usaha atau perorangan)</label>
+                    <input id="display_name" name="display_name" type="text" maxlength="100" required
+                           value="{{ old('display_name', $profile->display_name) }}"
+                           class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    @error('display_name')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <label class="block text-sm font-medium text-gray-800">Wilayah domisili (opsional)</label>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="province" class="block text-xs font-medium text-gray-600">Provinsi</label>
+                            <select id="province" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <option value="">-- Pilih Provinsi --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="regency" class="block text-xs font-medium text-gray-600">Kabupaten/Kota</label>
+                            <select id="regency" disabled class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <option value="">-- Pilih Kabupaten/Kota --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="district" class="block text-xs font-medium text-gray-600">Kecamatan</label>
+                            <select id="district" disabled class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <option value="">-- Pilih Kecamatan --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="village" class="block text-xs font-medium text-gray-600">Desa/Kelurahan</label>
+                            <select id="village" disabled class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <option value="">-- Pilih Desa/Kelurahan --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="region_id" id="region_id"
+                           value="{{ old('region_id', $profile->region_id) }}">
+
+                    <p class="text-xs text-gray-500">
+                        Pilih wilayah secara berurutan. Wilayah terakhir yang dipilih akan disimpan.
+                    </p>
+
+                    <p id="region-error" class="hidden text-xs text-red-600"></p>
+
+                    @error('region_id')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
-                    <label for="district" class="block text-xs text-gray-600">Kecamatan</label>
-                    <select id="district" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
-                        <option value="">-- Pilih Kecamatan --</option>
-                    </select>
+                    <label for="additional_info" class="block text-sm font-medium text-gray-800">Info tambahan (opsional)</label>
+                    <textarea id="additional_info" name="additional_info" rows="4" maxlength="500"
+                              class="mt-1.5 w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">{{ old('additional_info', $profile->additional_info) }}</textarea>
+                    @error('additional_info')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div>
-                    <label for="village" class="block text-xs text-gray-600">Desa/Kelurahan</label>
-                    <select id="village" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
-                        <option value="">-- Pilih Desa/Kelurahan --</option>
-                    </select>
+                <div class="flex justify-end">
+                    <button type="submit"
+                            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">
+                        Simpan Profil
+                    </button>
                 </div>
-
-                <input type="hidden" name="region_id" id="region_id"
-                       value="{{ old('region_id', $profile->region_id) }}">
-
-                <p class="text-xs text-gray-500">
-                    Pilih wilayah secara berurutan. Wilayah terakhir yang dipilih akan disimpan.
-                </p>
-
-                <p id="region-error" class="hidden text-xs text-red-600"></p>
-
-                @error('region_id')
-                    <p class="text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="additional_info" class="block text-sm font-medium">Info tambahan (opsional)</label>
-                <textarea id="additional_info" name="additional_info" rows="4" maxlength="500"
-                        class="mt-1 w-full rounded-lg border p-2 text-sm">{{ old('additional_info', $profile->additional_info) }}</textarea>
-                @error('additional_info')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Simpan</button>
-        </form>
-
+            </form>
         </section>
-        <form method="POST" action="{{ route('logout') }}" class="text-center">
-            @csrf
-            <button type="submit" class="text-sm text-gray-500 underline hover:text-gray-700">Keluar</button>
-        </form>
     </main>
 
     <script>

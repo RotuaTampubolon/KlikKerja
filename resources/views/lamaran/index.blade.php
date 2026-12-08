@@ -3,47 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lamaran Saya</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
-        .wrap { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-        h1 { font-size: 1.25rem; }
-        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; }
-        ul { list-style: none; margin: 0; padding: 0; }
-        li { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem; border-bottom: 1px solid #e5e7eb; }
-        li:last-child { border-bottom: 0; }
-        .meta { color: #6b7280; font-size: .8rem; margin: .2rem 0 0; }
-        .badge { font-size: .75rem; background: #e5e7eb; border-radius: 1rem; padding: .1rem .6rem; align-self: center; white-space: nowrap; }
-        .ok { background: #ecfdf5; color: #047857; padding: .5rem .75rem; border-radius: .4rem; font-size: .85rem; }
-        .empty { padding: 1.5rem; text-align: center; color: #6b7280; font-size: .9rem; }
-        a { color: #2563eb; }
-    </style>
+    <title>Lamaran Saya - KlikKerja</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-<div class="wrap">
-    <h1>Lamaran Saya</h1>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+    <header class="border-b border-gray-200 bg-white">
+        <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">KK</span>
+                <span class="font-semibold text-gray-900">KlikKerja</span>
+            </a>
+            <div class="flex items-center gap-3 text-xs sm:text-sm">
+                <a href="{{ route('job-postings.public.index') }}"
+                   class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cari Lowongan
+                </a>
+                <a href="{{ route('profile.show') }}"
+                   class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Profil
+                </a>
+            </div>
+        </div>
+    </header>
 
-    @if (session('status'))
-        <p class="ok">{{ session('status') }}</p>
-    @endif
+    <main class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-gray-500">
+            <a href="{{ route('beranda') }}" class="hover:text-gray-700">Beranda</a>
+            <span class="mx-1.5">/</span>
+            <span class="font-medium text-gray-900">Lamaran Saya</span>
+        </nav>
 
-    <div class="card">
-        <ul>
-            @forelse ($applications as $application)
-                <li>
-                    <div>
-                        <a href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
-                        <p class="meta">Dikirim {{ $application->created_at->diffForHumans() }}</p>
-                    </div>
-                    <span class="badge">{{ $application->status->label() }}</span>
-                </li>
-            @empty
-                <li class="empty">Anda belum melamar lowongan apa pun.</li>
-            @endforelse
-        </ul>
-    </div>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Lamaran Saya</h1>
+            <p class="mt-1 text-sm text-gray-600">Pantau status lamaran pekerjaan yang sudah Anda kirim.</p>
+        </div>
 
-    <div style="margin-top:1rem">{{ $applications->links() }}</div>
-</div>
+        @if (session('status'))
+            <div class="flex items-start gap-2.5 rounded-lg border border-green-200 bg-green-50 p-3.5 text-sm text-green-800">
+                <svg class="h-5 w-5 shrink-0 text-green-600 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                </svg>
+                <p>{{ session('status') }}</p>
+            </div>
+        @endif
+
+        <section class="overflow-hidden rounded-xl bg-white shadow">
+            <ul class="divide-y divide-gray-100">
+                @forelse ($applications as $application)
+                    <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-gray-50 transition-colors">
+                        <div>
+                            <a href="{{ route('applications.show', $application) }}"
+                               class="font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+                                {{ $application->job?->title ?? 'Lowongan tidak tersedia' }}
+                            </a>
+                            <p class="mt-0.5 text-xs text-gray-500">Dikirim {{ $application->created_at->diffForHumans() }}</p>
+                        </div>
+                        <span class="inline-flex w-fit shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                            {{ $application->status->label() }}
+                        </span>
+                    </li>
+                @empty
+                    <li class="p-10 text-center text-sm text-gray-500">
+                        Anda belum melamar lowongan apa pun.
+                    </li>
+                @endforelse
+            </ul>
+        </section>
+
+        <div>{{ $applications->links() }}</div>
+    </main>
 </body>
 </html>
