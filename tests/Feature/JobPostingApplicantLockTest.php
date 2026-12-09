@@ -136,9 +136,12 @@ class JobPostingApplicantLockTest extends TestCase
 
     private function createApplicant(JobPosting $job): void
     {
+        $seeker = User::factory()->seeker()->create();
+        $profile = $seeker->seekerProfile()->create();
+
         DB::table('applications')->insert([
             'job_id' => $job->id,
-            'seeker_profile_id' => 999,
+            'seeker_profile_id' => $profile->id,
             'status' => 'sent',
             'created_at' => now(),
             'updated_at' => now(),
@@ -153,7 +156,7 @@ class JobPostingApplicantLockTest extends TestCase
         return JobPosting::create([
             ...$this->validData($category, $region),
             'user_id' => $user->id,
-            'slug' => 'test-lowongan-' . uniqid(),
+            'slug' => 'test-lowongan-'.uniqid(),
             'is_hidden' => false,
             'status' => 'active',
         ]);
@@ -163,19 +166,19 @@ class JobPostingApplicantLockTest extends TestCase
     {
         $category = Category::create([
             'name' => 'Kebersihan',
-            'slug' => 'kebersihan-' . uniqid(),
+            'slug' => 'kebersihan-'.uniqid(),
             'description' => 'Pekerjaan kebersihan.',
         ]);
 
         $newCategory = Category::create([
             'name' => 'Administrasi',
-            'slug' => 'administrasi-' . uniqid(),
+            'slug' => 'administrasi-'.uniqid(),
             'description' => 'Pekerjaan administrasi.',
         ]);
 
         $region = Region::create([
             'name' => 'Medan',
-            'slug' => 'medan-' . uniqid(),
+            'slug' => 'medan-'.uniqid(),
         ]);
 
         return [$category, $newCategory, $region];

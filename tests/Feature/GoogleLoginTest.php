@@ -107,4 +107,53 @@ class GoogleLoginTest extends TestCase
         // redirectUsersTo: halaman masuk bukan untuk yang sudah login.
         $this->actingAs($user, 'web')->get('/masuk')->assertRedirect('/');
     }
+
+    public function test_akun_google_baru_emailnya_langsung_terverifikasi(): void
+    {
+        $this->fakeGoogle();
+
+        $this->get('/auth/google/callback');
+
+        $this->assertNotNull(User::where('google_id', 'google-123')->first()->email_verified_at);
+    }
+
+    public function test_akun_kata_sandi_dengan_email_sama_ditautkan_bukan_digandakan(): void
+    {
+        $existing = User::factory()->seeker()->create(['email' => 'budi@example.test']);
+        $this->fakeGoogle();
+
+        $this->get('/auth/google/callback')->assertRedirect('/');
+
+        $this->assertDatabaseCount('users', 1);
+        $existing->refresh();
+        $this->assertSame('google-123', $existing->google_id);
+        $this->assertNotNull($existing->password); // email terverifikasi: kata sandi tetap ada
+        $this->assertAuthenticatedAs($existing, 'web');
+    }
+
+    public function test_akun_dengan_email_belum_terverifikasi_kehilangan_kata_sandi_saat_ditautkan(): void
+    {
+        $existing = User::factory()->unverified()->create(['email' => 'budi@example.test']);
+        $this->fakeGoogle();
+
+        $this->get('/auth/google/callback');
+
+        $existing->refresh();
+        $this->assertSame('google-123', $existing->google_id);
+        $this->assertNotNull($existing->email_verified_at);
+        $this->assertNull($existing->password); // pembajak tidak bisa lagi masuk dengan kata sandinya
+    }
+
+    public function test_email_yang_sudah_terhubung_ke_google_lain_ditolak(): void
+    {
+        User::factory()->create(['email' => 'budi@example.test', 'google_id' => 'google-lain']);
+        $this->fakeGoogle();
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('google');
+
+        $this->assertGuest('web');
+        $this->assertDatabaseCount('users', 1);
+    }
 }
