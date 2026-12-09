@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
@@ -22,7 +23,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable(['name', 'email', 'google_id', 'avatar_url'])]
 // Disembunyikan saat model diubah ke array/JSON.
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
