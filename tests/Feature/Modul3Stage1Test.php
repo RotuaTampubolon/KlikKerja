@@ -238,7 +238,7 @@ class Modul3Stage1Test extends TestCase
 
         DB::table('applications')->insert([
             'job_id' => $visibleJob->id,
-            'seeker_profile_id' => 1,
+            'seeker_profile_id' => $reporter->seekerProfile()->create()->id,
             'status' => 'sent',
             'created_at' => now(),
             'updated_at' => now(),

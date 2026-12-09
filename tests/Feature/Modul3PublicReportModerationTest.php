@@ -115,7 +115,7 @@ class Modul3PublicReportModerationTest extends TestCase
             ->assertSee('Alasan moderasi 1')
             ->assertSee(ModerationAction::Hidden->label())
             ->assertSee('06 Desember 2026, 12.18 WIB')
-            ->assertSee('Next')
+            ->assertSee('rel="next"', false)
             ->assertViewHas('moderations', fn ($moderations) => $moderations->total() === 21 && $moderations->hasPages());
     }
 
@@ -183,7 +183,7 @@ class Modul3PublicReportModerationTest extends TestCase
             ->assertSee($report->created_at->format('d/m/Y H:i'))
             ->assertSee('Lowongan Daftar')
             ->assertSee(route('admin.reports.show', $report), false)
-            ->assertSee('Next')
+            ->assertSee('rel="next"', false)
             ->assertViewHas('reports', fn ($reports) => $reports->total() === 21 && $reports->hasPages());
 
         $this->actingAs($admin, 'admin')
