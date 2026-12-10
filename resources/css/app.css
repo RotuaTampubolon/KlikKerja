@@ -4,6 +4,38 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    --color-brand: oklch(0.43 0.11 151);
+    --color-brand-strong: oklch(0.34 0.09 151);
+    --color-brand-soft: oklch(0.94 0.035 151);
+    --color-paper: oklch(0.985 0.008 85);
+    --color-surface: oklch(1 0 0);
+    --color-ink: oklch(0.23 0.016 75);
+    --color-muted: oklch(0.46 0.018 75);
+    --color-line: oklch(0.89 0.014 80);
+
+    --color-success: oklch(0.36 0.09 150);
+    --color-success-soft: oklch(0.94 0.035 150);
+    --color-warning: oklch(0.37 0.075 70);
+    --color-warning-soft: oklch(0.95 0.045 85);
+    --color-danger: oklch(0.43 0.15 25);
+    --color-danger-soft: oklch(0.95 0.035 25);
+    --color-info: oklch(0.39 0.09 245);
+    --color-info-soft: oklch(0.94 0.03 245);
+
+    --radius-control: 0.5rem;
+    --radius-card: 0.875rem;
+    --shadow-soft: 0 1px 3px rgb(48 43 35 / 0.08);
+
+    --spacing-1: 0.25rem;
+    --spacing-2: 0.5rem;
+    --spacing-3: 0.75rem;
+    --spacing-4: 1rem;
+    --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem;
+    --spacing-8: 2rem;
+    --spacing-10: 2.5rem;
+    --spacing-12: 3rem;
+    --spacing-16: 4rem;
 }
