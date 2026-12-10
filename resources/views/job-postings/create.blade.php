@@ -6,438 +6,191 @@
     <title>Buat Lowongan - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-800">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
 
-    {{-- Header --}}
-    <header class="border-b border-gray-200 bg-white">
-        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-            <a href="/" class="text-2xl font-bold text-green-700">
+    <header class="border-b border-line bg-surface">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+            <a href="/" class="flex min-h-11 items-center rounded-control px-2 text-lg font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 KlikKerja
             </a>
 
-            <span class="text-sm text-gray-500">
+            <span class="flex min-h-11 items-center text-sm text-muted">
                 Area Pemberi Kerja
             </span>
         </div>
     </header>
 
-    {{-- Main Content --}}
-    <main class="mx-auto max-w-5xl px-6 py-10">
+    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header
+            title="Buat Lowongan Pekerjaan"
+            description="Lengkapi informasi pekerjaan yang ingin Anda tawarkan."
+        />
 
-        {{-- Page Heading --}}
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">
-                Buat Lowongan Pekerjaan
-            </h1>
-
-            <p class="mt-2 text-gray-600">
-                Lengkapi informasi pekerjaan yang ingin Anda tawarkan.
-            </p>
-        </div>
-
-        {{-- Form --}}
         <form action="{{ route('job-postings.preview') }}" method="POST"
-              class="space-y-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+              class="mt-6 grid gap-8 rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
 
             @csrf
 
-            {{-- Informasi Umum --}}
-            <section>
-                <h2 class="mb-5 text-xl font-semibold text-gray-900">
-                    Informasi Umum
-                </h2>
-
-                <div class="space-y-5">
-
-                    {{-- Judul --}}
-                    <div>
-                        <label for="title" class="mb-1 block font-medium">
-                            Judul Lowongan <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="text" id="title" name="title"
-                               value="{{ old('title') }}"
-                               placeholder="Contoh: Pekerja Panen Sawit"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-green-600 focus:outline-none"
-                               required>
-
-                        @error('title')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Kategori --}}
-                    <div>
-                        <label for="category_id" class="mb-1 block font-medium">
-                            Kategori Pekerjaan <span class="text-red-600">*</span>
-                        </label>
-
-                        <select id="category_id" name="category_id"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Kategori --</option>
-
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}"
-                                    {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        @error('category_id')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Wilayah Bertingkat --}}
-                    <div>
-                        <label class="mb-2 block font-medium">
-                            Wilayah Pekerjaan <span class="text-red-600">*</span>
-                        </label>
-
-                        {{-- Provinsi --}}
-                        <div class="mb-3">
-                            <label for="province" class="mb-1 block text-sm text-gray-600">
-                                Provinsi
-                            </label>
-
-                            <select id="province"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                    required>
-                                <option value="">-- Pilih Provinsi --</option>
-                            </select>
-                        </div>
-
-                        {{-- Kabupaten/Kota --}}
-                        <div class="mb-3">
-                            <label for="regency" class="mb-1 block text-sm text-gray-600">
-                                Kabupaten/Kota
-                            </label>
-
-                            <select id="regency"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                    disabled>
-                                <option value="">-- Pilih Kabupaten/Kota --</option>
-                            </select>
-                        </div>
-
-                        {{-- Kecamatan --}}
-                        <div class="mb-3">
-                            <label for="district" class="mb-1 block text-sm text-gray-600">
-                                Kecamatan
-                            </label>
-
-                            <select id="district"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                    disabled>
-                                <option value="">-- Pilih Kecamatan --</option>
-                            </select>
-                        </div>
-
-                        {{-- Desa/Kelurahan --}}
-                        <div>
-                            <label for="village" class="mb-1 block text-sm text-gray-600">
-                                Desa/Kelurahan
-                            </label>
-
-                            <select id="village"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                    disabled>
-                                <option value="">-- Pilih Desa/Kelurahan --</option>
-                            </select>
-                        </div>
-
-                        {{-- ID wilayah yang dikirim ke controller --}}
-                        <input type="hidden" id="region_id" name="region_id"
-                               value="{{ old('region_id') }}">
-
-                        <p class="mt-2 text-sm text-gray-500">
-                            Pilih wilayah secara berurutan. Pilihan wilayah terakhir akan digunakan.
-                        </p>
-
-                        @error('region_id')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-
-                        <p id="region-error" class="mt-1 hidden text-sm text-red-600"></p>
-                    </div>
-
-                    {{-- Deskripsi --}}
-                    <div>
-                        <label for="description" class="mb-1 block font-medium">
-                            Deskripsi Pekerjaan <span class="text-red-600">*</span>
-                        </label>
-
-                        <textarea id="description" name="description" rows="5"
-                                  placeholder="Jelaskan pekerjaan yang harus dilakukan..."
-                                  class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                  required>{{ old('description') }}</textarea>
-
-                        @error('description')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Persyaratan --}}
-                    <div>
-                        <label for="requirements" class="mb-1 block font-medium">
-                            Persyaratan Pekerjaan
-                        </label>
-
-                        <textarea id="requirements" name="requirements" rows="4"
-                                  placeholder="Tuliskan persyaratan pekerja (opsional)..."
-                                  class="w-full rounded-lg border border-gray-300 px-4 py-3">{{ old('requirements') }}</textarea>
-
-                        @error('requirements')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                </div>
-            </section>
-
-            <hr class="border-gray-200">
-
-            {{-- Jumlah dan Jenis --}}
-            <section>
-                <h2 class="mb-5 text-xl font-semibold text-gray-900">
-                    Jumlah dan Jenis Pekerjaan
-                </h2>
-
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                    {{-- Jumlah Pekerja --}}
-                    <div>
-                        <label for="worker_count" class="mb-1 block font-medium">
-                            Jumlah Pekerja <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="number" id="worker_count" name="worker_count"
-                               value="{{ old('worker_count') }}"
-                               min="1" placeholder="Contoh: 5"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                               required>
-
-                        @error('worker_count')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Jenis Pekerjaan --}}
-                    <div>
-                        <label for="job_type" class="mb-1 block font-medium">
-                            Jenis Pekerjaan <span class="text-red-600">*</span>
-                        </label>
-
-                        <select id="job_type" name="job_type"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Jenis --</option>
-                            <option value="harian" {{ old('job_type') == 'harian' ? 'selected' : '' }}>Harian</option>
-                            <option value="paruh_waktu" {{ old('job_type') == 'paruh_waktu' ? 'selected' : '' }}>Paruh Waktu</option>
-                            <option value="penuh_waktu" {{ old('job_type') == 'penuh_waktu' ? 'selected' : '' }}>Penuh Waktu</option>
-                            <option value="kontrak" {{ old('job_type') == 'kontrak' ? 'selected' : '' }}>Kontrak</option>
-                        </select>
-
-                        @error('job_type')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                </div>
-            </section>
-
-            <hr class="border-gray-200">
-
-            {{-- Jadwal --}}
-            <section>
-                <h2 class="mb-5 text-xl font-semibold text-gray-900">
-                    Jadwal Kerja
-                </h2>
-
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-
-                    {{-- Tanggal --}}
-                    <div>
-                        <label for="work_date" class="mb-1 block font-medium">
-                            Tanggal Kerja <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="date" id="work_date" name="work_date"
-                               value="{{ old('work_date') }}"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                               required>
-
-                        @error('work_date')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Jam Mulai --}}
-                    <div>
-                        <label for="start_time" class="mb-1 block font-medium">
-                            Jam Mulai <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="time" id="start_time" name="start_time"
-                               value="{{ old('start_time') }}"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                               required>
-
-                        @error('start_time')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Jam Selesai --}}
-                    <div>
-                        <label for="end_time" class="mb-1 block font-medium">
-                            Jam Selesai <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="time" id="end_time" name="end_time"
-                               value="{{ old('end_time') }}"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                               required>
-
-                        @error('end_time')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                </div>
-            </section>
-
-            <hr class="border-gray-200">
-
-            {{-- Pembayaran --}}
-            <section>
-                <h2 class="mb-5 text-xl font-semibold text-gray-900">
-                    Upah dan Pembayaran
-                </h2>
-
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                    {{-- Upah --}}
-                    <div>
-                        <label for="wage" class="mb-1 block font-medium">
-                            Besaran Upah (Rp) <span class="text-red-600">*</span>
-                        </label>
-
-                        <input type="number" id="wage" name="wage"
-                               value="{{ old('wage') }}"
-                               min="1" step="0.01"
-                               placeholder="Contoh: 150000"
-                               class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                               required>
-
-                        @error('wage')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Satuan Upah --}}
-                    <div>
-                        <label for="wage_unit" class="mb-1 block font-medium">
-                            Satuan Upah <span class="text-red-600">*</span>
-                        </label>
-
-                        <select id="wage_unit" name="wage_unit"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Satuan --</option>
-                            <option value="per_jam" {{ old('wage_unit') == 'per_jam' ? 'selected' : '' }}>Per Jam</option>
-                            <option value="per_hari" {{ old('wage_unit') == 'per_hari' ? 'selected' : '' }}>Per Hari</option>
-                            <option value="per_pekerjaan" {{ old('wage_unit') == 'per_pekerjaan' ? 'selected' : '' }}>Per Pekerjaan</option>
-                            <option value="per_bulan" {{ old('wage_unit') == 'per_bulan' ? 'selected' : '' }}>Per Bulan</option>
-                        </select>
-
-                        @error('wage_unit')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Metode Pembayaran --}}
-                    <div>
-                        <label for="payment_method" class="mb-1 block font-medium">
-                            Metode Pembayaran <span class="text-red-600">*</span>
-                        </label>
-
-                        <select id="payment_method" name="payment_method"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Metode --</option>
-                            <option value="tunai" {{ old('payment_method') == 'tunai' ? 'selected' : '' }}>Tunai</option>
-                            <option value="transfer" {{ old('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer</option>
-                        </select>
-
-                        @error('payment_method')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- Waktu Pembayaran --}}
-                    <div>
-                        <label for="payment_time" class="mb-1 block font-medium">
-                            Waktu Pembayaran <span class="text-red-600">*</span>
-                        </label>
-
-                        <select id="payment_time" name="payment_time"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                                required>
-                            <option value="">-- Pilih Waktu --</option>
-                            <option value="setelah_pekerjaan" {{ old('payment_time') == 'setelah_pekerjaan' ? 'selected' : '' }}>Setelah Pekerjaan Selesai</option>
-                            <option value="harian" {{ old('payment_time') == 'harian' ? 'selected' : '' }}>Harian</option>
-                            <option value="mingguan" {{ old('payment_time') == 'mingguan' ? 'selected' : '' }}>Mingguan</option>
-                            <option value="bulanan" {{ old('payment_time') == 'bulanan' ? 'selected' : '' }}>Bulanan</option>
-                        </select>
-
-                        @error('payment_time')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                </div>
-            </section>
-
-            <hr class="border-gray-200">
-
-            {{-- Lokasi --}}
-            <section>
-                <h2 class="mb-5 text-xl font-semibold text-gray-900">
-                    Lokasi Pekerjaan
-                </h2>
-
-                <div>
-                    <label for="location_detail" class="mb-1 block font-medium">
-                        Detail Lokasi <span class="text-red-600">*</span>
-                    </label>
-
-                    <textarea id="location_detail" name="location_detail" rows="3"
-                              placeholder="Alamat atau petunjuk lokasi pekerjaan..."
-                              class="w-full rounded-lg border border-gray-300 px-4 py-3"
-                              required>{{ old('location_detail') }}</textarea>
-
-                    @error('location_detail')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            <section class="grid gap-5">
+                <h2 class="border-b border-line pb-3 text-xl font-semibold">Informasi Umum</h2>
+
+                <x-ui.input
+                    id="title"
+                    name="title"
+                    type="text"
+                    label="Judul Lowongan"
+                    :value="old('title')"
+                    placeholder="Contoh: Pekerja Panen Sawit"
+                    required
+                />
+
+                <x-ui.select id="category_id" name="category_id" label="Kategori Pekerjaan" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </x-ui.select>
+
+                <fieldset class="grid gap-3">
+                    <legend class="text-base font-medium">Wilayah Pekerjaan</legend>
+                    <x-ui.select id="province" label="Provinsi" required>
+                        <option value="">-- Pilih Provinsi --</option>
+                    </x-ui.select>
+
+                    <x-ui.select id="regency" label="Kabupaten/Kota" disabled>
+                        <option value="">-- Pilih Kabupaten/Kota --</option>
+                    </x-ui.select>
+
+                    <x-ui.select id="district" label="Kecamatan" disabled>
+                        <option value="">-- Pilih Kecamatan --</option>
+                    </x-ui.select>
+
+                    <x-ui.select id="village" label="Desa/Kelurahan" disabled>
+                        <option value="">-- Pilih Desa/Kelurahan --</option>
+                    </x-ui.select>
+
+                    <input type="hidden" id="region_id" name="region_id" value="{{ old('region_id') }}">
+
+                    <p class="text-sm leading-6 text-muted">
+                        Pilih wilayah secara berurutan. Pilihan wilayah terakhir akan digunakan.
+                    </p>
+
+                    @error('region_id')
+                        <p class="text-sm font-medium text-danger">{{ $message }}</p>
                     @enderror
+
+                    <p id="region-error" class="hidden text-sm font-medium text-danger" role="alert"></p>
+                </fieldset>
+
+                <x-ui.textarea
+                    id="description"
+                    name="description"
+                    label="Deskripsi Pekerjaan"
+                    :value="old('description')"
+                    rows="5"
+                    placeholder="Jelaskan pekerjaan yang harus dilakukan..."
+                    required
+                />
+
+                <x-ui.textarea
+                    id="requirements"
+                    name="requirements"
+                    label="Persyaratan Pekerjaan"
+                    :value="old('requirements')"
+                    rows="4"
+                    placeholder="Tuliskan persyaratan pekerja (opsional)..."
+                />
+            </section>
+
+            <section class="grid gap-5 border-t border-line pt-6">
+                <h2 class="text-xl font-semibold">Jumlah dan Jenis Pekerjaan</h2>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-ui.input
+                        id="worker_count"
+                        name="worker_count"
+                        type="number"
+                        label="Jumlah Pekerja"
+                        :value="old('worker_count')"
+                        min="1"
+                        placeholder="Contoh: 5"
+                        required
+                    />
+                    <x-ui.select id="job_type" name="job_type" label="Jenis Pekerjaan" required>
+                        <option value="">-- Pilih Jenis --</option>
+                        <option value="harian" {{ old('job_type') == 'harian' ? 'selected' : '' }}>Harian</option>
+                        <option value="paruh_waktu" {{ old('job_type') == 'paruh_waktu' ? 'selected' : '' }}>Paruh Waktu</option>
+                        <option value="penuh_waktu" {{ old('job_type') == 'penuh_waktu' ? 'selected' : '' }}>Penuh Waktu</option>
+                        <option value="kontrak" {{ old('job_type') == 'kontrak' ? 'selected' : '' }}>Kontrak</option>
+                    </x-ui.select>
                 </div>
             </section>
 
-            {{-- Buttons --}}
-            <div class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-6 sm:flex-row sm:justify-end">
+            <section class="grid gap-5 border-t border-line pt-6">
+                <h2 class="text-xl font-semibold">Jadwal Kerja</h2>
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <x-ui.input id="work_date" name="work_date" type="date" label="Tanggal Kerja" :value="old('work_date')" required />
+                    <x-ui.input id="start_time" name="start_time" type="time" label="Jam Mulai" :value="old('start_time')" required />
+                    <x-ui.input id="end_time" name="end_time" type="time" label="Jam Selesai" :value="old('end_time')" required />
+                </div>
+            </section>
 
-                <a href="{{ route('job-postings.index') }}"
-                   class="rounded-lg border border-gray-300 px-6 py-3 text-center font-semibold text-gray-700 hover:bg-gray-100">
-                    Batal
-                </a>
+            <section class="grid gap-5 border-t border-line pt-6">
+                <h2 class="text-xl font-semibold">Upah dan Pembayaran</h2>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-ui.input
+                        id="wage"
+                        name="wage"
+                        type="number"
+                        label="Besaran Upah (Rp)"
+                        :value="old('wage')"
+                        min="1"
+                        step="0.01"
+                        placeholder="Contoh: 150000"
+                        required
+                    />
 
-                <button type="submit"
-                        class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800">
-                    Simpan Lowongan
-                </button>
+                    <x-ui.select id="wage_unit" name="wage_unit" label="Satuan Upah" required>
+                        <option value="">-- Pilih Satuan --</option>
+                        <option value="per_jam" {{ old('wage_unit') == 'per_jam' ? 'selected' : '' }}>Per Jam</option>
+                        <option value="per_hari" {{ old('wage_unit') == 'per_hari' ? 'selected' : '' }}>Per Hari</option>
+                        <option value="per_pekerjaan" {{ old('wage_unit') == 'per_pekerjaan' ? 'selected' : '' }}>Per Pekerjaan</option>
+                        <option value="per_bulan" {{ old('wage_unit') == 'per_bulan' ? 'selected' : '' }}>Per Bulan</option>
+                    </x-ui.select>
 
+                    <x-ui.select id="payment_method" name="payment_method" label="Metode Pembayaran" required>
+                        <option value="">-- Pilih Metode --</option>
+                        <option value="tunai" {{ old('payment_method') == 'tunai' ? 'selected' : '' }}>Tunai</option>
+                        <option value="transfer" {{ old('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer</option>
+                    </x-ui.select>
+
+                    <x-ui.select id="payment_time" name="payment_time" label="Waktu Pembayaran" required>
+                        <option value="">-- Pilih Waktu --</option>
+                        <option value="setelah_pekerjaan" {{ old('payment_time') == 'setelah_pekerjaan' ? 'selected' : '' }}>Setelah Pekerjaan Selesai</option>
+                        <option value="harian" {{ old('payment_time') == 'harian' ? 'selected' : '' }}>Harian</option>
+                        <option value="mingguan" {{ old('payment_time') == 'mingguan' ? 'selected' : '' }}>Mingguan</option>
+                        <option value="bulanan" {{ old('payment_time') == 'bulanan' ? 'selected' : '' }}>Bulanan</option>
+                    </x-ui.select>
+                </div>
+            </section>
+
+            <section class="grid gap-5 border-t border-line pt-6">
+                <h2 class="text-xl font-semibold">Lokasi Pekerjaan</h2>
+                <x-ui.textarea
+                    id="location_detail"
+                    name="location_detail"
+                    label="Detail Lokasi"
+                    :value="old('location_detail')"
+                    rows="3"
+                    placeholder="Alamat atau petunjuk lokasi pekerjaan..."
+                    required
+                />
+            </section>
+
+            <div class="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:justify-end">
+                <x-ui.button href="{{ route('job-postings.index') }}" variant="secondary" class="w-full sm:w-fit">Batal</x-ui.button>
+                <x-ui.button type="submit" class="w-full sm:w-fit">Simpan Lowongan</x-ui.button>
             </div>
 
         </form>

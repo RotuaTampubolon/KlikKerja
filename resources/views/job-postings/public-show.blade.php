@@ -2,41 +2,74 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $job->title }} - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-800">
-    <main class="mx-auto max-w-4xl px-6 py-10">
-        <a href="{{ route('job-postings.public.index') }}" class="text-green-700">&larr; Semua lowongan</a>
-        <article class="mt-4 rounded-xl border bg-white p-6">
-            <h1 class="text-3xl font-bold">{{ $job->title }}</h1>
-            <p class="mt-2 text-gray-600">{{ $job->category->name }} - {{ $job->region->name }}</p>
-            <p class="mt-6 whitespace-pre-line">{{ $job->description }}</p>
-            @if ($job->requirements)
-                <h2 class="mt-6 font-semibold">Persyaratan</h2>
-                <p class="mt-2 whitespace-pre-line">{{ $job->requirements }}</p>
-            @endif
-            <dl class="mt-6 grid gap-4 sm:grid-cols-2">
-                <div><dt class="text-sm text-gray-500">Jenis pekerjaan</dt><dd>{{ $job->job_type->label() }}</dd></div>
-                <div><dt class="text-sm text-gray-500">Tanggal</dt><dd>{{ $job->work_date }}</dd></div>
-                <div><dt class="text-sm text-gray-500">Jumlah pekerja</dt><dd>{{ $job->worker_count }} orang</dd></div>
-                <div><dt class="text-sm text-gray-500">Upah</dt><dd>Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</dd></div>
-            </dl>
-        </article>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('job-postings.public.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Semua lowongan</a>
+
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+            <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+                <h1 class="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{{ $job->title }}</h1>
+                <p class="mt-2 text-base text-muted">{{ $job->category->name }} · {{ $job->region->name }}</p>
+
+                <section class="mt-7 border-t border-line pt-5">
+                    <h2 class="text-lg font-semibold">Tentang pekerjaan</h2>
+                    <p class="mt-2 whitespace-pre-line text-base leading-7 text-muted">{{ $job->description }}</p>
+                </section>
+                @if ($job->requirements)
+                    <section class="mt-6 border-t border-line pt-5">
+                        <h2 class="text-lg font-semibold">Persyaratan</h2>
+                        <p class="mt-2 whitespace-pre-line text-base leading-7 text-muted">{{ $job->requirements }}</p>
+                    </section>
+                @endif
+            </article>
+
+            <aside class="rounded-card border border-line bg-surface p-5 shadow-soft">
+                <h2 class="text-lg font-semibold">Rincian pekerjaan</h2>
+                <dl class="mt-4 divide-y divide-line">
+                    <div class="py-3 first:pt-0">
+                        <dt class="text-sm text-muted">Jenis pekerjaan</dt>
+                        <dd class="mt-1 text-base font-medium">{{ $job->job_type->label() }}</dd>
+                    </div>
+                    <div class="py-3">
+                        <dt class="text-sm text-muted">Tanggal</dt>
+                        <dd class="mt-1 text-base font-medium">{{ $job->work_date }}</dd>
+                    </div>
+                    <div class="py-3">
+                        <dt class="text-sm text-muted">Jumlah pekerja</dt>
+                        <dd class="mt-1 text-base font-medium">{{ $job->worker_count }} orang</dd>
+                    </div>
+                    <div class="py-3 last:pb-0">
+                        <dt class="text-sm text-muted">Upah</dt>
+                        <dd class="mt-1 text-base font-semibold">Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</dd>
+                    </div>
+                </dl>
+            </aside>
+        </div>
 
         @auth
-            <form action="{{ route('reports.store') }}" method="POST" class="mt-6 rounded-xl border bg-white p-5">
+            <form action="{{ route('reports.store') }}" method="POST" class="max-w-2xl rounded-card border border-line bg-surface p-5 shadow-soft">
                 @csrf
                 <input type="hidden" name="job_id" value="{{ $job->id }}">
-                <label class="block font-semibold">Laporkan lowongan</label>
-                <select name="reason" required class="mt-3 w-full rounded border px-3 py-2">
-                    @foreach (\App\Enums\ReportReason::cases() as $reason)
-                        <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
-                    @endforeach
-                </select>
-                <textarea name="description" rows="3" class="mt-3 w-full rounded border px-3 py-2" placeholder="Keterangan tambahan (opsional)"></textarea>
-                <button class="mt-3 rounded bg-red-600 px-4 py-2 font-semibold text-white">Kirim laporan</button>
+                <h2 class="text-lg font-semibold">Laporkan lowongan</h2>
+                <div class="mt-4 grid gap-4">
+                    <x-ui.select id="reason" name="reason" label="Alasan laporan" required>
+                        @foreach (\App\Enums\ReportReason::cases() as $reason)
+                            <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.textarea
+                        id="description"
+                        name="description"
+                        label="Keterangan tambahan (opsional)"
+                        rows="3"
+                        placeholder="Jelaskan alasan laporan jika diperlukan"
+                    />
+                    <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Kirim laporan</x-ui.button>
+                </div>
             </form>
         @endauth
     </main>
