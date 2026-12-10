@@ -14,11 +14,36 @@ use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkExperienceController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 
 // Halaman masuk.
 Route::view('/masuk', 'auth.masuk')
     ->middleware('guest')
     ->name('login');
+
+    // Masuk dan daftar dengan email + kata sandi (selain Google).
+Route::middleware('guest')->group(function () {
+    Route::post('/masuk', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
+
+    Route::get('/daftar', [RegisterController::class, 'create'])->name('register');
+    Route::post('/daftar', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('register.store');
+});
+
+// Verifikasi email. Tautan bertanda tangan (signed) dari email, tidak perlu login.
+// Nama 'verification.verify' wajib: dipakai notifikasi bawaan Laravel untuk membuat tautan.
+Route::get('/email/verifikasi/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
+Route::post('/email/kirim-ulang', [EmailVerificationController::class, 'resend'])
+    ->middleware('throttle:3,1')
+    ->name('verification.send');
 
 // Alur Google OAuth.
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])

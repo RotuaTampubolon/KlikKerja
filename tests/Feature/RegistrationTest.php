@@ -1,0 +1,144 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use Tests\TestCase;
+
+class RegistrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
+    private function data(array $override = []): array
+    {
+        return array_merge([
+            'name' => 'Siti Aminah',
+            'email' => 'siti@example.test',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ], $override);
+    }
+
+    private function verifyUrl(User $user, ?string $hash = null): string
+    {
+        return URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $user->id,
+            'hash' => $hash ?? sha1($user->email),
+        ]);
+    }
+
+    public function test_halaman_daftar_bisa_dibuka_tamu(): void
+    {
+        $this->get('/daftar')->assertOk()->assertSee('Daftar di KlikKerja');
+    }
+
+    public function test_pendaftaran_membuat_akun_belum_terverifikasi_dan_mengirim_email(): void
+    {
+        Notification::fake();
+
+        $this->post('/daftar', $this->data())->assertRedirect(route('login'));
+
+        $user = User::where('email', 'siti@example.test')->firstOrFail();
+        $this->assertNull($user->email_verified_at);
+        $this->assertNull($user->role);
+        $this->assertTrue(Hash::check('rahasia123', $user->password));
+        $this->assertGuest('web'); // belum ada sesi login
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_konfirmasi_kata_sandi_harus_sama(): void
+    {
+        $this->post('/daftar', $this->data(['password_confirmation' => 'beda12345']))
+            ->assertSessionHasErrors('password');
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_kata_sandi_minimal_8_karakter(): void
+    {
+        $this->post('/daftar', $this->data(['password' => 'pendek', 'password_confirmation' => 'pendek']))
+            ->assertSessionHasErrors('password');
+    }
+
+    public function test_email_yang_sudah_terdaftar_ditolak(): void
+    {
+        User::factory()->create(['email' => 'siti@example.test']);
+
+        $this->post('/daftar', $this->data())->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_email_disimpan_huruf_kecil(): void
+    {
+        Notification::fake();
+
+        $this->post('/daftar', $this->data(['email' => 'Siti@Example.TEST']));
+
+        $this->assertDatabaseHas('users', ['email' => 'siti@example.test']);
+    }
+
+    public function test_peran_tidak_bisa_diselipkan_lewat_formulir(): void
+    {
+        Notification::fake();
+
+        $this->post('/daftar', $this->data(['role' => 'employer', 'google_id' => 'x']));
+
+        $user = User::where('email', 'siti@example.test')->firstOrFail();
+        $this->assertNull($user->role);
+        $this->assertNull($user->google_id);
+    }
+
+    public function test_tautan_verifikasi_yang_sah_memverifikasi_email(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->get($this->verifyUrl($user))->assertRedirect(route('login'));
+
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_tautan_dengan_hash_salah_ditolak(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->get($this->verifyUrl($user, 'hash-palsu'))->assertForbidden();
+
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_tautan_tanpa_tanda_tangan_ditolak(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->get("/email/verifikasi/{$user->id}/".sha1($user->email))->assertForbidden();
+
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_kirim_ulang_hanya_untuk_akun_belum_terverifikasi(): void
+    {
+        Notification::fake();
+        $unverified = User::factory()->unverified()->create();
+        $verified = User::factory()->create();
+
+        $this->post('/email/kirim-ulang', ['email' => $unverified->email])->assertRedirect(route('login'));
+        $this->post('/email/kirim-ulang', ['email' => $verified->email])->assertRedirect(route('login'));
+        $this->post('/email/kirim-ulang', ['email' => 'tidak-ada@example.test'])->assertRedirect(route('login'));
+
+        Notification::assertSentTo($unverified, VerifyEmail::class);
+        Notification::assertNotSentTo($verified, VerifyEmail::class);
+        Notification::assertCount(1);
+    }
+}
