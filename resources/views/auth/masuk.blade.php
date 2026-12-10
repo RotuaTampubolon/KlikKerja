@@ -4,23 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk - KlikKerja</title>
-    {{-- Memuat CSS Tailwind hasil build Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-    <main class="w-full max-w-sm bg-white rounded-xl shadow p-6 text-center">
-        <h1 class="text-2xl font-bold">KlikKerja</h1>
-        <p class="mt-2 text-gray-600">Masuk untuk mencari atau menawarkan pekerjaan.</p>
-
-        {{-- Pesan error dari controller (withErrors) --}}
-        @error('google')
-            <p class="mt-4 text-sm text-red-600">{{ $message }}</p>
-        @enderror
-
-        <a href="{{ route('auth.google.redirect') }}"
-           class="mt-6 inline-block w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
-            Masuk dengan Google
+<body class="flex min-h-screen items-center justify-center bg-paper px-4 py-8 font-sans text-ink antialiased">
+    <main class="w-full max-w-md">
+        <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            KlikKerja
         </a>
+        <section class="mt-5 rounded-card border border-line bg-surface p-6 shadow-soft sm:p-8">
+            <h1 class="text-2xl font-semibold tracking-tight">Masuk ke KlikKerja</h1>
+            <p class="mt-2 max-w-prose text-base leading-6 text-muted">Masuk untuk mencari atau menawarkan pekerjaan.</p>
+
+            @error('google')
+                <x-ui.alert class="mt-5" variant="danger">{{ $message }}</x-ui.alert>
+            @enderror
+
+            <x-ui.button href="{{ route('auth.google.redirect') }}" class="mt-6 w-full">
+                Masuk dengan Google
+            </x-ui.button>
+        </section>
+        <p class="mt-5 text-sm text-muted">
+            Belum tahu langkahnya?
+            <a href="{{ route('cara-kerja') }}" class="font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Baca cara kerja KlikKerja</a>
+        </p>
     </main>
 </body>
 </html>
