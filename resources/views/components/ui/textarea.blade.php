@@ -10,7 +10,7 @@
 
 @php
     $textareaId = $id ?? $name;
-    $hasError = $errors->has($name);
+    $hasError = isset($errors) && $errors->has($name);
 @endphp
 
 <div class="grid gap-2">
@@ -31,7 +31,7 @@
     @if ($hint && ! $hasError)
         <p id="{{ $textareaId }}-hint" class="text-sm text-muted">{{ $hint }}</p>
     @endif
-    @error($name)
-        <p id="{{ $textareaId }}-error" class="text-sm font-medium text-danger">{{ $message }}</p>
-    @enderror
+    @if ($hasError)
+        <p id="{{ $textareaId }}-error" class="text-sm font-medium text-danger">{{ $errors->first($name) }}</p>
+    @endif
 </div>

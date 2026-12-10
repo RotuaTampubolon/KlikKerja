@@ -1,62 +1,58 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>{{ $content->exists ? 'Ubah' : 'Tambah' }} Konten - Admin KlikKerja</title>
-</head>
-<body>
-    <h1>{{ $content->exists ? 'Ubah' : 'Tambah' }} konten</h1>
+<x-admin-layout :title="$content->exists ? 'Ubah Konten' : 'Tambah Konten'">
+    <section class="max-w-3xl">
+        <x-ui.page-header :title="($content->exists ? 'Ubah' : 'Tambah').' konten'">
+            <a href="{{ route('admin.contents.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Batal</a>
+        </x-ui.page-header>
 
-    <form method="POST"
-          action="{{ $content->exists ? route('admin.contents.update', $content) : route('admin.contents.store') }}">
-        @csrf
-        @if ($content->exists)
-            @method('PUT')
-        @endif
+        <form method="POST"
+              action="{{ $content->exists ? route('admin.contents.update', $content) : route('admin.contents.store') }}"
+              class="mt-5 grid gap-5 rounded-card border border-line bg-surface p-5 shadow-soft">
+            @csrf
+            @if ($content->exists)
+                @method('PUT')
+            @endif
 
-        <p>
-            <label>Jenis
-                <select name="type">
-                    @foreach ($types as $type)
-                        <option value="{{ $type->value }}"
-                            @selected(old('type', $content->type?->value) === $type->value)>{{ $type->name }}</option>
-                    @endforeach
-                </select>
-            </label>
-            @error('type') <br><small>{{ $message }}</small> @enderror
-        </p>
+            <x-ui.select id="type" name="type" label="Jenis" required>
+                @foreach ($types as $type)
+                    <option value="{{ $type->value }}" @selected(old('type', $content->type?->value) === $type->value)>{{ $type->name }}</option>
+                @endforeach
+            </x-ui.select>
 
-        <p>
-            <label>Judul
-                <input type="text" name="title" value="{{ old('title', $content->title) }}">
-            </label>
-            @error('title') <br><small>{{ $message }}</small> @enderror
-        </p>
+            <x-ui.input
+                id="title"
+                name="title"
+                type="text"
+                label="Judul"
+                :value="$content->title"
+                required
+            />
 
-        <p>
-            <label>Isi<br>
-                <textarea name="body" rows="8" cols="60">{{ old('body', $content->body) }}</textarea>
-            </label>
-            @error('body') <br><small>{{ $message }}</small> @enderror
-        </p>
+            <x-ui.textarea
+                id="body"
+                name="body"
+                label="Isi"
+                :value="$content->body"
+                rows="8"
+                required
+            />
 
-        <p>
-            <label>Urutan
-                <input type="number" name="sort_order" min="0" value="{{ old('sort_order', $content->sort_order ?? 0) }}">
-            </label>
-            @error('sort_order') <br><small>{{ $message }}</small> @enderror
-        </p>
+            <x-ui.input
+                id="sort_order"
+                name="sort_order"
+                type="number"
+                label="Urutan"
+                :value="$content->sort_order ?? 0"
+                min="0"
+            />
 
-        <p>
-            <label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
                 <input type="checkbox" name="is_published" value="1"
+                    class="h-5 w-5 shrink-0 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     @checked(session()->hasOldInput() ? old('is_published') : $content->is_published)>
                 Terbitkan
             </label>
-        </p>
 
-        <button type="submit">Simpan</button>
-        <a href="{{ route('admin.contents.index') }}">Batal</a>
-    </form>
-</body>
-</html>
+            <x-ui.button type="submit" class="w-full sm:w-fit">Simpan</x-ui.button>
+        </form>
+    </section>
+</x-admin-layout>

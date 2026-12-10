@@ -5,6 +5,12 @@
 
 @theme {
     --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-weight-medium: 600;
+
+    --text-3xl: 2rem;
+    --text-3xl--line-height: 2.25rem;
+    --text-4xl: 2.5rem;
+    --text-4xl--line-height: 2.75rem;
 
     --color-brand: oklch(0.43 0.11 151);
     --color-brand-strong: oklch(0.34 0.09 151);
@@ -38,4 +44,11 @@
     --spacing-10: 2.5rem;
     --spacing-12: 3rem;
     --spacing-16: 4rem;
+}
+
+@layer base {
+    strong,
+    b {
+        font-weight: 600;
+    }
 }

@@ -1,55 +1,49 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>Konten - Admin KlikKerja</title>
-</head>
-<body>
-    <h1>Konten</h1>
+<x-admin-layout title="Konten">
+    <section>
+        <x-ui.page-header title="Konten">
+            <x-ui.button href="{{ route('admin.contents.create') }}">Tambah konten</x-ui.button>
+        </x-ui.page-header>
 
-    @if (session('status'))
-        <p>{{ session('status') }}</p>
-    @endif
+        @if (session('status'))
+            <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
 
-    <p><a href="{{ route('admin.contents.create') }}">Tambah konten</a></p>
+        <form method="GET" action="{{ route('admin.contents.index') }}" class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <x-ui.select id="type" name="type" label="Jenis konten">
+                <option value="">Semua jenis</option>
+                @foreach ($types as $type)
+                    <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->name }}</option>
+                @endforeach
+            </x-ui.select>
+            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Filter</x-ui.button>
+        </form>
 
-    <form method="GET" action="{{ route('admin.contents.index') }}">
-        <select name="type">
-            <option value="">Semua jenis</option>
-            @foreach ($types as $type)
-                <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->name }}</option>
-            @endforeach
-        </select>
-        <button type="submit">Filter</button>
-    </form>
-
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Jenis</th><th>Judul</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr>
-        </thead>
-        <tbody>
+        <ul class="mt-5 divide-y divide-line border-y border-line">
             @forelse ($contents as $content)
-                <tr>
-                    <td>{{ $content->type->name }}</td>
-                    <td>{{ $content->title }}</td>
-                    <td>{{ $content->sort_order }}</td>
-                    <td>{{ $content->is_published ? 'Terbit' : 'Draf' }}</td>
-                    <td>
-                        <a href="{{ route('admin.contents.edit', $content) }}">Ubah</a>
+                <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="grid min-w-0 gap-1 sm:grid-cols-[minmax(8rem,0.5fr)_minmax(0,1.5fr)_5rem_5rem] sm:items-center sm:gap-4">
+                        <p class="text-sm text-muted">{{ $content->type->name }}</p>
+                        <h2 class="break-words text-base font-semibold">{{ $content->title }}</h2>
+                        <p class="text-sm text-muted">Urutan {{ $content->sort_order }}</p>
+                        <x-ui.badge :variant="$content->is_published ? 'success' : 'neutral'">{{ $content->is_published ? 'Terbit' : 'Draf' }}</x-ui.badge>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <x-ui.button href="{{ route('admin.contents.edit', $content) }}" variant="secondary">Ubah</x-ui.button>
                         <form method="POST" action="{{ route('admin.contents.destroy', $content) }}"
-                              style="display:inline" onsubmit="return confirm('Hapus konten ini?')">
+                              onsubmit="return confirm('Hapus konten ini?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit">Hapus</button>
+                            <x-ui.button type="submit" variant="danger">Hapus</x-ui.button>
                         </form>
-                    </td>
-                </tr>
+                    </div>
+                </li>
             @empty
-                <tr><td colspan="5">Belum ada konten.</td></tr>
+                <li class="py-5">
+                    <x-ui.empty-state title="Belum ada konten." />
+                </li>
             @endforelse
-        </tbody>
-    </table>
+        </ul>
 
-    {{ $contents->links() }}
-</body>
-</html>
+        <x-ui.pagination class="mt-5" :paginator="$contents" />
+    </section>
+</x-admin-layout>

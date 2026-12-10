@@ -7,7 +7,7 @@
 ])
 
 @php
-    $hasError = $name ? $errors->has($name) : false;
+    $hasError = $name && isset($errors) && $errors->has($name);
 @endphp
 
 <div class="grid gap-2">
@@ -22,7 +22,7 @@
     >
         {{ $slot }}
     </select>
-    @error($name)
-        <p id="{{ $id }}-error" class="text-sm font-medium text-danger">{{ $message }}</p>
-    @enderror
+    @if ($hasError)
+        <p id="{{ $id }}-error" class="text-sm font-medium text-danger">{{ $errors->first($name) }}</p>
+    @endif
 </div>
