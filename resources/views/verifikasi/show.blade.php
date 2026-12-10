@@ -1,179 +1,147 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Verifikasi Nomor WhatsApp - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-10">
+    <main class="mx-auto w-full max-w-2xl">
+        <x-ui.card>
+            <p class="mb-2 text-sm font-semibold text-brand">Verifikasi akun</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Verifikasi nomor WhatsApp</h1>
 
-<body class="min-h-screen bg-slate-950 px-4 py-8 text-slate-900 sm:px-6">
-    <main class="mx-auto w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl shadow-slate-950/30 sm:p-10">
-        <p class="mb-2 text-sm font-semibold text-blue-600">Verifikasi akun</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-950">Verifikasi nomor WhatsApp</h1>
+            @if (session('status'))
+                <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
+            @endif
 
-        {{-- Pesan sukses (mis. "Kode telah dikirim"), dikirim controller lewat ->with('status', ...) --}}
-        @if (session('status'))
-        <div class="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
-            {{ session('status') }}
-        </div>
-        @endif
+            @error('otp')
+                <x-ui.alert class="mt-5" variant="danger">{{ $message }}</x-ui.alert>
+            @enderror
 
-        {{-- Pesan penolakan dari OtpService (terlalu cepat, kode salah, dst), kunci error 'otp' --}}
-        @error('otp')
-        <div class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-            {{ $message }}
-        </div>
-        @enderror
+            @error('dokumen')
+                <x-ui.alert class="mt-5" variant="danger">{{ $message }}</x-ui.alert>
+            @enderror
 
-        {{-- Penolakan pengiriman dokumen dari VerificationService (OTP belum selesai, sedang diperiksa, dst), kunci error 'dokumen' --}}
-        @error('dokumen')
-        <div class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-            {{ $message }}
-        </div>
-        @enderror
+            @if ($sedangDiperiksa)
+                <p class="mt-6 max-w-prose text-base leading-6 text-muted">
+                    Dokumen Anda sedang diperiksa oleh Admin. Kami akan memberi tahu Anda setelah pemeriksaan selesai.
+                </p>
 
-        @if ($sedangDiperiksa)
-        {{-- KONDISI 1: dokumen sudah dikirim, tinggal menunggu Admin --}}
-        <p class="mt-6 text-sm leading-6 text-slate-600">
-            Dokumen Anda sedang diperiksa oleh Admin. Kami akan memberi tahu Anda setelah pemeriksaan selesai.
-        </p>
+            @elseif ($nomorTerverifikasi)
+                <p class="mt-6 text-base leading-6 text-muted">
+                    Nomor <strong class="text-ink">{{ $nomorTerverifikasi }}</strong> sudah terverifikasi.
+                </p>
 
-        @elseif ($nomorTerverifikasi)
-        {{-- KONDISI 2: nomor sudah lolos OTP, saatnya mengunggah dokumen identitas --}}
-        <p class="mt-6 text-sm leading-6 text-slate-600">
-            Nomor <strong class="text-slate-900">{{ $nomorTerverifikasi }}</strong> sudah terverifikasi.
-        </p>
+                @if ($alasanPenolakan)
+                    <x-ui.alert class="mt-5" variant="warning" title="Verifikasi sebelumnya ditolak">
+                        <p>{{ $alasanPenolakan }}</p>
+                        <p class="mt-1">Silakan unggah ulang dokumen Anda.</p>
+                    </x-ui.alert>
+                @endif
 
-        {{-- Jika pengajuan sebelumnya ditolak, tampilkan alasannya agar pengguna tahu apa yang diperbaiki --}}
-        @if ($alasanPenolakan)
-        <div class="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">
-            <p class="font-semibold">Verifikasi sebelumnya ditolak</p>
-            <p class="mt-1">{{ $alasanPenolakan }}</p>
-            <p class="mt-1">Silakan unggah ulang dokumen Anda.</p>
-        </div>
-        @endif
+                <h2 class="mt-7 text-xl font-semibold">Unggah dokumen identitas</h2>
+                <p class="mt-2 max-w-prose text-base leading-6 text-muted">
+                    Foto KTP dan selfie hanya dipakai untuk memeriksa identitas Anda. Dokumen disimpan tertutup
+                    dan hanya dapat dilihat Admin yang berwenang.
+                </p>
 
-        <h2 class="mt-6 text-lg font-semibold text-slate-950">Unggah dokumen identitas</h2>
-        {{-- Penjelasan tujuan pengumpulan data (PRD 12.2) --}}
-        <p class="mt-1 text-sm leading-6 text-slate-500">
-            Foto KTP dan selfie hanya dipakai untuk memeriksa identitas Anda. Dokumen disimpan tertutup
-            dan hanya dapat dilihat Admin yang berwenang.
-        </p>
+                <form method="POST" action="{{ route('verifikasi.dokumen.store') }}" enctype="multipart/form-data" class="mt-5 grid gap-5">
+                    @csrf
 
-        {{-- enctype multipart/form-data WAJIB agar browser mengirim isi file --}}
-        <form method="POST" action="{{ route('verifikasi.dokumen.store') }}" enctype="multipart/form-data" class="mt-5 space-y-4">
-            @csrf
+                    <div class="grid gap-2">
+                        <label for="ktp" class="text-base font-medium">Foto KTP</label>
+                        <input id="ktp" type="file" name="ktp" accept="image/jpeg,image/png" required
+                            class="min-h-11 w-full rounded-control border border-line bg-surface text-base text-ink file:mr-3 file:min-h-11 file:border-0 file:bg-paper file:px-4 file:font-medium file:text-ink hover:file:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                        @error('ktp')
+                            <p class="text-sm font-medium text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-            <div>
-                <label for="ktp" class="block text-sm font-medium text-slate-700">Foto KTP</label>
-                {{-- accept hanya membantu pengguna memilih file; pemeriksaan sebenarnya ada di server --}}
-                <input id="ktp" type="file" name="ktp" accept="image/jpeg,image/png" required
-                    class="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200">
-                @error('ktp')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+                    <div class="grid gap-2">
+                        <label for="selfie" class="text-base font-medium">Selfie memegang KTP</label>
+                        <input id="selfie" type="file" name="selfie" accept="image/jpeg,image/png" required
+                            class="min-h-11 w-full rounded-control border border-line bg-surface text-base text-ink file:mr-3 file:min-h-11 file:border-0 file:bg-paper file:px-4 file:font-medium file:text-ink hover:file:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                        @error('selfie')
+                            <p class="text-sm font-medium text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-            <div>
-                <label for="selfie" class="block text-sm font-medium text-slate-700">Selfie memegang KTP</label>
-                <input id="selfie" type="file" name="selfie" accept="image/jpeg,image/png" required
-                    class="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200">
-                @error('selfie')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+                    <p class="text-sm leading-6 text-muted">
+                        Format JPG, JPEG, atau PNG. Maksimal 4 MB per file. Pastikan tulisan pada KTP terbaca jelas.
+                    </p>
 
-            <p class="text-xs leading-5 text-slate-500">
-                Format JPG, JPEG, atau PNG. Maksimal 4 MB per file. Pastikan tulisan pada KTP terbaca jelas.
-            </p>
+                    <x-ui.button type="submit" class="w-full">Kirim dokumen</x-ui.button>
+                </form>
 
-            <button type="submit"
-                class="w-full rounded-xl bg-slate-950 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                Kirim dokumen
-            </button>
-        </form>
+            @elseif ($nomorAktif)
+                <h2 class="mt-7 text-xl font-semibold">Masukkan kode verifikasi</h2>
+                <p class="mt-2 text-base leading-6 text-muted">
+                    Kode 6 angka telah dikirim ke <strong class="text-ink">{{ $nomorAktif }}</strong>
+                    dan berlaku 5 menit.
+                </p>
 
-        @elseif ($nomorAktif)
-        {{-- KONDISI 3: kode sudah dikirim, pengguna diminta mengetik kode --}}
-        <h2 class="mt-6 text-lg font-semibold text-slate-950">Masukkan kode verifikasi</h2>
-        <p class="mt-1 text-sm leading-6 text-slate-500">
-            Kode 6 angka telah dikirim ke <strong class="text-slate-900">{{ $nomorAktif }}</strong>
-            dan berlaku 5 menit.
-        </p>
+                <form method="POST" action="{{ route('verifikasi.otp.cek') }}" class="mt-5 grid gap-4">
+                    @csrf
+                    <input type="hidden" name="nomor" value="{{ $nomorAktif }}">
 
-        <form method="POST" action="{{ route('verifikasi.otp.cek') }}" class="mt-5 space-y-4">
-            {{-- Token anti-CSRF: wajib di setiap form POST Laravel --}}
-            @csrf
-            {{-- Nomor dikirim kembali. Aman diubah-ubah: OtpService hanya mengenali pasangan (akun ini, nomor ini). --}}
-            <input type="hidden" name="nomor" value="{{ $nomorAktif }}">
+                    <x-ui.input
+                        id="kode"
+                        name="kode"
+                        type="text"
+                        label="Kode verifikasi"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        maxlength="7"
+                        required
+                        autofocus
+                        placeholder="123456"
+                        class="text-lg tracking-widest"
+                    />
 
-            <div>
-                <label for="kode" class="block text-sm font-medium text-slate-700">Kode verifikasi</label>
-                {{-- inputmode numeric = keyboard angka di HP; one-time-code = browser menawarkan isi otomatis --}}
-                <input id="kode" type="text" name="kode" inputmode="numeric" autocomplete="one-time-code"
-                    maxlength="7" required autofocus placeholder="123456"
-                    class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-lg tracking-widest focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                {{-- Pesan validasi Form Request (mis. kode bukan 6 angka) --}}
-                @error('kode')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+                    <x-ui.button type="submit" class="w-full">Verifikasi</x-ui.button>
+                </form>
 
-            <button type="submit"
-                class="w-full rounded-xl bg-slate-950 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                Verifikasi
-            </button>
-        </form>
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <form method="POST" action="{{ route('verifikasi.otp.kirim') }}">
+                        @csrf
+                        <input type="hidden" name="nomor" value="{{ $nomorAktif }}">
+                        <button type="submit" class="min-h-11 rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                            Kirim ulang kode
+                        </button>
+                    </form>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-            {{-- Kirim ulang = form kecil yang memanggil endpoint kirim dengan nomor yang sama --}}
-            <form method="POST" action="{{ route('verifikasi.otp.kirim') }}">
+                    <a href="{{ route('verifikasi.show', ['ganti' => 1]) }}" class="flex min-h-11 items-center rounded-control px-2 text-base text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                        Gunakan nomor lain
+                    </a>
+                </div>
+            @else
+                <p class="mt-3 max-w-prose text-base leading-6 text-muted">
+                    Kami akan mengirim kode 6 angka ke WhatsApp Anda untuk memastikan nomor ini milik Anda.
+                </p>
+
+                <form method="POST" action="{{ route('verifikasi.otp.kirim') }}" class="mt-5 grid gap-4">
+                    @csrf
+                    <x-ui.input
+                        id="nomor"
+                        name="nomor"
+                        type="tel"
+                        label="Nomor WhatsApp"
+                        :value="old('nomor')"
+                        required
+                        autofocus
+                        placeholder="0812 3456 7890"
+                    />
+                    <x-ui.button type="submit" class="w-full">Kirim kode</x-ui.button>
+                </form>
+            @endif
+
+            <form method="POST" action="{{ route('logout') }}" class="mt-8 border-t border-line pt-3">
                 @csrf
-                <input type="hidden" name="nomor" value="{{ $nomorAktif }}">
-                <button type="submit" class="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-800">
-                    Kirim ulang kode
-                </button>
+                <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
             </form>
-
-            <a href="{{ route('verifikasi.show', ['ganti' => 1]) }}" class="text-slate-500 underline underline-offset-2 hover:text-slate-700">
-                Gunakan nomor lain
-            </a>
-        </div>
-        @else
-        {{-- KONDISI 4: belum ada nomor, tampilkan form nomor --}}
-        <p class="mt-1 text-sm leading-6 text-slate-500">
-            Kami akan mengirim kode 6 angka ke WhatsApp Anda untuk memastikan nomor ini milik Anda.
-        </p>
-
-        <form method="POST" action="{{ route('verifikasi.otp.kirim') }}" class="mt-5 space-y-4">
-            @csrf
-
-            <div>
-                <label for="nomor" class="block text-sm font-medium text-slate-700">Nomor WhatsApp</label>
-                {{-- old('nomor') mengisi ulang isian jika validasi gagal --}}
-                <input id="nomor" type="tel" name="nomor" value="{{ old('nomor') }}" required autofocus
-                    placeholder="0812 3456 7890"
-                    class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                @error('nomor')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button type="submit"
-                class="w-full rounded-xl bg-slate-950 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                Kirim kode
-            </button>
-        </form>
-        @endif
-
-        {{-- Logout memakai POST + token CSRF, bukan link biasa (sama seperti halaman pilih peran) --}}
-        <form method="POST" action="{{ route('logout') }}" class="mt-8 text-center">
-            @csrf
-            <button type="submit" class="text-sm text-gray-500 underline hover:text-gray-700">Keluar</button>
-        </form>
+        </x-ui.card>
     </main>
 </body>
-
 </html>

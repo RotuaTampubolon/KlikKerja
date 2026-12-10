@@ -1,16 +1,48 @@
-{{-- $experience = model saat mengubah; kosong saat menambah --}}
 @php $exp = $experience ?? null; @endphp
 
-<input type="text" name="title" required maxlength="100" value="{{ $exp?->title }}"
-       placeholder="Jabatan / jenis pekerjaan *" class="w-full rounded-lg border p-2 text-sm">
-<input type="text" name="workplace" maxlength="100" value="{{ $exp?->workplace }}"
-       placeholder="Tempat bekerja" class="w-full rounded-lg border p-2 text-sm">
-<div class="flex gap-2">
-    <input type="date" name="started_at" value="{{ $exp?->started_at?->format('Y-m-d') }}"
-           class="w-full rounded-lg border p-2 text-sm" title="Tanggal mulai">
-    <input type="date" name="ended_at" value="{{ $exp?->ended_at?->format('Y-m-d') }}"
-           class="w-full rounded-lg border p-2 text-sm" title="Tanggal selesai (kosongkan jika masih bekerja)">
+<x-ui.input
+    id="{{ $exp ? 'experience-title-'.$exp->id : 'experience-title-new' }}"
+    name="title"
+    type="text"
+    label="Jabatan atau jenis pekerjaan"
+    :value="$exp?->title"
+    maxlength="100"
+    placeholder="Jabatan / jenis pekerjaan *"
+    required
+/>
+<x-ui.input
+    id="{{ $exp ? 'experience-workplace-'.$exp->id : 'experience-workplace-new' }}"
+    name="workplace"
+    type="text"
+    label="Tempat bekerja"
+    :value="$exp?->workplace"
+    maxlength="100"
+    placeholder="Tempat bekerja"
+/>
+<div class="grid gap-3 sm:grid-cols-2">
+    <x-ui.input
+        id="{{ $exp ? 'experience-started-'.$exp->id : 'experience-started-new' }}"
+        name="started_at"
+        type="date"
+        label="Tanggal mulai"
+        :value="$exp?->started_at?->format('Y-m-d')"
+    />
+    <x-ui.input
+        id="{{ $exp ? 'experience-ended-'.$exp->id : 'experience-ended-new' }}"
+        name="ended_at"
+        type="date"
+        label="Tanggal selesai"
+        :value="$exp?->ended_at?->format('Y-m-d')"
+        title="Kosongkan jika masih bekerja"
+    />
 </div>
-<textarea name="description" rows="3" maxlength="500" placeholder="Deskripsi singkat"
-          class="w-full rounded-lg border p-2 text-sm">{{ $exp?->description }}</textarea>
+<x-ui.textarea
+    id="{{ $exp ? 'experience-description-'.$exp->id : 'experience-description-new' }}"
+    name="description"
+    label="Deskripsi singkat"
+    :value="$exp?->description"
+    rows="3"
+    maxlength="500"
+    placeholder="Deskripsi singkat"
+/>
 
