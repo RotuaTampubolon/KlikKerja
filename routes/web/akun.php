@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AccountSettingsController;
@@ -12,6 +11,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WhatsAppChangeController;
 use App\Http\Controllers\WorkExperienceController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -111,6 +111,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/laporan/{report}', [JobModerationController::class, 'report'])->name('reports.show');
         Route::post('/laporan/{report}/tutup', [JobModerationController::class, 'closeReport'])->name('reports.close');
 
+        Route::get('/lowongan', [JobModerationController::class, 'index'])->name('job-postings.index');
+        Route::get('/lowongan/{jobPosting}', [JobModerationController::class, 'show'])->name('job-postings.show');
         Route::post('/lowongan/{jobPosting}/sembunyikan', [JobModerationController::class, 'hide'])->name('job-postings.hide');
         Route::post('/lowongan/{jobPosting}/pulihkan', [JobModerationController::class, 'restore'])->name('job-postings.restore');
         Route::post('/lowongan/{jobPosting}/hapus-publikasi', [JobModerationController::class, 'unpublish'])->name('job-postings.unpublish');
@@ -123,6 +125,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
     Route::get('/pengaturan', [AccountSettingsController::class, 'show'])->name('settings.show');
     Route::put('/pengaturan', [AccountSettingsController::class, 'update'])->name('settings.update');
+
+    // Ganti nomor WhatsApp: kirim kode ke nomor baru, lalu periksa kodenya.
+    Route::post('/pengaturan/whatsapp', [WhatsAppChangeController::class, 'send'])
+        ->middleware('throttle:10,1')
+        ->name('settings.whatsapp.send');
+    Route::post('/pengaturan/whatsapp/cek', [WhatsAppChangeController::class, 'confirm'])
+        ->middleware('throttle:10,1')
+        ->name('settings.whatsapp.confirm');
 
     Route::post('/pengaturan/hapus-akun', [AccountSettingsController::class, 'requestDeletion'])
         ->middleware('throttle:5,1')

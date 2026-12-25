@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
@@ -41,6 +43,28 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
         
     }
+
+    // Path foto KTP/selfie yang harus dihapus setelah akun terhapus (bukan kolom database).
+    private array $berkasIdentitas = [];
+
+    // Baris verifications ikut terhapus oleh database, tetapi FILE-nya tidak.
+    // Path dicatat sebelum akun dihapus, lalu filenya dibuang setelah penghapusan berhasil.
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            $user->berkasIdentitas = Verification::where('user_id', $user->id)
+                ->get(['ktp_path', 'selfie_path'])
+                ->flatMap(fn (Verification $v) => [$v->ktp_path, $v->selfie_path])
+                ->filter()
+                ->all();
+        });
+
+        static::deleted(function (User $user) {
+            $berkas = $user->berkasIdentitas;
+            DB::afterCommit(fn () => Storage::disk('private')->delete($berkas));
+        });
+    }
+
     // Relasi modul Lamaran/Notifikasi (Anggota 4).
     public function notifications(): HasMany
     {

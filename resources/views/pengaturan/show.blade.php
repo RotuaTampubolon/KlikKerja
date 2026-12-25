@@ -6,8 +6,10 @@
     <title>Pengaturan Akun - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-8">
-    <main class="mx-auto max-w-3xl space-y-5">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
+    <main class="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
@@ -50,6 +52,31 @@
                 />
                 <x-ui.button type="submit" class="w-full sm:w-fit">Simpan</x-ui.button>
             </form>
+        </x-ui.card>
+
+        <x-ui.card>
+            <h2 class="text-xl font-semibold">Nomor WhatsApp</h2>
+            @if ($user->verification_status === \App\Enums\VerificationStatus::Verified)
+                @php($nomorBaru = session('pengaturan.nomor_baru'))
+                <p class="mt-2 text-base text-muted">Nomor saat ini: <strong class="text-ink">{{ $user->whatsapp_number ? '+'.$user->whatsapp_number : 'Belum ada' }}</strong></p>
+
+                <form method="POST" action="{{ route('settings.whatsapp.send') }}" class="mt-4 grid gap-3">
+                    @csrf
+                    <x-ui.input id="nomor" name="nomor" type="tel" label="Nomor WhatsApp baru" :value="$nomorBaru" placeholder="0812xxxxxxxx" required />
+                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ $nomorBaru ? 'Kirim ulang kode' : 'Kirim kode' }}</x-ui.button>
+                </form>
+
+                @if ($nomorBaru)
+                    <form method="POST" action="{{ route('settings.whatsapp.confirm') }}" class="mt-5 grid gap-3 border-t border-line pt-5">
+                        @csrf
+                        <x-ui.input id="kode" name="kode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" label="Kode 6 angka" required />
+                        <x-ui.button type="submit" class="w-full sm:w-fit">Simpan nomor baru</x-ui.button>
+                    </form>
+                @endif
+            @else
+                <p class="mt-2 text-base text-muted">Nomor WhatsApp diisi lewat verifikasi akun.</p>
+                <x-ui.button href="{{ route('verifikasi.show') }}" variant="secondary" class="mt-4">Buka verifikasi</x-ui.button>
+            @endif
         </x-ui.card>
 
         <section class="rounded-card border border-danger/30 bg-surface p-5 shadow-soft">
