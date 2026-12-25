@@ -48,7 +48,7 @@ class ApplicationController extends Controller
     {
         $profile = $request->user()->seekerProfile;
 
-        $applications = Application::with('job')
+        $applications = Application::with(['job.category', 'job.region'])
             ->where('seeker_profile_id', $profile?->id)
             ->latest()
             ->paginate(10);
@@ -60,7 +60,7 @@ class ApplicationController extends Controller
     {
         Gate::authorize('view', $application);
 
-        $application->load(['job', 'statusLogs']);
+        $application->load(['job.category', 'job.region', 'statusLogs' => fn ($query) => $query->orderBy('id')]);
 
         return view('lamaran.show', compact('application'));
     }

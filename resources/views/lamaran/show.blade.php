@@ -4,32 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detail Lamaran - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
     <x-user-nav />
 
-    <main class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <a href="{{ route('applications.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali ke daftar lamaran</a>
+    <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('applications.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Lamaran Saya</a>
 
-        <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
-            <h1 class="text-2xl font-semibold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
-            <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
-                <x-ui.badge>{{ $application->status->label() }}</x-ui.badge>
-                <span aria-hidden="true">·</span>
-                <span>Dikirim {{ $application->created_at->diffForHumans() }}</span>
+        <article class="rounded-card border border-line bg-surface p-5 sm:p-7">
+            <div class="flex items-start gap-4">
+                <x-category-icon :category="$application->job?->category" />
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-2xl font-extrabold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
+                    @if ($application->job)
+                        <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}</p>
+                        <p class="mt-1 text-base text-muted">{{ $application->job->region->name }}. {{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
+                    @endif
+                </div>
+                <x-application-status :status="$application->status" />
             </div>
+
+            <h2 class="mt-7 border-t border-line pt-5 text-lg font-bold">Perjalanan lamaran</h2>
+            <ol class="mt-4 space-y-5">
+                @foreach ([['Terkirim', $application->created_at], ...$application->statusLogs->map(fn ($log) => [$log->to_status->label(), $log->created_at])] as [$tahap, $waktu])
+                    <li class="flex gap-3">
+                        <span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-surface"><x-icon name="check" class="size-4" /></span>
+                        <div>
+                            <p class="font-bold">{{ $tahap }}</p>
+                            <p class="text-sm text-muted">{{ $waktu->timezone('Asia/Jakarta')->translatedFormat('j F Y, H.i') }} WIB</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
 
             @if ($application->status === \App\Enums\ApplicationStatus::Accepted)
                 <div class="mt-6 border-t border-line pt-5">
                     <x-ui.button href="{{ route('applications.contact.seeker', $application) }}">Lihat kontak Pemberi Kerja</x-ui.button>
                 </div>
+            @elseif ($application->status === \App\Enums\ApplicationStatus::Rejected)
+                <div class="mt-6 border-t border-line pt-5">
+                    <p class="text-base">Lamaran ini tidak diterima. Masih ada lowongan lain yang bisa Anda coba.</p>
+                    <x-ui.button href="{{ route('job-postings.public.index') }}" class="mt-3">Cari lowongan lain</x-ui.button>
+                </div>
             @else
-                <x-ui.alert class="mt-6" variant="warning">
+                <x-ui.alert class="mt-6" variant="info">
                     Kontak Pemberi Kerja baru bisa dibuka setelah lamaran Anda diterima.
                 </x-ui.alert>
             @endif
         </article>
     </main>
+
+    <x-site-footer />
 </body>
 </html>

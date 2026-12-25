@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $job->title }} - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
     <x-user-nav />
 
-    <main class="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <a href="{{ route('job-postings.public.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Semua lowongan</a>
+    <main class="w-full mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('job-postings.public.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Semua lowongan</a>
 
         @if (session('success'))
             <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
@@ -26,43 +26,22 @@
             </x-ui.alert>
         @endif
 
-        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-            <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
-                <h1 class="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{{ $job->title }}</h1>
-                <p class="mt-2 text-base text-muted">{{ $job->category->name }} · {{ $job->region->name }}</p>
-
-                <section class="mt-7 border-t border-line pt-5">
-                    <h2 class="text-lg font-semibold">Tentang pekerjaan</h2>
-                    <p class="mt-2 whitespace-pre-line text-base leading-7 text-muted">{{ $job->description }}</p>
-                </section>
-                @if ($job->requirements)
-                    <section class="mt-6 border-t border-line pt-5">
-                        <h2 class="text-lg font-semibold">Persyaratan</h2>
-                        <p class="mt-2 whitespace-pre-line text-base leading-7 text-muted">{{ $job->requirements }}</p>
-                    </section>
-                @endif
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            <article class="rounded-card border border-line bg-surface p-5 sm:p-7">
+                @include('job-postings._rincian')
             </article>
 
-            <aside class="rounded-card border border-line bg-surface p-5 shadow-soft">
-                <h2 class="text-lg font-semibold">Rincian pekerjaan</h2>
-                <dl class="mt-4 divide-y divide-line">
-                    <div class="py-3 first:pt-0">
-                        <dt class="text-sm text-muted">Jenis pekerjaan</dt>
-                        <dd class="mt-1 text-base font-medium">{{ $job->job_type->label() }}</dd>
+            <aside class="rounded-card border border-line bg-surface p-5 lg:sticky lg:top-5">
+                <h2 class="text-sm text-muted">Pemberi kerja</h2>
+                <div class="mt-2 flex items-center gap-3">
+                    <x-avatar :user="$job->user" />
+                    <div class="min-w-0">
+                        <p class="text-lg font-bold leading-6">{{ $job->user->employerProfile?->display_name ?? $job->user->name }}</p>
+                        @if ($job->user->verification_status === \App\Enums\VerificationStatus::Verified)
+                            <p class="mt-1 flex items-center gap-1 text-sm font-semibold text-success"><x-icon name="shield" class="size-4" />Identitas terverifikasi</p>
+                        @endif
                     </div>
-                    <div class="py-3">
-                        <dt class="text-sm text-muted">Tanggal</dt>
-                        <dd class="mt-1 text-base font-medium">{{ $job->work_date }}</dd>
-                    </div>
-                    <div class="py-3">
-                        <dt class="text-sm text-muted">Jumlah pekerja</dt>
-                        <dd class="mt-1 text-base font-medium">{{ $job->worker_count }} orang</dd>
-                    </div>
-                    <div class="py-3 last:pb-0">
-                        <dt class="text-sm text-muted">Upah</dt>
-                        <dd class="mt-1 text-base font-semibold">Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</dd>
-                    </div>
-                </dl>
+                </div>
 
                 {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
                 <div class="mt-5 border-t border-line pt-5">
@@ -86,15 +65,18 @@
                     @else
                         <p class="text-base text-muted">Hanya akun Pencari Kerja yang dapat melamar.</p>
                     @endguest
+                    <p class="mt-4 text-sm leading-5 text-muted">Alamat lengkap dan nomor WhatsApp terbuka setelah lamaran diterima. Jangan membayar biaya apa pun untuk mendapat pekerjaan.</p>
                 </div>
             </aside>
         </div>
 
         @auth
-            <form action="{{ route('reports.store') }}" method="POST" class="max-w-2xl rounded-card border border-line bg-surface p-5 shadow-soft">
+            {{-- Terbuka sendiri kalau laporan sebelumnya gagal divalidasi, supaya pesannya terlihat. --}}
+            <details @if ($errors->hasAny(['reason', 'description'])) open @endif>
+                <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-base font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="flag" />Laporkan lowongan</summary>
+            <form action="{{ route('reports.store') }}" method="POST" class="mt-3 max-w-2xl rounded-card border border-line bg-surface p-5">
                 @csrf
                 <input type="hidden" name="job_id" value="{{ $job->id }}">
-                <h2 class="text-lg font-semibold">Laporkan lowongan</h2>
                 <div class="mt-4 grid gap-4">
                     <x-ui.select id="reason" name="reason" label="Alasan laporan" required>
                         @foreach (\App\Enums\ReportReason::cases() as $reason)
@@ -111,7 +93,10 @@
                     <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Kirim laporan</x-ui.button>
                 </div>
             </form>
+            </details>
         @endauth
     </main>
+
+    <x-site-footer />
 </body>
 </html>

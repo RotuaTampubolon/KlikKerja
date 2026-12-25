@@ -1,0 +1,134 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ApplicationStatus;
+use App\Models\Application;
+use App\Models\Content;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MembuatLowongan;
+use Tests\TestCase;
+
+// Beranda pengguna yang sudah masuk, dan halaman yang menampilkan kartu lowongan.
+class HomePageTest extends TestCase
+{
+    use MembuatLowongan;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
+    public function test_pencari_kerja_langsung_melihat_lowongan_yang_tampil(): void
+    {
+        $tampil = $this->buatLowongan(['title' => 'Kasir Warung']);
+        $this->buatLowongan(['title' => 'Sudah Disembunyikan', 'is_hidden' => true]);
+        $this->buatLowongan(['title' => 'Sudah Ditutup', 'status' => 'closed']);
+
+        $this->actingAs(User::factory()->seeker()->identityVerified()->create())->get('/')
+            ->assertOk()
+            ->assertSee('Lowongan terbaru')
+            ->assertSee(route('job-postings.public.show', $tampil))
+            ->assertSee('Rp100.000')
+            ->assertDontSee('Sudah Disembunyikan')
+            ->assertDontSee('Sudah Ditutup')
+            ->assertDontSee('Jalan Rahasia No. 7');
+    }
+
+    public function test_tamu_tidak_melihat_deretan_lowongan_di_beranda(): void
+    {
+        $this->buatLowongan(['title' => 'Kasir Warung']);
+
+        $this->get('/')->assertOk()->assertDontSee('Kasir Warung');
+    }
+
+    public function test_lowongan_yang_sudah_dilamar_ditandai(): void
+    {
+        $user = User::factory()->seeker()->identityVerified()->create();
+        $job = $this->buatLowongan();
+        $this->actingAs($user);
+
+        $this->get('/')->assertDontSee('Dilamar');
+
+        Application::create(['job_id' => $job->id, 'seeker_profile_id' => $user->seekerProfile()->create()->id]);
+        $user->refresh();
+
+        $this->get('/')->assertSee('Dilamar');
+        $this->get(route('job-postings.public.index'))->assertSee('Dilamar');
+    }
+
+    public function test_pemberi_kerja_melihat_lowongannya_dan_bisa_membuka_pelamar(): void
+    {
+        $pemberi = User::factory()->employer()->identityVerified()->create();
+        $job = $this->buatLowongan(['user_id' => $pemberi->id]);
+        $milikOrang = $this->buatLowongan();
+
+        foreach ([ApplicationStatus::Sent, ApplicationStatus::Seen] as $status) {
+            $lamaran = Application::create([
+                'job_id' => $job->id,
+                'seeker_profile_id' => User::factory()->seeker()->create()->seekerProfile()->create()->id,
+            ]);
+            $lamaran->status = $status;
+            $lamaran->save();
+        }
+
+        $this->actingAs($pemberi)->get('/')
+            ->assertSee('Lowongan Anda')
+            ->assertSee(route('applicants.index', $job))
+            ->assertDontSee(route('applicants.index', $milikOrang))
+            ->assertSee('1 baru');
+
+        $this->get(route('job-postings.index'))
+            ->assertSee(route('applicants.index', $job))
+            ->assertSee('2 pelamar');
+    }
+
+    public function test_banner_yang_diterbitkan_tampil_di_beranda(): void
+    {
+        Content::create(['type' => 'banner', 'title' => 'Libur layanan', 'body' => 'Tutup hari Minggu.', 'is_published' => true, 'sort_order' => 0]);
+        Content::create(['type' => 'banner', 'title' => 'Masih draf', 'body' => '-', 'is_published' => false, 'sort_order' => 0]);
+
+        $this->get('/')->assertSee('Libur layanan')->assertDontSee('Masih draf');
+        $this->actingAs(User::factory()->seeker()->create())->get('/')->assertSee('Libur layanan');
+    }
+
+    public function test_kembali_dari_pratinjau_tidak_menghapus_isian(): void
+    {
+        $job = $this->buatLowongan();
+        $this->actingAs($job->user)->post(route('job-postings.preview'), [
+            'title' => 'Judul yang sudah diketik',
+            'category_id' => $job->category_id,
+            'region_id' => $job->region_id,
+            'description' => 'Uraian',
+            'worker_count' => 1,
+            'job_type' => 'harian',
+            'work_date' => now()->addDay()->toDateString(),
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'wage' => 100000,
+            'wage_unit' => 'per_hari',
+            'payment_method' => 'tunai',
+            'payment_time' => 'harian',
+            'location_detail' => 'Alamat',
+        ])->assertOk();
+
+        $this->get(route('job-postings.create'))->assertSee('Judul yang sudah diketik');
+    }
+
+    public function test_detail_lamaran_menampilkan_perjalanannya(): void
+    {
+        $job = $this->buatLowongan();
+        $user = User::factory()->seeker()->identityVerified()->create();
+        $lamaran = Application::create(['job_id' => $job->id, 'seeker_profile_id' => $user->seekerProfile()->create()->id]);
+
+        $this->actingAs($job->user)->get(route('applicants.index', $job));
+        $this->patch(route('applicants.update', [$job, $lamaran]), ['status' => 'rejected']);
+
+        $this->actingAs($user)->get(route('applications.show', $lamaran))
+            ->assertSeeInOrder(['Perjalanan lamaran', 'Terkirim', 'Dilihat', 'Ditolak', 'Cari lowongan lain']);
+    }
+}

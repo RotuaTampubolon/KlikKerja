@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lowongan Saya - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
     <x-user-nav />
 
-    <main class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+    <main class="w-full mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header
             title="Lowongan Saya"
             description="Kelola lowongan pekerjaan yang telah Anda buat."
@@ -18,55 +18,38 @@
         </x-ui.page-header>
 
         @if ($jobPostings->count() > 0)
-            <div class="divide-y divide-line border-y border-line">
+            <ul class="space-y-4">
                 @foreach ($jobPostings as $job)
-                    <article class="py-5 first:pt-0 last:pb-0">
-                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="min-w-0">
-                                <h2 class="text-xl font-semibold">{{ $job->title }}</h2>
-                                <p class="mt-1 text-base text-muted">
-                                    {{ $job->category?->name ?? 'Kategori belum tersedia' }} ·
-                                    {{ $job->region?->name ?? 'Wilayah belum tersedia' }}
-                                </p>
-
-                                <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                                    <div>
-                                        <dt class="text-sm text-muted">Jumlah Pekerja</dt>
-                                        <dd class="mt-1 text-base font-medium">{{ $job->worker_count }} orang</dd>
+                    <li class="rounded-card border border-line bg-surface p-5">
+                        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex min-w-0 items-start gap-4">
+                                <x-category-icon :category="$job->category" />
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="text-xl font-bold">{{ $job->title }}</h2>
+                                        <x-ui.badge :variant="$job->status === \App\Enums\JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
+                                        @if ($job->is_hidden)
+                                            <x-ui.badge variant="warning">Disembunyikan Admin</x-ui.badge>
+                                        @endif
                                     </div>
-                                    <div>
-                                        <dt class="text-sm text-muted">Jenis Pekerjaan</dt>
-                                        <dd class="mt-1 text-base font-medium">{{ $job->job_type->label() }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm text-muted">Tanggal Kerja</dt>
-                                        <dd class="mt-1 text-base font-medium">{{ $job->work_date }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm text-muted">Upah</dt>
-                                        <dd class="mt-1 text-base font-semibold text-brand">Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm text-muted">Metode Pembayaran</dt>
-                                        <dd class="mt-1 text-base font-medium">{{ $job->payment_method->label() }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm text-muted">Status</dt>
-                                        <dd class="mt-1">
-                                            @if ($job->status === \App\Enums\JobStatus::Active)
-                                                <x-ui.badge variant="success">{{ $job->status->label() }}</x-ui.badge>
-                                            @else
-                                                <x-ui.badge>{{ $job->status->label() }}</x-ui.badge>
-                                            @endif
-                                        </dd>
-                                    </div>
-                                </dl>
+                                    <p class="mt-1 text-base"><strong>{{ $job->wageLabel() }}</strong> {{ mb_strtolower($job->wage_unit->label()) }}</p>
+                                    <p class="mt-1 text-base text-muted">{{ $job->region?->name ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
+                                </div>
                             </div>
-                            <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" class="w-full sm:w-fit">Edit Lowongan</x-ui.button>
+
+                            <div class="grid shrink-0 gap-2 sm:grid-cols-2">
+                                <x-ui.button href="{{ route('applicants.index', $job) }}" :variant="$job->new_applications_count > 0 ? 'primary' : 'secondary'" class="gap-2">
+                                    <x-icon name="users" />{{ $job->applications_count }} pelamar
+                                    @if ($job->new_applications_count > 0)
+                                        <span class="rounded-full bg-wage px-2 text-sm font-bold text-ink">{{ $job->new_applications_count }} baru</span>
+                                    @endif
+                                </x-ui.button>
+                                <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" class="gap-2"><x-icon name="pencil" />Edit lowongan</x-ui.button>
+                            </div>
                         </div>
-                    </article>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
 
             <x-ui.pagination :paginator="$jobPostings" />
         @else
@@ -78,5 +61,7 @@
             </x-ui.empty-state>
         @endif
     </main>
+
+    <x-site-footer />
 </body>
 </html>

@@ -1,51 +1,49 @@
 @extends('layouts.publik')
 
 @section('konten')
-    <section class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,0.7fr)] lg:items-center lg:gap-16">
-        <div class="max-w-3xl">
-            <p class="mb-4 text-sm font-semibold text-brand">Pekerjaan informal, langkah yang lebih jelas</p>
-            <h1 class="max-w-[18ch] text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
-                Cari kerja dan cari tenaga kerja, dengan lebih jelas dan aman.
-            </h1>
-            <p class="mt-5 max-w-prose text-lg leading-7 text-muted">
-                KlikKerja mempertemukan pencari kerja dengan individu atau usaha kecil yang membutuhkan tenaga kerja:
-                pegawai warung, asisten rumah tangga, tukang, buruh tani, dan pekerjaan informal sejenis.
-            </p>
-
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-                @guest
-                    <x-ui.button href="{{ route('login') }}">Masuk dengan Google</x-ui.button>
-                @else
-                    @if (auth()->user()->verification_status->value === 'verified')
-                        <x-ui.alert variant="success">Akun Anda sudah terverifikasi.</x-ui.alert>
-                    @else
-                        <x-ui.button href="{{ route('verifikasi.show') }}">Lengkapi verifikasi akun</x-ui.button>
-                    @endif
-                @endguest
-
-                <x-ui.button href="{{ route('job-postings.public.index') }}" variant="secondary">Lihat lowongan</x-ui.button>
-                <a href="{{ route('cara-kerja') }}" class="flex min-h-11 items-center rounded-control px-3 text-base font-medium text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-                    Lihat cara kerjanya
-                </a>
+    <section class="bg-brand-strong text-surface">
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+            <div>
+                <h1 class="max-w-[16ch] text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">Kerja dekat rumah, upahnya jelas dari awal.</h1>
+                <p class="mt-5 max-w-prose text-lg leading-7">
+                    KlikKerja mempertemukan pencari kerja dengan warung, rumah tangga, dan usaha kecil yang membutuhkan tenaga.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('login') }}" class="inline-flex min-h-12 items-center rounded-control bg-wage px-5 text-base font-bold text-ink hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface">Masuk dengan Google</a>
+                    <a href="{{ route('register') }}" class="inline-flex min-h-12 items-center rounded-control border border-surface px-5 text-base font-bold hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface">Daftar dengan email</a>
+                </div>
+                <a href="{{ route('job-postings.public.index') }}" class="mt-4 inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface">Lihat lowongan</a>
             </div>
-        </div>
 
-        <aside class="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-            <h2 class="text-lg font-semibold text-ink">Informasi penting</h2>
-            <ul class="mt-4 divide-y divide-line">
-                <li class="py-4">
-                    <h3 class="font-semibold text-ink">Pengguna terverifikasi</h3>
-                    <p class="mt-1 text-base leading-6 text-muted">Pencari kerja dan pemberi kerja melewati verifikasi nomor WhatsApp dan pemeriksaan identitas oleh Admin sebelum memakai fitur utama.</p>
-                </li>
-                <li class="py-4">
-                    <h3 class="font-semibold text-ink">Kontak dibuka setelah diterima</h3>
-                    <p class="mt-1 text-base leading-6 text-muted">Nomor WhatsApp dan alamat lengkap baru terlihat oleh kedua pihak setelah lamaran diterima.</p>
-                </li>
-                <li class="py-4">
-                    <h3 class="font-semibold text-ink">Tanpa biaya bagi pencari kerja</h3>
-                    <p class="mt-1 text-base leading-6 text-muted">Pencari kerja tidak dikenakan biaya untuk mendaftar, melamar, atau mendapatkan pekerjaan.</p>
-                </li>
+            <ul class="grid grid-cols-2 gap-3" aria-label="Jenis pekerjaan">
+                @foreach (['kebersihan' => 'Bersih rumah', 'konstruksi' => 'Tukang bangunan', 'kuliner' => 'Pegawai warung', 'pertanian' => 'Buruh tani', 'transportasi' => 'Antar barang', 'perdagangan' => 'Penjaga toko'] as $slug => $label)
+                    <li class="flex flex-col gap-3 rounded-card bg-surface p-4 font-bold text-ink">
+                        <x-category-icon :category="new \App\Models\Category(['slug' => $slug])" />{{ $label }}
+                    </li>
+                @endforeach
             </ul>
-        </aside>
+        </div>
     </section>
+
+    <div class="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6 sm:py-14">
+        @include('publik._pengumuman')
+
+        <section>
+            <h2 class="text-2xl font-bold tracking-tight">Yang kami jaga untuk Anda</h2>
+            <ul class="mt-6 grid gap-8 md:grid-cols-3">
+                @foreach ([
+                    ['shield', 'Pengguna terverifikasi', 'Nomor WhatsApp dan identitas diperiksa Admin sebelum seseorang bisa melamar atau memasang lowongan.'],
+                    ['user', 'Kontak dibuka setelah diterima', 'Nomor WhatsApp dan alamat kerja baru terlihat setelah lamaran diterima.'],
+                    ['wallet', 'Tanpa biaya bagi pencari kerja', 'Mendaftar, melamar, dan mendapatkan pekerjaan tidak dipungut biaya.'],
+                ] as [$ikon, $judul, $isi])
+                    <li>
+                        <x-icon :name="$ikon" class="size-8 text-brand" />
+                        <h3 class="mt-3 text-lg font-bold">{{ $judul }}</h3>
+                        <p class="mt-1 text-base leading-6 text-muted">{{ $isi }}</p>
+                    </li>
+                @endforeach
+            </ul>
+            <x-ui.button href="{{ route('cara-kerja') }}" variant="secondary" class="mt-8">Lihat cara kerjanya</x-ui.button>
+        </section>
+    </div>
 @endsection

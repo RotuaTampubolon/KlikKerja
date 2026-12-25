@@ -4,13 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pilih Peran - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
 <body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-10">
     <main class="mx-auto max-w-3xl">
-        <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            KlikKerja
-        </a>
+        <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-logo /></a>
 
         <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft sm:p-8">
             <header class="max-w-prose">

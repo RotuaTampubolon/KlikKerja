@@ -6,6 +6,7 @@ use App\Enums\JobStatus;
 use App\Enums\JobType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentTime;
+use App\Enums\RegionType;
 use App\Enums\WageUnit;
 use App\Models\Category;
 use App\Models\JobPosting;
@@ -25,6 +26,7 @@ class JobPostingController extends Controller
         $jobPostings = JobPosting::query()
             ->where('user_id', $request->user()->id)
             ->with(['category', 'region'])
+            ->withApplicantCounts()
             ->latest()
             ->paginate(10);
 
@@ -44,8 +46,11 @@ class JobPostingController extends Controller
         $validated = $request->validate($this->rules(), $this->messages());
 
         $job = new JobPosting($validated);
-        $job->category = Category::findOrFail($validated['category_id']);
-        $job->region = Region::findOrFail($validated['region_id']);
+        $job->setRelation('category', Category::findOrFail($validated['category_id']));
+        $job->setRelation('region', Region::findOrFail($validated['region_id']));
+
+        // Supaya isian tidak hilang saat pengguna menekan "Kembali Mengedit".
+        $request->flash();
 
         return view('job-postings.preview', ['job' => $job]);
     }
@@ -82,7 +87,11 @@ class JobPostingController extends Controller
         return view('job-postings.public-index', [
             'jobPostings' => $jobPostings,
             'categories' => Category::orderBy('name')->get(),
-            'regions' => Region::orderBy('name')->get(),
+            // Dikelompokkan per tingkat, karena daftar datar ratusan wilayah sulit dicari.
+            'regionGroups' => Region::orderBy('name')->get()
+                ->sortBy(fn (Region $region) => array_search($region->type, RegionType::cases(), true))
+                ->groupBy(fn (Region $region) => $region->type->label()),
+            'appliedJobIds' => $request->user()?->appliedJobIds() ?? [],
             'jobTypes' => JobType::cases(),
         ]);
     }
@@ -94,7 +103,7 @@ class JobPostingController extends Controller
             404
         );
 
-        $job->load(['category', 'region']);
+        $job->load(['category', 'region', 'user.employerProfile']);
 
         // Lamaran milik pengguna ini (jika ada) menentukan tombol yang tampil: Lamar atau Lihat lamaran.
         $profile = $request->user()?->seekerProfile;

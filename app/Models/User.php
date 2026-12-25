@@ -129,4 +129,16 @@ class User extends Authenticatable implements MustVerifyEmail
             default => null,
         };
     }
+
+    /**
+     * ID lowongan yang sudah dilamar pengguna ini, untuk menandai kartunya.
+     *
+     * @return array<int, int>
+     */
+    public function appliedJobIds(): array
+    {
+        $profile = $this->seekerProfile;
+
+        return $profile ? Application::where('seeker_profile_id', $profile->id)->pluck('job_id')->all() : [];
+    }
 }

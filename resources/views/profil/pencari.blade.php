@@ -4,18 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Profil - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
     <x-user-nav />
 
-    <main class="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+    <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         <x-ui.card>
             <div class="flex items-center gap-4">
-                @if ($user->avatar_url)
-                    <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}"
-                         class="h-16 w-16 shrink-0 rounded-full object-cover" referrerpolicy="no-referrer">
-                @endif
+                <x-avatar :user="$user" class="size-16 text-2xl" />
                 <div class="min-w-0">
                     <h1 class="text-2xl font-semibold tracking-tight">{{ $user->name }}</h1>
                     <p class="mt-1 text-base text-muted">Pencari Kerja</p>
@@ -126,5 +123,7 @@
             <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
         </form>
     </main>
+
+    <x-site-footer />
 </body>
 </html>

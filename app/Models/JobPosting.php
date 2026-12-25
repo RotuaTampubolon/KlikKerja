@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\JobStatus;
 use App\Enums\JobType;
 use App\Enums\PaymentMethod;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'user_id',
@@ -79,6 +81,33 @@ class JobPosting extends Model
     public function reports(): MorphMany
     {
         return $this->morphMany(Report::class, 'reportable');
+    }
+
+    // Contoh: "Rp120.000"
+    public function wageLabel(): string
+    {
+        return 'Rp'.number_format((float) $this->wage, 0, ',', '.');
+    }
+
+    // Contoh: "Jum, 1 Jan 2027"
+    public function workDateLabel(): string
+    {
+        return Carbon::parse($this->work_date)->translatedFormat('D, j M Y');
+    }
+
+    // Contoh: "08.00-16.00". Database menyimpan detik ("08:00:00"), pengguna tidak membutuhkannya.
+    public function workTimeLabel(): string
+    {
+        return str_replace(':', '.', substr($this->start_time, 0, 5).'-'.substr($this->end_time, 0, 5));
+    }
+
+    // Menambah applications_count dan new_applications_count (lamaran yang belum dibuka pemiliknya).
+    public function scopeWithApplicantCounts(Builder $query): Builder
+    {
+        return $query->withCount([
+            'applications',
+            'applications as new_applications_count' => fn ($q) => $q->where('status', ApplicationStatus::Sent->value),
+        ]);
     }
 
     public function scopePubliclyVisible(Builder $query): Builder

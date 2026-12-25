@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buat Lowongan - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
     <x-user-nav />
 
-    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <main class="w-full mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header
             title="Buat Lowongan Pekerjaan"
             description="Lengkapi informasi pekerjaan yang ingin Anda tawarkan."
@@ -185,6 +185,8 @@
         </form>
 
     </main>
+
+    <x-site-footer />
 
     {{-- Script Dropdown Wilayah Bertingkat --}}
     <script>
