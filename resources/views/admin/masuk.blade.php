@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk Admin - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
 <body class="flex min-h-screen items-center justify-center bg-paper px-4 py-8 font-sans text-ink antialiased">
     <main class="w-full max-w-md">

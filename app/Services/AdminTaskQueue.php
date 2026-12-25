@@ -35,6 +35,23 @@ class AdminTaskQueue
         return $task;
     }
 
+    /**
+     * Jumlah pekerjaan yang belum selesai per jenis, untuk penanda di menu Admin.
+     *
+     * @return array<string, int> mis. ['verification' => 2, 'ticket' => 1]
+     */
+    public static function openCounts(): array
+    {
+        return AdminTask::query()
+            ->where('status', '!=', AdminTaskStatus::Done->value)
+            ->selectRaw('type, count(*) as jumlah')
+            ->groupBy('type')
+            ->toBase()
+            ->pluck('jumlah', 'type')
+            ->map(fn ($jumlah) => (int) $jumlah)
+            ->all();
+    }
+
     // Menandai pekerjaan selesai supaya tidak lagi terhitung di dashboard.
     // Aman dipanggil walau pekerjaannya tidak ada atau sudah selesai.
     public static function complete(AdminTaskType $type, string $refType, int $refId, Admin $admin, string $result): void

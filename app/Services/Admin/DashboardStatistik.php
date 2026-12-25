@@ -4,18 +4,77 @@ namespace App\Services\Admin;
 
 use App\Enums\AdminTaskStatus;
 use App\Enums\AdminTaskType;
+use App\Enums\ReportPriority;
 use App\Enums\VerificationStatus;
 use App\Models\AdminTask;
 use App\Models\Application;
 use App\Models\JobPosting;
 use App\Models\Report;
+use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\Verification;
+use Illuminate\Support\Carbon;
 
 // Menyusun angka-angka untuk dashboard Admin. Dipisah dari controller supaya controller tetap "tipis"
 // dan angkanya bisa diuji tanpa membuka halaman.
 class DashboardStatistik
 {
+    /**
+     * Pekerjaan Admin yang belum selesai, yang terlama menunggu di atas. Ini "notifikasi"-nya Admin.
+     *
+     * @return array<int, array{ikon: string, judul: string, rincian: string, mendesak: bool, sejak: Carbon, tautan: string}>
+     */
+    public function perluDitangani(int $batas = 10): array
+    {
+        return AdminTask::query()
+            ->where('status', '!=', AdminTaskStatus::Done->value)
+            ->oldest()
+            ->oldest('id')
+            ->limit($batas)
+            ->get()
+            ->map(fn (AdminTask $tugas) => $this->uraikan($tugas))
+            ->filter() // objeknya sudah terhapus, mis. akun pengajunya
+            ->values()
+            ->all();
+    }
+
+    private function uraikan(AdminTask $tugas): ?array
+    {
+        $objek = match ($tugas->type) {
+            AdminTaskType::Verification => Verification::with('user')->find($tugas->ref_id),
+            AdminTaskType::Report => Report::with(['user', 'reportable'])->find($tugas->ref_id),
+            AdminTaskType::Ticket => SupportTicket::with('user')->find($tugas->ref_id),
+        };
+
+        if ($objek === null) {
+            return null;
+        }
+
+        [$ikon, $judul, $rincian, $tautan] = match ($tugas->type) {
+            AdminTaskType::Verification => [
+                'shield', 'Verifikasi identitas', "Diajukan {$objek->user->name}", route('admin.verifikasi.show', $objek),
+            ],
+            AdminTaskType::Report => [
+                'flag',
+                "Laporan: {$objek->reason->label()}",
+                ($objek->reportable?->title ?? 'Lowongan dihapus').", dilaporkan {$objek->user->name}",
+                route('admin.reports.show', $objek),
+            ],
+            AdminTaskType::Ticket => [
+                'ticket', "Tiket: {$objek->subject}", "Dari {$objek->user->name}", route('admin.tickets.show', $objek),
+            ],
+        };
+
+        return [
+            'ikon' => $ikon,
+            'judul' => $judul,
+            'rincian' => $rincian,
+            'mendesak' => $tugas->type === AdminTaskType::Report && $objek->priority === ReportPriority::High,
+            'sejak' => $tugas->created_at,
+            'tautan' => $tautan,
+        ];
+    }
+
     // Mengembalikan daftar "kartu" untuk ditampilkan. Setiap kartu:
     //   judul      : nama metrik
     //   nilai      : angka, atau NULL jika datanya belum tersedia (modul pemiliknya belum ada)

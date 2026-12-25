@@ -168,4 +168,28 @@ class IntegrationTest extends TestCase
 
         Storage::disk('private')->assertMissing(['ktp/a.jpg', 'selfie/a.jpg']);
     }
+
+    public function test_admin_melihat_pekerjaan_yang_menunggu_lalu_hilang_setelah_ditangani(): void
+    {
+        $admin = $this->admin();
+        $job = $this->buatLowongan(['title' => 'Buruh Cuci']);
+        $this->actingAs(User::factory()->seeker()->create());
+        $this->post(route('reports.store'), ['job_id' => $job->id, 'reason' => 'child_labor']);
+        $this->post(route('support-tickets.store'), ['subject' => 'Tidak bisa masuk', 'message' => 'Tolong bantu saya.']);
+        $laporan = Report::sole();
+
+        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('2 pekerjaan perlu ditangani')
+            ->assertSee(route('admin.reports.show', $laporan))
+            ->assertSee('Buruh Cuci')
+            ->assertSee('Prioritas tinggi')
+            ->assertSee('Tiket: Tidak bisa masuk');
+
+        $this->post(route('admin.reports.close', $laporan), ['reason' => 'Sudah diperiksa']);
+
+        $this->get(route('admin.dashboard'))
+            ->assertSee('1 pekerjaan perlu ditangani')
+            ->assertDontSee('Prioritas tinggi');
+    }
 }
