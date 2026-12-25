@@ -6,6 +6,7 @@ use App\Enums\ReportPriority;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -30,6 +31,12 @@ class Report extends Model
             'status' => ReportStatus::class,
             'handled_at' => 'datetime',
         ];
+    }
+
+    // Laporan yang belum diputuskan Admin.
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query->whereIn('status', [ReportStatus::Pending->value, ReportStatus::UnderReview->value]);
     }
 
     public function user(): BelongsTo

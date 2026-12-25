@@ -7,15 +7,18 @@ use App\Enums\AdminTaskType;
 use App\Enums\VerificationStatus;
 use App\Models\Admin;
 use App\Models\AdminTask;
+use App\Models\Application;
 use App\Models\User;
 use App\Models\Verification;
 use App\Services\AdminTaskQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MembuatLowongan;
 use Tests\TestCase;
 
-// Test dashboard Admin: angka-angkanya benar, dan data modul lain yang belum ada tidak dipalsukan.
+// Test dashboard Admin: angka-angkanya benar.
 class AdminDashboardTest extends TestCase
 {
+    use MembuatLowongan;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -87,21 +90,25 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(2, $this->kartu()['Laporan masuk']['nilai']);
     }
 
-    public function test_data_modul_lain_yang_belum_ada_bernilai_null_bukan_nol(): void
+    public function test_kartu_lowongan_lamaran_dan_tinjauan_dihitung_dari_data_asli(): void
     {
-        // Admin dibuat SEKALI lalu dipakai ulang. Membuat Admin kedua dengan email yang sama
-        // melanggar kolom UNIQUE (admins.email).
-        $this->actingAs($this->admin(), 'admin');
+        $tampil = $this->buatLowongan();
+        $tersembunyi = $this->buatLowongan(['is_hidden' => true]);
 
-        $respons = $this->get('/admin');
-        $respons->assertOk()->assertSee('Belum tersedia');
+        $profil = User::factory()->seeker()->create()->seekerProfile()->create();
+        Application::create(['job_id' => $tampil->id, 'seeker_profile_id' => $profil->id]);
 
-        $kartu = collect($respons->viewData('kartu'))->keyBy('judul');
+        // Dua laporan terbuka pada lowongan yang sama dihitung SATU lowongan; laporan tertutup tidak dihitung.
+        foreach (['pending', 'under_review'] as $status) {
+            $tampil->reports()->create(['user_id' => User::factory()->create()->id, 'reason' => 'fraud', 'priority' => 'normal', 'status' => $status]);
+        }
+        $tersembunyi->reports()->create(['user_id' => User::factory()->create()->id, 'reason' => 'fraud', 'priority' => 'normal', 'status' => 'closed']);
 
-        // NULL = "belum tersedia". Menampilkan 0 akan menyesatkan.
-        $this->assertNull($kartu['Lowongan aktif']['nilai']);
-        $this->assertNull($kartu['Lamaran']['nilai']);
-        $this->assertNull($kartu['Lowongan perlu ditinjau']['nilai']);
+        $kartu = $this->kartu();
+
+        $this->assertSame(1, $kartu['Lowongan aktif']['nilai']);
+        $this->assertSame(1, $kartu['Lamaran']['nilai']);
+        $this->assertSame(1, $kartu['Lowongan perlu ditinjau']['nilai']);
     }
 
     public function test_kartu_antrean_verifikasi_punya_tautan_ke_halaman_antrean(): void

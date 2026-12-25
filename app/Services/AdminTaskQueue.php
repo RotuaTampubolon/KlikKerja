@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AdminTaskStatus;
 use App\Enums\AdminTaskType;
+use App\Models\Admin;
 use App\Models\AdminTask;
 
 // Pintu tunggal untuk memasukkan pekerjaan ke antrean Admin. Dipakai modul verifikasi, laporan, dan tiket:
@@ -32,5 +33,22 @@ class AdminTaskQueue
         $task->save(); // status otomatis 'open'
 
         return $task;
+    }
+
+    // Menandai pekerjaan selesai supaya tidak lagi terhitung di dashboard.
+    // Aman dipanggil walau pekerjaannya tidak ada atau sudah selesai.
+    public static function complete(AdminTaskType $type, string $refType, int $refId, Admin $admin, string $result): void
+    {
+        AdminTask::query()
+            ->where('type', $type->value)
+            ->where('ref_type', $refType)
+            ->where('ref_id', $refId)
+            ->where('status', '!=', AdminTaskStatus::Done->value)
+            ->update([
+                'status' => AdminTaskStatus::Done->value,
+                'handled_by' => $admin->id,
+                'handling_result' => $result,
+                'handled_at' => now(),
+            ]);
     }
 }

@@ -6,6 +6,9 @@ use App\Enums\AdminTaskStatus;
 use App\Enums\AdminTaskType;
 use App\Enums\VerificationStatus;
 use App\Models\AdminTask;
+use App\Models\Application;
+use App\Models\JobPosting;
+use App\Models\Report;
 use App\Models\User;
 use App\Models\Verification;
 
@@ -20,7 +23,6 @@ class DashboardStatistik
     //   tautan     : alamat tujuan jika ada halaman rinciannya, atau NULL
     public function kartu(): array
     {
-        // ---------- Data yang SUDAH ada di modul kita ----------
         $totalPengguna = User::query()->count();
         $pencariKerja = User::query()->where('role', 'seeker')->count();
         $pemberiKerja = User::query()->where('role', 'employer')->count();
@@ -43,7 +45,7 @@ class DashboardStatistik
                 'judul' => 'Pengguna',
                 'nilai' => $totalPengguna,
                 'keterangan' => "{$pencariKerja} Pencari Kerja, {$pemberiKerja} Pemberi Kerja",
-                'tautan' => null, // halaman manajemen pengguna belum ada
+                'tautan' => route('admin.users.index'),
             ],
             [
                 'judul' => 'Antrean verifikasi',
@@ -55,29 +57,30 @@ class DashboardStatistik
                 'judul' => 'Laporan masuk',
                 'nilai' => $laporanMasuk,
                 'keterangan' => 'Laporan yang belum ditangani',
-                'tautan' => null, // halaman moderasi milik Anggota 3
+                'tautan' => route('admin.reports.index'),
             ],
 
-            // ---------- Data milik modul LAIN yang tabelnya belum ada ----------
-            // NULL berarti "belum tersedia", bukan nol. Menampilkan 0 akan menyesatkan: seolah-olah
-            // sudah dihitung dan memang kosong. Saat modulnya selesai, isi nilai dari model mereka.
             [
                 'judul' => 'Lowongan aktif',
-                'nilai' => null, // menunggu modul Lowongan (Anggota 3)
-                'keterangan' => 'Menunggu modul Lowongan',
-                'tautan' => null,
+                'nilai' => JobPosting::query()->publiclyVisible()->count(),
+                'keterangan' => 'Tampil di halaman publik',
+                'tautan' => route('admin.job-postings.index', ['tampilan' => 'tampil']),
             ],
             [
                 'judul' => 'Lamaran',
-                'nilai' => null, // menunggu modul Lamaran (Anggota 4)
-                'keterangan' => 'Menunggu modul Lamaran',
-                'tautan' => null,
+                'nilai' => Application::query()->count(),
+                'keterangan' => 'Seluruh lamaran yang pernah dikirim',
+                'tautan' => null, // Admin memang tidak punya halaman daftar lamaran
             ],
             [
+                // Satu lowongan dengan tiga laporan tetap dihitung satu.
                 'judul' => 'Lowongan perlu ditinjau',
-                'nilai' => null, // menunggu modul Moderasi (Anggota 3)
-                'keterangan' => 'Menunggu modul Moderasi',
-                'tautan' => null,
+                'nilai' => Report::query()->open()
+                    ->where('reportable_type', (new JobPosting)->getMorphClass())
+                    ->distinct()
+                    ->count('reportable_id'),
+                'keterangan' => 'Lowongan dengan laporan terbuka',
+                'tautan' => route('admin.job-postings.index', ['tampilan' => 'dilaporkan']),
             ],
         ];
     }

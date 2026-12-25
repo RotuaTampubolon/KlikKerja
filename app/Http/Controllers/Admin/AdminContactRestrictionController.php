@@ -1,10 +1,13 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminContactRestrictionController extends Controller
 {
@@ -16,11 +19,17 @@ class AdminContactRestrictionController extends Controller
 
         $restricted = $user->contact_restricted_at === null;
 
-        $user->contact_restricted_at = $restricted ? now() : null;
-        $user->save();
+        DB::transaction(function () use ($request, $user, $restricted, $data) {
+            $user->contact_restricted_at = $restricted ? now() : null;
+            $user->save();
 
-        // TODO: Integrasikan AuditLogger milik Anggota 2.
-        // Alasan pembatasan: $data['reason']
+            AuditLogger::log(
+                $request->user('admin'),
+                $restricted ? 'user.contact_restricted' : 'user.contact_restored',
+                $user,
+                ['reason' => $data['reason']],
+            );
+        });
 
         return back()->with('status', $restricted
             ? 'Akses kontak pengguna dibatasi.'

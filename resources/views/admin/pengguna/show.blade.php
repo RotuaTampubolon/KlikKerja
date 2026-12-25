@@ -58,6 +58,18 @@
                 <x-ui.button type="submit" class="w-full sm:w-fit">Pulihkan</x-ui.button>
             </form>
         @endif
+
+        <form method="POST" action="{{ route('admin.users.contact-restriction', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
+            @csrf
+            <h2 class="text-lg font-semibold">{{ $user->contact_restricted_at ? 'Pulihkan akses kontak' : 'Batasi akses kontak' }}</h2>
+            <p class="text-base text-muted">
+                {{ $user->contact_restricted_at
+                    ? 'Pengguna ini sedang tidak dapat membuka kontak pihak lain.'
+                    : 'Pengguna tidak dapat membuka kontak pihak lain, walau lamarannya diterima.' }}
+            </p>
+            <x-ui.textarea id="contact-reason" name="reason" label="Alasan" rows="2" maxlength="500" required />
+            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ $user->contact_restricted_at ? 'Pulihkan akses' : 'Batasi akses' }}</x-ui.button>
+        </form>
     </section>
 
     <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft">

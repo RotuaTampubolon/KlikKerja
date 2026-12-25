@@ -243,7 +243,7 @@ class Modul3PublicReportModerationTest extends TestCase
             ->assertSee(route('admin.reports.close', $report), false)
             ->assertSee('name="_token"', false)
             ->assertSee('minlength="3"', false)
-            ->assertSee('Alasan penutupan belum dapat disimpan', false)
+            ->assertSee('Alasan penutupan')
             ->assertDontSee('type="hidden" name="reason"', false);
     }
 

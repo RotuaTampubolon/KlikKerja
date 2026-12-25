@@ -6,6 +6,7 @@ use App\Enums\ContentType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContentRequest;
 use App\Models\Content;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,9 +38,8 @@ class AdminContentController extends Controller
 
     public function store(ContentRequest $request): RedirectResponse
     {
-        Content::create($request->validated());
-
-        // TODO setelah AuditLogger (Anggota 2) tersedia: catat pembuatan konten.
+        $content = Content::create($request->validated());
+        AuditLogger::log($request->user('admin'), 'content.created', $content);
 
         return redirect()->route('admin.contents.index')->with('status', 'Konten ditambahkan.');
     }
@@ -55,12 +55,14 @@ class AdminContentController extends Controller
     public function update(ContentRequest $request, Content $content): RedirectResponse
     {
         $content->update($request->validated());
+        AuditLogger::log($request->user('admin'), 'content.updated', $content);
 
         return redirect()->route('admin.contents.index')->with('status', 'Konten diperbarui.');
     }
 
-    public function destroy(Content $content): RedirectResponse
+    public function destroy(Request $request, Content $content): RedirectResponse
     {
+        AuditLogger::log($request->user('admin'), 'content.deleted', $content, ['title' => $content->title]);
         $content->delete();
 
         return redirect()->route('admin.contents.index')->with('status', 'Konten dihapus.');
