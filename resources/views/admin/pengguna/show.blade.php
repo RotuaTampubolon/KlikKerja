@@ -1,90 +1,84 @@
 <x-admin-layout :title="$user->name">
-    <section class="rounded-xl bg-white p-6 shadow">
-        <a href="{{ route('admin.users.index') }}" class="text-sm text-blue-600 underline">&larr; Kembali</a>
-        <h1 class="mt-2 text-xl font-bold">{{ $user->name }}</h1>
-        <p class="text-sm text-gray-600">{{ $user->email }}</p>
+    <section class="rounded-card border border-line bg-surface p-5 shadow-soft">
+        <a href="{{ route('admin.users.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali</a>
+        <h1 class="mt-2 text-2xl font-semibold">{{ $user->name }}</h1>
+        <p class="mt-1 break-all text-base text-muted">{{ $user->email }}</p>
 
-        <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-base">
             <span>{{ $user->role?->label() ?? 'Belum memilih peran' }}</span>
             <x-verification-badge :status="$user->verification_status" />
             <span>
                 Status akun:
                 @if ($restriction?->type === \App\Enums\SanctionType::Ban)
-                    <strong class="text-red-700">Diblokir</strong>
+                    <x-ui.badge variant="danger">Diblokir</x-ui.badge>
                 @elseif ($restriction)
-                    <strong class="text-yellow-700">
+                    <x-ui.badge variant="warning">
                         Ditangguhkan{{ $restriction->expires_at ? ' sampai '.$restriction->expires_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i').' WIB' : '' }}
-                    </strong>
+                    </x-ui.badge>
                 @else
-                    <strong class="text-green-700">Aktif</strong>
+                    <x-ui.badge variant="success">Aktif</x-ui.badge>
                 @endif
             </span>
         </div>
     </section>
 
-    {{-- Aksi. Tiap form hanya tampil kalau aksinya memang berlaku untuk status akun saat ini. --}}
-    <section class="grid gap-4 md:grid-cols-2">
-        <form method="POST" action="{{ route('admin.users.warn', $user) }}" class="space-y-2 rounded-xl bg-white p-4 shadow">
+    <section class="mt-5 grid gap-4 md:grid-cols-2">
+        <form method="POST" action="{{ route('admin.users.warn', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
             @csrf
-            <h2 class="font-semibold">Beri peringatan</h2>
-            <textarea name="reason" rows="2" required maxlength="500" placeholder="Alasan"
-                      class="w-full rounded-lg border p-2 text-sm"></textarea>
-            <button type="submit" class="rounded-lg bg-gray-700 px-3 py-1.5 text-sm text-white">Kirim peringatan</button>
+            <h2 class="text-lg font-semibold">Beri peringatan</h2>
+            <x-ui.textarea id="warn-reason" name="reason" label="Alasan" rows="2" maxlength="500" required />
+            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Kirim peringatan</x-ui.button>
         </form>
 
         @if (! $restriction)
-            <form method="POST" action="{{ route('admin.users.suspend', $user) }}" class="space-y-2 rounded-xl bg-white p-4 shadow">
+            <form method="POST" action="{{ route('admin.users.suspend', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
                 @csrf
-                <h2 class="font-semibold">Tangguhkan akun</h2>
-                <textarea name="reason" rows="2" required maxlength="500" placeholder="Alasan"
-                          class="w-full rounded-lg border p-2 text-sm"></textarea>
-                <input type="number" name="days" min="1" max="365" required placeholder="Lama (hari)"
-                       class="w-full rounded-lg border p-2 text-sm">
-                <button type="submit" class="rounded-lg bg-yellow-600 px-3 py-1.5 text-sm text-white">Tangguhkan</button>
+                <h2 class="text-lg font-semibold">Tangguhkan akun</h2>
+                <x-ui.textarea id="suspend-reason" name="reason" label="Alasan" rows="2" maxlength="500" required />
+                <x-ui.input id="days" name="days" type="number" label="Lama (hari)" min="1" max="365" required />
+                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Tangguhkan</x-ui.button>
             </form>
         @endif
 
         @if ($restriction?->type !== \App\Enums\SanctionType::Ban)
-            <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="space-y-2 rounded-xl bg-white p-4 shadow"
+            <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft"
                   onsubmit="return confirm('Blokir akun ini?')">
                 @csrf
-                <h2 class="font-semibold">Blokir akun</h2>
-                <textarea name="reason" rows="2" required maxlength="500" placeholder="Alasan"
-                          class="w-full rounded-lg border p-2 text-sm"></textarea>
-                <button type="submit" class="rounded-lg bg-red-600 px-3 py-1.5 text-sm text-white">Blokir</button>
+                <h2 class="text-lg font-semibold">Blokir akun</h2>
+                <x-ui.textarea id="ban-reason" name="reason" label="Alasan" rows="2" maxlength="500" required />
+                <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Blokir</x-ui.button>
             </form>
         @endif
 
         @if ($restriction)
-            <form method="POST" action="{{ route('admin.users.restore', $user) }}" class="space-y-2 rounded-xl bg-white p-4 shadow">
+            <form method="POST" action="{{ route('admin.users.restore', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
                 @csrf
-                <h2 class="font-semibold">Pulihkan akun</h2>
-                <textarea name="reason" rows="2" required maxlength="500" placeholder="Alasan pemulihan"
-                          class="w-full rounded-lg border p-2 text-sm"></textarea>
-                <button type="submit" class="rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white">Pulihkan</button>
+                <h2 class="text-lg font-semibold">Pulihkan akun</h2>
+                <x-ui.textarea id="restore-reason" name="reason" label="Alasan pemulihan" rows="2" maxlength="500" required />
+                <x-ui.button type="submit" class="w-full sm:w-fit">Pulihkan</x-ui.button>
             </form>
         @endif
     </section>
 
-    <section class="rounded-xl bg-white p-6 shadow">
-        <h2 class="text-lg font-semibold">Riwayat sanksi</h2>
-        <ul class="mt-3 space-y-3 text-sm">
+    <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft">
+        <h2 class="text-xl font-semibold">Riwayat sanksi</h2>
+        <ul class="mt-4 divide-y divide-line">
             @forelse ($sanctions as $sanction)
-                <li class="rounded-lg border p-3">
-                    <p>
-                        <strong>{{ $sanction->type->label() }}</strong>
+                <li class="grid gap-1 py-4 first:pt-0 last:pb-0">
+                    <p class="text-base font-semibold">
+                        {{ $sanction->type->label() }}
                         @if ($sanction->expires_at)
-                            <span class="text-gray-500">(sampai {{ $sanction->expires_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB)</span>
+                            <span class="font-normal text-muted">(sampai {{ $sanction->expires_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB)</span>
                         @endif
                     </p>
-                    <p class="text-gray-700">{{ $sanction->reason }}</p>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-base leading-6">{{ $sanction->reason }}</p>
+                    <p class="text-sm text-muted">
                         {{ $sanction->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB
                         oleh {{ $sanction->admin?->name ?? '(Admin dihapus)' }}
                     </p>
                 </li>
             @empty
-                <li class="text-gray-500">Belum ada sanksi.</li>
+                <li class="py-4 text-base text-muted">Belum ada sanksi.</li>
             @endforelse
         </ul>
     </section>

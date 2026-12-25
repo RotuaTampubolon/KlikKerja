@@ -3,34 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detail Lamaran</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
-        .wrap { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; padding: 1rem; }
-        .badge { font-size: .75rem; background: #e5e7eb; border-radius: 1rem; padding: .1rem .6rem; }
-        .meta { color: #6b7280; font-size: .8rem; }
-        .note { background: #fffbeb; color: #92400e; padding: .5rem .75rem; border-radius: .4rem; font-size: .85rem; }
-        a { color: #2563eb; }
-    </style>
+    <title>Detail Lamaran - KlikKerja</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-<div class="wrap">
-    <p><a href="{{ route('applications.index') }}">&larr; Kembali ke daftar lamaran</a></p>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('applications.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali ke daftar lamaran</a>
 
-    <div class="card">
-        <h1 style="font-size:1.15rem;margin-top:0">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
-        <p class="meta">
-            <span class="badge">{{ $application->status->label() }}</span>
-            &middot; dikirim {{ $application->created_at->diffForHumans() }}
-        </p>
+        <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+            <h1 class="text-2xl font-semibold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+                <x-ui.badge>{{ $application->status->label() }}</x-ui.badge>
+                <span aria-hidden="true">·</span>
+                <span>Dikirim {{ $application->created_at->diffForHumans() }}</span>
+            </div>
 
-        @if ($application->status === \App\Enums\ApplicationStatus::Accepted)
-            <p><a href="{{ route('applications.contact.seeker', $application) }}">Lihat kontak Pemberi Kerja</a></p>
-        @else
-            <p class="note">Kontak Pemberi Kerja baru bisa dibuka setelah lamaran Anda diterima.</p>
-        @endif
-    </div>
-</div>
+            @if ($application->status === \App\Enums\ApplicationStatus::Accepted)
+                <div class="mt-6 border-t border-line pt-5">
+                    <x-ui.button href="{{ route('applications.contact.seeker', $application) }}">Lihat kontak Pemberi Kerja</x-ui.button>
+                </div>
+            @else
+                <x-ui.alert class="mt-6" variant="warning">
+                    Kontak Pemberi Kerja baru bisa dibuka setelah lamaran Anda diterima.
+                </x-ui.alert>
+            @endif
+        </article>
+    </main>
 </body>
 </html>

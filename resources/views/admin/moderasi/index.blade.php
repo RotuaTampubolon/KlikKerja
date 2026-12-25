@@ -1,74 +1,63 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Riwayat Moderasi - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-gray-50 text-gray-800">
-    <header class="border-b border-gray-200 bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <a href="{{ route('admin.dashboard') }}" class="text-xl font-bold text-green-700">KlikKerja Admin</a>
-            <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-gray-600 hover:text-green-700">Dashboard</a>
-        </div>
-    </header>
+<x-admin-layout title="Riwayat Moderasi">
+    <section>
+        <x-ui.page-header
+            title="Riwayat Moderasi"
+            description="Tinjau tindakan moderasi yang telah dilakukan pada lowongan."
+        >
+            <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Dashboard</a>
+        </x-ui.page-header>
 
-    <main class="mx-auto max-w-7xl px-6 py-10">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Riwayat Moderasi</h1>
-            <p class="mt-2 text-gray-600">Tinjau tindakan moderasi yang telah dilakukan pada lowongan.</p>
-        </div>
-
-        <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            @forelse ($moderations as $moderation)
-                @if ($loop->first)
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                    <th scope="col" class="px-5 py-3">Waktu tindakan</th>
-                                    <th scope="col" class="px-5 py-3">Tindakan</th>
-                                    <th scope="col" class="px-5 py-3">Lowongan</th>
-                                    <th scope="col" class="px-5 py-3">Alasan</th>
-                                    <th scope="col" class="px-5 py-3">Admin</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                @endif
+        @if ($moderations->isEmpty())
+            <div class="mt-5">
+                <x-ui.empty-state
+                    title="Belum ada riwayat moderasi"
+                    description="Tindakan moderasi pada lowongan akan tercatat dan ditampilkan di sini."
+                />
+            </div>
+        @else
+            <x-ui.responsive-table class="mt-5">
+                <x-slot:desktop>
+                    <table class="w-full table-fixed border-collapse text-left text-base">
+                        <thead class="border-b border-line text-sm text-muted">
+                            <tr>
+                                <th scope="col" class="w-1/5 py-3 pr-3 font-medium">Waktu tindakan</th>
+                                <th scope="col" class="w-1/6 py-3 pr-3 font-medium">Tindakan</th>
+                                <th scope="col" class="w-1/5 py-3 pr-3 font-medium">Lowongan</th>
+                                <th scope="col" class="w-1/4 py-3 pr-3 font-medium">Alasan</th>
+                                <th scope="col" class="py-3 font-medium">Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($moderations as $moderation)
                                 <tr class="align-top">
-                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                                    <td class="break-words py-3 pr-3 text-sm text-muted">
                                         {{ $moderation->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H.i') }} WIB
                                     </td>
-                                    <td class="px-5 py-4 text-sm font-medium text-gray-900">
-                                        {{ $moderation->action->label() }}
-                                    </td>
-                                    <td class="px-5 py-4 text-sm text-gray-700">
-                                        {{ $moderation->jobPosting?->title ?? 'Lowongan tidak tersedia' }}
-                                    </td>
-                                    <td class="px-5 py-4 text-sm text-gray-700">{{ $moderation->reason }}</td>
-                                    <td class="px-5 py-4 text-sm text-gray-700">
-                                        {{ $moderation->admin?->name ?? 'Admin tidak tersedia' }}
-                                    </td>
+                                    <td class="break-words py-3 pr-3 font-medium">{{ $moderation->action->label() }}</td>
+                                    <td class="break-words py-3 pr-3">{{ $moderation->jobPosting?->title ?? 'Lowongan tidak tersedia' }}</td>
+                                    <td class="break-words py-3 pr-3 text-muted">{{ $moderation->reason }}</td>
+                                    <td class="break-words py-3">{{ $moderation->admin?->name ?? 'Admin tidak tersedia' }}</td>
                                 </tr>
-                @if ($loop->last)
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            @empty
-                <div class="px-6 py-16 text-center">
-                    <h2 class="text-lg font-semibold text-gray-900">Belum ada riwayat moderasi</h2>
-                    <p class="mx-auto mt-2 max-w-lg text-sm text-gray-600">
-                        Tindakan moderasi pada lowongan akan tercatat dan ditampilkan di sini.
-                    </p>
-                </div>
-            @endforelse
-        </section>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </x-slot:desktop>
+                <x-slot:mobile>
+                    <ul class="divide-y divide-line border-y border-line">
+                        @foreach ($moderations as $moderation)
+                            <li class="grid gap-2 py-4">
+                                <p class="text-sm text-muted">{{ $moderation->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H.i') }} WIB</p>
+                                <p class="text-base font-semibold">{{ $moderation->action->label() }}</p>
+                                <p class="text-base">{{ $moderation->jobPosting?->title ?? 'Lowongan tidak tersedia' }}</p>
+                                <p class="text-base leading-6 text-muted">{{ $moderation->reason }}</p>
+                                <p class="text-sm text-muted">{{ $moderation->admin?->name ?? 'Admin tidak tersedia' }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-slot:mobile>
+            </x-ui.responsive-table>
 
-        @if ($moderations->hasPages())
-            <div class="mt-6">{{ $moderations->links() }}</div>
+            <x-ui.pagination class="mt-5" :paginator="$moderations" />
         @endif
-    </main>
-</body>
-</html>
+    </section>
+</x-admin-layout>

@@ -1,41 +1,35 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>Tiket - Admin KlikKerja</title>
-</head>
-<body>
-    <h1>Tiket bantuan</h1>
+<x-admin-layout title="Tiket Bantuan">
+    <section>
+        <x-ui.page-header title="Tiket bantuan" />
 
-    <form method="GET" action="{{ route('admin.tickets.index') }}">
-        <select name="status">
-            <option value="">Semua status</option>
-            @foreach ($statuses as $status)
-                <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-            @endforeach
-        </select>
-        <button type="submit">Filter</button>
-    </form>
+        <form method="GET" action="{{ route('admin.tickets.index') }}" class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <x-ui.select id="status" name="status" label="Status">
+                <option value="">Semua status</option>
+                @foreach ($statuses as $status)
+                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                @endforeach
+            </x-ui.select>
+            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Filter</x-ui.button>
+        </form>
 
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr><th>Pengirim</th><th>Subjek</th><th>Status</th><th>Ditugaskan</th><th>Aksi</th></tr>
-        </thead>
-        <tbody>
+        <ul class="mt-5 divide-y divide-line border-y border-line">
             @forelse ($tickets as $ticket)
-                <tr>
-                    <td>{{ $ticket->user?->name }}</td>
-                    <td>{{ $ticket->subject }}</td>
-                    <td>{{ $ticket->status->label() }}</td>
-                    <td>{{ $ticket->assignedAdmin?->name ?? '-' }}</td>
-                    <td><a href="{{ route('admin.tickets.show', $ticket) }}">Lihat</a></td>
-                </tr>
+                <li class="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                    <div class="grid gap-2 sm:grid-cols-[minmax(10rem,0.7fr)_minmax(0,1.3fr)_minmax(8rem,0.7fr)_minmax(8rem,0.7fr)] sm:items-center sm:gap-4">
+                        <p class="text-base">{{ $ticket->user?->name }}</p>
+                        <h2 class="text-base font-semibold">{{ $ticket->subject }}</h2>
+                        <x-ui.badge>{{ $ticket->status->label() }}</x-ui.badge>
+                        <p class="text-sm text-muted">Ditugaskan: {{ $ticket->assignedAdmin?->name ?? '-' }}</p>
+                    </div>
+                    <a href="{{ route('admin.tickets.show', $ticket) }}" class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat</a>
+                </li>
             @empty
-                <tr><td colspan="5">Belum ada tiket.</td></tr>
+                <li class="py-5">
+                    <x-ui.empty-state title="Belum ada tiket." />
+                </li>
             @endforelse
-        </tbody>
-    </table>
+        </ul>
 
-    {{ $tickets->links() }}
-</body>
-</html>
+        <x-ui.pagination class="mt-5" :paginator="$tickets" />
+    </section>
+</x-admin-layout>

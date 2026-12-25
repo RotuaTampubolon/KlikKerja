@@ -6,71 +6,80 @@
     <title>Pengaturan Akun - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50">
-    <main class="mx-auto max-w-2xl space-y-6 p-4">
+<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-8">
+    <main class="mx-auto max-w-3xl space-y-5">
         @if (session('status'))
-            <p class="rounded-lg bg-green-100 p-3 text-sm text-green-800">{{ session('status') }}</p>
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
 
         @if ($errors->any())
-            <ul class="list-disc rounded-lg bg-red-100 p-3 pl-8 text-sm text-red-800">
-                @foreach ($errors->all() as $message)
-                    <li>{{ $message }}</li>
-                @endforeach
-            </ul>
+            <x-ui.alert variant="danger">
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
         @endif
 
-        <section class="rounded-xl bg-white p-6 shadow">
-            <h1 class="text-xl font-bold">Pengaturan Akun</h1>
+        <x-ui.card>
+            <x-ui.page-header title="Pengaturan Akun" />
 
-            <div class="mt-4 flex items-center gap-4">
+            <div class="mt-5 flex items-center gap-4 border-b border-line pb-5">
                 @if ($user->avatar_url)
                     <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}"
-                         class="h-16 w-16 rounded-full object-cover" referrerpolicy="no-referrer">
+                         class="h-14 w-14 shrink-0 rounded-full object-cover" referrerpolicy="no-referrer">
                 @endif
-                <div class="text-sm">
-                    <p class="text-gray-600">{{ $user->email }}</p>
-                    <p class="text-xs text-gray-500">Email dan foto mengikuti akun Google Anda.</p>
+                <div class="min-w-0">
+                    <p class="break-all text-base text-muted">{{ $user->email }}</p>
+                    <p class="mt-1 text-sm leading-5 text-muted">Email dan foto mengikuti akun Google Anda.</p>
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('settings.update') }}" class="mt-4 space-y-3">
+            <form method="POST" action="{{ route('settings.update') }}" class="mt-5 grid gap-4">
                 @csrf
                 @method('PUT')
-                <div>
-                    <label for="name" class="block text-sm font-medium">Nama</label>
-                    <input id="name" name="name" type="text" maxlength="100" required
-                           value="{{ old('name', $user->name) }}"
-                           class="mt-1 w-full rounded-lg border p-2 text-sm">
-                </div>
-                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Simpan</button>
+                <x-ui.input
+                    id="name"
+                    name="name"
+                    type="text"
+                    label="Nama"
+                    :value="$user->name"
+                    maxlength="100"
+                    required
+                />
+                <x-ui.button type="submit" class="w-full sm:w-fit">Simpan</x-ui.button>
             </form>
-        </section>
+        </x-ui.card>
 
-        <section class="rounded-xl border border-red-200 bg-white p-6 shadow">
-            <h2 class="text-lg font-semibold text-red-700">Hapus akun</h2>
+        <section class="rounded-card border border-danger/30 bg-surface p-5 shadow-soft">
+            <h2 class="text-xl font-semibold text-danger">Hapus akun</h2>
 
             @if ($user->deletion_requested_at)
-                <p class="mt-2 text-sm text-gray-700">
+                <p class="mt-3 max-w-prose text-base leading-6 text-muted">
                     Penghapusan diajukan pada
                     {{ $user->deletion_requested_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB.
                 </p>
             @else
-                <p class="mt-2 text-sm text-gray-700">
-                    Mengajukan penghapusan akun tidak langsung menghapus data. Ketik <strong>HAPUS</strong> untuk melanjutkan.
+                <p class="mt-3 max-w-prose text-base leading-6 text-muted">
+                    Mengajukan penghapusan akun tidak langsung menghapus data. Ketik <strong class="text-ink">HAPUS</strong> untuk melanjutkan.
                 </p>
-                <form method="POST" action="{{ route('settings.delete') }}" class="mt-3 flex gap-2">
+                <form method="POST" action="{{ route('settings.delete') }}" class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,14rem)_auto] sm:items-end">
                     @csrf
-                    <input name="confirmation" type="text" required placeholder="HAPUS"
-                           class="w-40 rounded-lg border p-2 text-sm">
-                    <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm text-white">Ajukan penghapusan</button>
+                    <x-ui.input
+                        id="confirmation"
+                        name="confirmation"
+                        type="text"
+                        label="Ketik HAPUS"
+                        placeholder="HAPUS"
+                        required
+                    />
+                    <x-ui.button type="submit" variant="danger" class="w-full">Ajukan penghapusan</x-ui.button>
                 </form>
             @endif
         </section>
 
-        <p class="text-center text-sm">
-            <a href="{{ route('profile.show') }}" class="text-blue-600 underline">&larr; Kembali ke profil</a>
-        </p>
+        <a href="{{ route('profile.show') }}" class="inline-flex min-h-11 items-center rounded-control px-3 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali ke profil</a>
     </main>
 </body>
 </html>

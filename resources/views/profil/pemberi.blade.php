@@ -6,136 +6,114 @@
     <title>Profil - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 p-4">
-    <main class="mx-auto w-full max-w-2xl space-y-6">
+<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-8">
+    <main class="mx-auto w-full max-w-3xl space-y-5">
 
-        {{-- Identitas: nama dan foto berasal dari tabel users --}}
-        <section class="rounded-xl bg-white p-6 shadow">
+        <x-ui.card>
             <div class="flex items-center gap-4">
                 @if ($user->avatar_url)
-                    {{-- no-referrer: foto Google kadang gagal dimuat tanpa ini --}}
                     <img src="{{ $user->avatar_url }}" alt="Foto {{ $user->name }}"
-                         class="h-16 w-16 rounded-full object-cover" referrerpolicy="no-referrer">
+                         class="h-16 w-16 shrink-0 rounded-full object-cover" referrerpolicy="no-referrer">
                 @endif
-                <div>
-                    <h1 class="text-xl font-bold">{{ $user->name }}</h1>
-                    <p class="text-sm text-gray-600">Pemberi Kerja</p>
-                    <div class="mt-1">
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-semibold tracking-tight">{{ $user->name }}</h1>
+                    <p class="mt-1 text-base text-muted">Pemberi Kerja</p>
+                    <div class="mt-2">
                         <x-verification-badge :status="$user->verification_status" />
                     </div>
                 </div>
             </div>
-        </section>
+        </x-ui.card>
 
-        {{-- Ringkasan --}}
-        <section class="rounded-xl bg-white p-6 shadow">
-            <h2 class="text-lg font-semibold">Ringkasan</h2>
+        <x-ui.card>
+            <h2 class="text-xl font-semibold">Ringkasan</h2>
 
             @if (session('status'))
-                <p class="mt-2 text-sm text-green-700">{{ session('status') }}</p>
+                <x-ui.alert class="mt-4" variant="success">{{ session('status') }}</x-ui.alert>
             @endif
 
             @if ($errors->any())
-                <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    <ul class="list-inside list-disc">
+                <x-ui.alert class="mt-4" variant="danger">
+                    <ul class="list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
-                </div>
+                </x-ui.alert>
             @endif
 
-        <form method="POST" action="{{ route('profile.update') }}" class="mt-4 space-y-4">
+        <form method="POST" action="{{ route('profile.update') }}" class="mt-5 grid gap-5">
             @csrf
             @method('PUT')
 
-            <div>
-                <label for="account_type" class="block text-sm font-medium">Jenis akun</label>
-                <select id="account_type" name="account_type" class="mt-1 w-full rounded-lg border p-2 text-sm" required>
+                <x-ui.select id="account_type" name="account_type" label="Jenis akun" required>
                     <option value="">Pilih jenis akun</option>
                     @foreach ($accountTypes as $type)
-                        {{-- headline(): "individual" menjadi "Individual". Ganti dengan label() kalau enum Anda punya. --}}
                         <option value="{{ $type->value }}" @selected(old('account_type', $profile->account_type?->value) === $type->value)>
                             {{ str($type->value)->headline() }}
                         </option>
                     @endforeach
-                </select>
-                @error('account_type')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+                </x-ui.select>
 
-            <div>
-                <label for="display_name" class="block text-sm font-medium">Nama (usaha atau perorangan)</label>
-                <input id="display_name" name="display_name" type="text" maxlength="100" required
-                    value="{{ old('display_name', $profile->display_name) }}"
-                    class="mt-1 w-full rounded-lg border p-2 text-sm">
-                @error('display_name')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+                <x-ui.input
+                    id="display_name"
+                    name="display_name"
+                    type="text"
+                    label="Nama (usaha atau perorangan)"
+                    :value="$profile->display_name"
+                    maxlength="100"
+                    required
+                />
 
-            <div class="space-y-2">
-                <label class="block text-sm font-medium">Wilayah domisili (opsional)</label>
+                <div class="grid gap-3">
+                    <p class="text-base font-medium">Wilayah domisili (opsional)</p>
 
-                <div>
-                    <label for="province" class="block text-xs text-gray-600">Provinsi</label>
-                    <select id="province" class="mt-1 w-full rounded-lg border p-2 text-sm">
+                    <x-ui.select id="province" label="Provinsi">
                         <option value="">-- Pilih Provinsi --</option>
-                    </select>
-                </div>
+                    </x-ui.select>
 
-                <div>
-                    <label for="regency" class="block text-xs text-gray-600">Kabupaten/Kota</label>
-                    <select id="regency" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
+                    <x-ui.select id="regency" label="Kabupaten/Kota" disabled>
                         <option value="">-- Pilih Kabupaten/Kota --</option>
-                    </select>
-                </div>
+                    </x-ui.select>
 
-                <div>
-                    <label for="district" class="block text-xs text-gray-600">Kecamatan</label>
-                    <select id="district" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
+                    <x-ui.select id="district" label="Kecamatan" disabled>
                         <option value="">-- Pilih Kecamatan --</option>
-                    </select>
-                </div>
+                    </x-ui.select>
 
-                <div>
-                    <label for="village" class="block text-xs text-gray-600">Desa/Kelurahan</label>
-                    <select id="village" disabled class="mt-1 w-full rounded-lg border p-2 text-sm">
+                    <x-ui.select id="village" label="Desa/Kelurahan" disabled>
                         <option value="">-- Pilih Desa/Kelurahan --</option>
-                    </select>
+                    </x-ui.select>
+
+                    <input type="hidden" name="region_id" id="region_id"
+                           value="{{ old('region_id', $profile->region_id) }}">
+
+                    <p class="text-sm leading-6 text-muted">
+                        Pilih wilayah secara berurutan. Wilayah terakhir yang dipilih akan disimpan.
+                    </p>
+
+                    <p id="region-error" class="hidden text-sm text-danger" role="alert"></p>
+
+                    @error('region_id')
+                        <p class="text-sm text-danger">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <input type="hidden" name="region_id" id="region_id"
-                       value="{{ old('region_id', $profile->region_id) }}">
+                <x-ui.textarea
+                    id="additional_info"
+                    name="additional_info"
+                    label="Info tambahan (opsional)"
+                    :value="$profile->additional_info"
+                    rows="4"
+                    maxlength="500"
+                />
 
-                <p class="text-xs text-gray-500">
-                    Pilih wilayah secara berurutan. Wilayah terakhir yang dipilih akan disimpan.
-                </p>
+                <x-ui.button type="submit" class="w-full sm:w-fit">Simpan</x-ui.button>
+            </form>
 
-                <p id="region-error" class="hidden text-xs text-red-600"></p>
-
-                @error('region_id')
-                    <p class="text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="additional_info" class="block text-sm font-medium">Info tambahan (opsional)</label>
-                <textarea id="additional_info" name="additional_info" rows="4" maxlength="500"
-                        class="mt-1 w-full rounded-lg border p-2 text-sm">{{ old('additional_info', $profile->additional_info) }}</textarea>
-                @error('additional_info')
-                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Simpan</button>
-        </form>
-
-        </section>
-        <form method="POST" action="{{ route('logout') }}" class="text-center">
+        </x-ui.card>
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="text-sm text-gray-500 underline hover:text-gray-700">Keluar</button>
+            <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
         </form>
     </main>
 

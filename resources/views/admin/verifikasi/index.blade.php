@@ -1,84 +1,89 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Antrean Verifikasi - KlikKerja Admin</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-gray-50 p-4">
-    <main class="mx-auto max-w-5xl rounded-xl bg-white p-6 shadow">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-bold">Antrean Verifikasi</h1>
-            <a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-500 underline hover:text-gray-700">Kembali ke dashboard</a>
-        </div>
+<x-admin-layout title="Antrean Verifikasi">
+    <section>
+        <x-ui.page-header title="Antrean Verifikasi">
+            <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke dashboard</a>
+        </x-ui.page-header>
 
-        {{-- Pesan sukses setelah menyetujui/menolak, dikirim controller lewat ->with('status', ...) --}}
         @if (session('status'))
-            <div class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
         @endif
 
-        {{-- Tab filter. $tab = kode => label, $jumlah = kode => banyaknya. Tab aktif diberi warna gelap. --}}
         <nav class="mt-5 flex flex-wrap gap-2" aria-label="Filter status">
             @foreach ($tab as $kode => $label)
                 <a href="{{ route('admin.verifikasi.index', ['status' => $kode]) }}"
-                   class="rounded-full px-4 py-1.5 text-sm font-medium {{ $filter === $kode ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                   aria-current="{{ $filter === $kode ? 'page' : 'false' }}"
+                   class="flex min-h-11 items-center rounded-control border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand {{ $filter === $kode ? 'border-brand bg-brand text-surface' : 'border-line bg-surface text-muted hover:bg-paper hover:text-ink' }}">
                     {{ $label }} ({{ $jumlah[$kode] }})
                 </a>
             @endforeach
         </nav>
 
         @if ($pengajuan->isEmpty())
-            {{-- Keadaan kosong: pesan ramah, bukan tabel kosong --}}
-            <p class="mt-8 text-center text-sm text-gray-500">Tidak ada pengajuan pada kategori ini.</p>
-        @else
-            {{-- overflow-x-auto: tabel boleh digeser ke samping di layar sempit, tidak merusak tata letak --}}
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b text-xs uppercase text-gray-500">
-                        <tr>
-                            <th class="py-2 pr-4">Pengguna</th>
-                            <th class="py-2 pr-4">Peran</th>
-                            <th class="py-2 pr-4">Nomor WhatsApp</th>
-                            <th class="py-2 pr-4">Dikirim</th>
-                            <th class="py-2 pr-4">Status</th>
-                            <th class="py-2"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($pengajuan as $p)
-                            <tr class="border-b last:border-0">
-                                {{-- {{ }} otomatis meng-escape HTML, jadi nama yang berisi <script> tampil sebagai teks --}}
-                                <td class="py-3 pr-4 font-medium">{{ $p->user->name }}</td>
-                                <td class="py-3 pr-4">{{ $p->user->role?->value === 'employer' ? 'Pemberi Kerja' : 'Pencari Kerja' }}</td>
-                                <td class="py-3 pr-4">{{ $p->phone_number }}</td>
-                                {{-- diffForHumans() = "2 jam yang lalu"; title berisi waktu lengkap saat kursor diarahkan --}}
-                                <td class="py-3 pr-4" title="{{ $p->submitted_at->format('d/m/Y H:i') }}">{{ $p->submitted_at->diffForHumans() }}</td>
-                                <td class="py-3 pr-4">
-                                    @php
-                                        // Teks dan warna lencana status.
-                                        $lencana = [
-                                            'pending' => ['Menunggu', 'bg-amber-100 text-amber-800'],
-                                            'verified' => ['Disetujui', 'bg-emerald-100 text-emerald-800'],
-                                            'rejected' => ['Ditolak', 'bg-red-100 text-red-800'],
-                                        ][$p->status->value];
-                                    @endphp
-                                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $lencana[1] }}">{{ $lencana[0] }}</span>
-                                </td>
-                                <td class="py-3 text-right">
-                                    <a href="{{ route('admin.verifikasi.show', $p) }}" class="font-medium text-blue-600 underline hover:text-blue-800">Periksa</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="mt-5">
+                <x-ui.empty-state title="Tidak ada pengajuan pada kategori ini." />
             </div>
+        @else
+            <x-ui.responsive-table class="mt-5">
+                <x-slot:desktop>
+                    <table class="w-full table-fixed border-collapse text-left text-base">
+                        <thead class="border-b border-line text-sm text-muted">
+                            <tr>
+                                <th scope="col" class="w-1/5 py-3 pr-3 font-medium">Pengguna</th>
+                                <th scope="col" class="w-1/6 py-3 pr-3 font-medium">Peran</th>
+                                <th scope="col" class="w-1/5 py-3 pr-3 font-medium">Nomor WhatsApp</th>
+                                <th scope="col" class="w-1/6 py-3 pr-3 font-medium">Dikirim</th>
+                                <th scope="col" class="w-1/6 py-3 pr-3 font-medium">Status</th>
+                                <th scope="col" class="py-3 font-medium"><span class="sr-only">Tindakan</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($pengajuan as $p)
+                                @php
+                                    $badgeVariant = match ($p->status->value) {
+                                        'pending' => 'warning',
+                                        'verified' => 'success',
+                                        'rejected' => 'danger',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="break-words py-3 pr-3 font-medium">{{ $p->user->name }}</td>
+                                    <td class="break-words py-3 pr-3">{{ $p->user->role?->value === 'employer' ? 'Pemberi Kerja' : 'Pencari Kerja' }}</td>
+                                    <td class="break-all py-3 pr-3">{{ $p->phone_number }}</td>
+                                    <td class="py-3 pr-3" title="{{ $p->submitted_at->format('d/m/Y H:i') }}">{{ $p->submitted_at->diffForHumans() }}</td>
+                                    <td class="py-3 pr-3"><x-ui.badge :variant="$badgeVariant">{{ $p->status->label() }}</x-ui.badge></td>
+                                    <td class="py-3 text-right">
+                                        <a href="{{ route('admin.verifikasi.show', $p) }}" class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Periksa</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </x-slot:desktop>
 
-            {{-- Tautan halaman 1, 2, 3, ... Parameter ?status= ikut terbawa berkat withQueryString() di controller --}}
-            <div class="mt-5">{{ $pengajuan->links() }}</div>
+                <x-slot:mobile>
+                    <ul class="divide-y divide-line border-y border-line">
+                        @foreach ($pengajuan as $p)
+                            @php
+                                $badgeVariant = match ($p->status->value) {
+                                    'pending' => 'warning',
+                                    'verified' => 'success',
+                                    'rejected' => 'danger',
+                                };
+                            @endphp
+                            <li class="grid gap-2 py-4">
+                                <h2 class="text-lg font-semibold">{{ $p->user->name }}</h2>
+                                <p class="text-sm text-muted">{{ $p->user->role?->value === 'employer' ? 'Pemberi Kerja' : 'Pencari Kerja' }}</p>
+                                <p class="break-all text-base">{{ $p->phone_number }}</p>
+                                <p class="text-sm text-muted" title="{{ $p->submitted_at->format('d/m/Y H:i') }}">{{ $p->submitted_at->diffForHumans() }}</p>
+                                <div><x-ui.badge :variant="$badgeVariant">{{ $p->status->label() }}</x-ui.badge></div>
+                                <a href="{{ route('admin.verifikasi.show', $p) }}" class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Periksa</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-slot:mobile>
+            </x-ui.responsive-table>
+
+            <x-ui.pagination class="mt-5" :paginator="$pengajuan" />
         @endif
-    </main>
-</body>
-</html>
+    </section>
+</x-admin-layout>

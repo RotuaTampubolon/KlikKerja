@@ -2,47 +2,66 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pusat Bantuan - KlikKerja</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <h1>Pusat Bantuan</h1>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header title="Pusat Bantuan" />
 
-    @if (session('status'))
-        <p>{{ session('status') }}</p>
-    @endif
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
 
-    @auth
-        <h2>Kirim tiket bantuan</h2>
-        <form method="POST" action="{{ route('support-tickets.store') }}">
-            @csrf
-            <p>
-                <label>Subjek
-                    <input type="text" name="subject" value="{{ old('subject') }}">
-                </label>
-                @error('subject') <br><small>{{ $message }}</small> @enderror
-            </p>
-            <p>
-                <label>Pesan<br>
-                    <textarea name="message" rows="6" cols="60">{{ old('message') }}</textarea>
-                </label>
-                @error('message') <br><small>{{ $message }}</small> @enderror
-            </p>
-            <button type="submit">Kirim tiket</button>
-        </form>
+        @auth
+            <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.8fr)]">
+                <section>
+                    <h2 class="text-xl font-semibold">Kirim tiket bantuan</h2>
+                    <form method="POST" action="{{ route('support-tickets.store') }}" class="mt-4 grid gap-4">
+                        @csrf
+                        <x-ui.input
+                            id="subject"
+                            name="subject"
+                            type="text"
+                            label="Subjek"
+                            :value="old('subject')"
+                            required
+                        />
+                        <x-ui.textarea
+                            id="message"
+                            name="message"
+                            label="Pesan"
+                            :value="old('message')"
+                            rows="6"
+                            required
+                        />
+                        <x-ui.button type="submit" class="w-full sm:w-fit">Kirim tiket</x-ui.button>
+                    </form>
+                </section>
 
-        <h2>Tiket saya</h2>
-        <ul>
-            @forelse ($tickets as $ticket)
-                <li>
-                    <a href="{{ route('support-tickets.show', $ticket) }}">{{ $ticket->subject }}</a>
-                    ({{ $ticket->status->label() }})
-                </li>
-            @empty
-                <li>Belum ada tiket.</li>
-            @endforelse
-        </ul>
-    @else
-        <p><a href="{{ route('login') }}">Masuk</a> untuk mengirim tiket bantuan.</p>
-    @endauth
+                <section class="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                    <h2 class="text-xl font-semibold">Tiket saya</h2>
+                    <ul class="mt-3 divide-y divide-line border-y border-line">
+                        @forelse ($tickets as $ticket)
+                            <li class="flex flex-col gap-2 py-3">
+                                <a href="{{ route('support-tickets.show', $ticket) }}" class="min-h-11 content-center text-base font-medium text-brand underline-offset-2 hover:text-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $ticket->subject }}</a>
+                                <x-ui.badge>{{ $ticket->status->label() }}</x-ui.badge>
+                            </li>
+                        @empty
+                            <li class="py-4 text-base text-muted">Belum ada tiket.</li>
+                        @endforelse
+                    </ul>
+                </section>
+            </div>
+        @else
+            <x-ui.card>
+                <p class="text-base leading-6 text-muted">
+                    <a href="{{ route('login') }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Masuk</a>
+                    untuk mengirim tiket bantuan.
+                </p>
+            </x-ui.card>
+        @endauth
+    </main>
 </body>
 </html>
