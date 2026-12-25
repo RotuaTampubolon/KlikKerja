@@ -7,6 +7,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
     <main class="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header
             title="Daftar Pelamar"
@@ -39,8 +41,26 @@
                         <p class="mt-2 text-base text-muted">Tanggal melamar: {{ $application->created_at->format('d-m-Y H:i') }}</p>
                         <p class="mt-2 text-base text-muted">
                             Status:
-                            <x-ui.badge>{{ $application->status->value }}</x-ui.badge>
+                            <x-ui.badge>{{ $application->status->label() }}</x-ui.badge>
                         </p>
+
+                        @if ($application->seekerProfile->summary)
+                            <p class="mt-3 max-w-prose whitespace-pre-line text-base leading-6">{{ $application->seekerProfile->summary }}</p>
+                        @endif
+
+                        <h3 class="mt-4 text-base font-semibold">Pengalaman kerja</h3>
+                        <ul class="mt-1 space-y-1 text-base text-muted">
+                            @forelse ($application->seekerProfile->workExperiences as $experience)
+                                <li>
+                                    <span class="font-medium text-ink">{{ $experience->title }}</span>{{ $experience->workplace ? ' di '.$experience->workplace : '' }}
+                                    @if ($experience->started_at)
+                                        ({{ $experience->started_at->format('m/Y') }} - {{ $experience->ended_at?->format('m/Y') ?? 'sekarang' }})
+                                    @endif
+                                </li>
+                            @empty
+                                <li>Belum ada pengalaman yang diisi.</li>
+                            @endforelse
+                        </ul>
                     </div>
 
                     @if (!$application->status->isFinal())
@@ -59,6 +79,8 @@
                                 <x-ui.button type="submit" variant="danger" class="w-full">Tolak</x-ui.button>
                             </form>
                         </div>
+                    @elseif ($application->status === \App\Enums\ApplicationStatus::Accepted)
+                        <x-ui.button href="{{ route('applications.contact.employer', [$job, $application]) }}">Lihat kontak</x-ui.button>
                     @else
                         <x-ui.badge variant="neutral">Keputusan sudah diberikan.</x-ui.badge>
                     @endif

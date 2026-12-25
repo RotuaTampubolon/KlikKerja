@@ -6,8 +6,10 @@
     <title>Verifikasi Nomor WhatsApp - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-10">
-    <main class="mx-auto w-full max-w-2xl">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
+    <main class="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
         <x-ui.card>
             <p class="mb-2 text-sm font-semibold text-brand">Verifikasi akun</p>
             <h1 class="text-2xl font-semibold tracking-tight">Verifikasi nomor WhatsApp</h1>

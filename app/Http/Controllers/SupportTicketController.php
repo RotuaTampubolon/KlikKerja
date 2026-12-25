@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AdminTaskType;
+use App\Enums\ContentType;
 use App\Http\Requests\StoreSupportTicketRequest;
+use App\Models\Content;
 use App\Models\SupportTicket;
 use App\Services\AdminTaskQueue;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +22,15 @@ class SupportTicketController extends Controller
             ? SupportTicket::where('user_id', $request->user()->id)->latest()->get()
             : collect();
 
-        return view('bantuan.index', compact('tickets'));
+        // Konten yang diterbitkan Admin, dikelompokkan menurut jenis: 'faq' dan 'help_page'.
+        $contents = Content::active()
+            ->whereIn('type', [ContentType::Faq->value, ContentType::HelpPage->value])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (Content $content) => $content->type->value);
+
+        return view('bantuan.index', compact('tickets', 'contents'));
     }
 
     // POST /bantuan/tiket

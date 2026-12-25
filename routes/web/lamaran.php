@@ -11,7 +11,7 @@ use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 // Notifikasi
-Route::middleware(['auth', 'role.chosen'])
+Route::middleware(['auth', 'not.blocked', 'role.chosen'])
     ->prefix('notifikasi')
     ->name('notifications.')
     ->group(function () {
@@ -24,7 +24,7 @@ Route::middleware(['auth', 'role.chosen'])
 // Pusat bantuan
 Route::get('/bantuan', [SupportTicketController::class, 'index'])->name('help.index');
 
-Route::middleware(['auth', 'role.chosen'])->group(function () {
+Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
     Route::post('/bantuan/tiket', [SupportTicketController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('support-tickets.store');

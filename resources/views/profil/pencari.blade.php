@@ -6,8 +6,10 @@
     <title>Profil - KlikKerja</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper px-4 py-6 font-sans text-ink antialiased sm:px-6 sm:py-8">
-    <main class="mx-auto w-full max-w-3xl space-y-5">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
+    <main class="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         <x-ui.card>
             <div class="flex items-center gap-4">
                 @if ($user->avatar_url)

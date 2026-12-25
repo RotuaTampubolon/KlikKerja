@@ -43,7 +43,7 @@ class ApplicantController extends Controller
         }
 
         $applicants = Application::where('job_id', $job->id)
-            ->with('seekerProfile.user')
+            ->with(['seekerProfile.user', 'seekerProfile.workExperiences'])
             ->latest()
             ->paginate(15);
 

@@ -7,12 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
-    <header class="border-b border-line bg-surface">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-            <a href="/" class="flex min-h-11 items-center rounded-control px-2 text-lg font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">KlikKerja</a>
-            <span class="flex min-h-11 items-center text-sm text-muted">Area Pemberi Kerja</span>
-        </div>
-    </header>
+    <x-user-nav />
 
     <main class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header

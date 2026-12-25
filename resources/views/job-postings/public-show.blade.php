@@ -7,8 +7,24 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
     <main class="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <a href="{{ route('job-postings.public.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Semua lowongan</a>
+
+        @if (session('success'))
+            <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
+        @endif
+
+        @if ($errors->any())
+            <x-ui.alert variant="danger">
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
+        @endif
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
             <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
@@ -47,6 +63,30 @@
                         <dd class="mt-1 text-base font-semibold">Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</dd>
                     </div>
                 </dl>
+
+                {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
+                <div class="mt-5 border-t border-line pt-5">
+                    @guest
+                        <x-ui.button href="{{ route('login') }}" class="w-full">Masuk untuk melamar</x-ui.button>
+                    @elseif ($myApplication)
+                        <p class="mb-3 text-base text-muted">Anda sudah melamar. Status: <strong class="text-ink">{{ $myApplication->status->label() }}</strong></p>
+                        <x-ui.button href="{{ route('applications.show', $myApplication) }}" variant="secondary" class="w-full">Lihat lamaran saya</x-ui.button>
+                    @elseif (auth()->user()->role === null)
+                        <x-ui.button href="{{ route('role.show') }}" class="w-full">Pilih peran untuk melamar</x-ui.button>
+                    @elseif (auth()->user()->role === \App\Enums\Role::Seeker)
+                        @if (auth()->user()->verification_status === \App\Enums\VerificationStatus::Verified)
+                            <form method="POST" action="{{ route('applications.store', $job) }}">
+                                @csrf
+                                <x-ui.button type="submit" class="w-full">Lamar pekerjaan ini</x-ui.button>
+                            </form>
+                        @else
+                            <p class="mb-3 text-base text-muted">Selesaikan verifikasi akun sebelum melamar.</p>
+                            <x-ui.button href="{{ route('verifikasi.show') }}" class="w-full">Verifikasi akun</x-ui.button>
+                        @endif
+                    @else
+                        <p class="text-base text-muted">Hanya akun Pencari Kerja yang dapat melamar.</p>
+                    @endguest
+                </div>
             </aside>
         </div>
 

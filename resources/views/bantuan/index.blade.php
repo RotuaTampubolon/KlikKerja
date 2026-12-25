@@ -7,12 +7,30 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
     <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header title="Pusat Bantuan" />
 
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
+
+        @foreach (['faq' => 'Pertanyaan umum', 'help_page' => 'Panduan'] as $jenis => $judul)
+            @if ($contents->has($jenis))
+                <section>
+                    <h2 class="text-xl font-semibold">{{ $judul }}</h2>
+                    <div class="mt-3 divide-y divide-line border-y border-line">
+                        @foreach ($contents[$jenis] as $content)
+                            <details class="py-2">
+                                <summary class="min-h-11 cursor-pointer content-center text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $content->title }}</summary>
+                                <p class="max-w-prose whitespace-pre-line pb-3 text-base leading-6 text-muted">{{ $content->body }}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        @endforeach
 
         @auth
             <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.8fr)]">

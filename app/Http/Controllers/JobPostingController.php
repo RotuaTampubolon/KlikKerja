@@ -69,7 +69,7 @@ class JobPostingController extends Controller
             )
             ->when(
                 $request->filled('region'),
-                fn ($query) => $query->where('region_id', $request->integer('region'))
+                fn ($query) => $query->whereIn('region_id', Region::withDescendantIds($request->integer('region')))
             )
             ->when(
                 $request->filled('job_type'),
@@ -87,7 +87,7 @@ class JobPostingController extends Controller
         ]);
     }
 
-    public function publicShow(JobPosting $job): View
+    public function publicShow(Request $request, JobPosting $job): View
     {
         abort_unless(
             $job->status === JobStatus::Active && ! $job->is_hidden,
@@ -96,7 +96,15 @@ class JobPostingController extends Controller
 
         $job->load(['category', 'region']);
 
-        return view('job-postings.public-show', ['job' => $job]);
+        // Lamaran milik pengguna ini (jika ada) menentukan tombol yang tampil: Lamar atau Lihat lamaran.
+        $profile = $request->user()?->seekerProfile;
+
+        return view('job-postings.public-show', [
+            'job' => $job,
+            'myApplication' => $profile
+                ? $job->applications()->where('seeker_profile_id', $profile->id)->first()
+                : null,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -163,6 +171,11 @@ class JobPostingController extends Controller
 
             $newWage = number_format((float) $validated['wage'], 2, '.', '');
             $currentWage = number_format((float) $jobPosting->wage, 2, '.', '');
+
+            if ($validated['wage_unit'] !== $jobPosting->wage_unit->value) {
+                $errors['wage_unit'] =
+                    'Satuan upah tidak dapat diubah karena lowongan sudah memiliki pelamar.';
+            }
 
             if ($newWage !== $currentWage) {
                 $errors['wage'] =
