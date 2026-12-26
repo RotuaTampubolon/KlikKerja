@@ -43,6 +43,25 @@ class RegistrationTest extends TestCase
         $this->get('/daftar')->assertOk()->assertSee('Daftar di KlikKerja');
     }
 
+    public function test_halaman_masuk_dan_daftar_punya_pilihan_masuk_atau_daftar(): void
+    {
+        foreach (['/masuk' => 'login', '/daftar' => 'register'] as $alamat => $aktif) {
+            $this->get($alamat)
+                ->assertOk()
+                ->assertSee('aria-label="Masuk atau daftar"', false)
+                ->assertSee('href="'.route($aktif).'" aria-current="page"', false)
+                ->assertSee('href="'.route($aktif === 'login' ? 'register' : 'login').'"', false);
+        }
+    }
+
+    public function test_halaman_daftar_menyediakan_daftar_dengan_google(): void
+    {
+        $this->get('/daftar')
+            ->assertOk()
+            ->assertSee('Daftar dengan Google')
+            ->assertSee('href="'.route('auth.google.redirect').'"', false);
+    }
+
     public function test_pendaftaran_membuat_akun_belum_terverifikasi_dan_mengirim_email(): void
     {
         Notification::fake();

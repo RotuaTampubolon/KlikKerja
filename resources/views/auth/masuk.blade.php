@@ -9,6 +9,8 @@
 <body class="grid min-h-screen bg-surface font-sans text-ink antialiased lg:grid-cols-2">
     <main class="mx-auto w-full max-w-md self-center px-4 py-10">
         <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-logo /></a>
+        <x-auth-tabs aktif="login" class="mt-6" />
+
         <section class="mt-8">
             <h1 class="text-4xl font-semibold tracking-tight">Masuk ke KlikKerja</h1>
             <p class="mt-2 max-w-prose text-base leading-6 text-muted">Masuk untuk mencari atau menawarkan pekerjaan.</p>
@@ -34,9 +36,9 @@
             </x-ui.button>
         </section>
 
-        <p class="mt-5 text-sm text-muted">
+        <p class="mt-6 text-base text-muted">
             Belum punya akun?
-            <a href="{{ route('register') }}" class="font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Daftar</a>
+            <a href="{{ route('register') }}" class="font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Daftar di sini</a>
         </p>
     </main>
 
