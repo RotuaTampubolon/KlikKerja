@@ -16,6 +16,9 @@ class EnsureNotBlocked
         $restriction = $request->user()?->currentRestriction();
 
         if ($restriction !== null) {
+            // API memakai token, bukan sesi: cukup ditolak.
+            abort_if($request->is('api/*'), 403, $restriction->blockedMessage());
+
             // Langkah logout yang sama seperti LogoutController.
             Auth::logout();
             $request->session()->invalidate();

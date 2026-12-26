@@ -2,15 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\NotificationType;
 use App\Models\Application;
 use App\Models\JobPosting;
-use App\Models\User;
-use App\Services\NotificationService;
-use Illuminate\Database\UniqueConstraintViolationException;
+use App\Services\ApplicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -20,26 +16,9 @@ class ApplicationController extends Controller
     {
         Gate::authorize('create', [Application::class, $job]);
 
-        $profile = $request->user()->seekerProfile()->firstOrCreate();
-
-        try {
-            $application = DB::transaction(fn () => Application::create([
-                'job_id' => $job->id,
-                'seeker_profile_id' => $profile->id,
-                // status tidak diisi: default database = 'sent'
-            ]));
-        } catch (UniqueConstraintViolationException) {
-            // Unique (job_id, seeker_profile_id) menolak lamaran ganda, termasuk dua klik bersamaan.
+        if (ApplicationService::submit($request->user(), $job) === null) {
             return back()->withErrors(['application' => 'Anda sudah melamar lowongan ini.']);
         }
-
-        NotificationService::send(
-            User::findOrFail($job->user_id), // pemilik lowongan
-            NotificationType::NewApplication,
-            'Ada lamaran baru untuk lowongan "'.$job->title.'".',
-            'application',
-            $application->id,
-        );
 
         return redirect()->route('applications.index')->with('status', 'Lamaran terkirim.');
     }

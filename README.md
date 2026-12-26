@@ -22,6 +22,9 @@ Papan tugas: https://trello.com/invite/b/6af961d2680fcaea4c10424c/ATTIe8d675c0cd
 7. php artisan migrate --seed
 8. php artisan serve
 
+## REST API
+Daftar rute, contoh, dan kode kesalahan ada di [docs/API.md](docs/API.md).
+
 ## Aturan Git
 - Branch main diproteksi. Tidak ada push langsung.
 - Satu fitur satu branch: modul1/google-login, modul3/form-lowongan, dst.

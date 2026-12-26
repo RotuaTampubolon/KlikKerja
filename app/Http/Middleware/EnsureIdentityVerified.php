@@ -14,6 +14,8 @@ class EnsureIdentityVerified
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->verification_status !== VerificationStatus::Verified) {
+            abort_if($request->is('api/*'), 403, 'Identitas Anda belum terverifikasi.');
+
             return redirect('/verifikasi');
         }
 
