@@ -9,12 +9,14 @@
                     <li class="relative flex items-center gap-4 rounded-card border bg-surface p-4 focus-within:border-brand hover:border-brand {{ $tugas['mendesak'] ? 'border-danger' : 'border-line' }}">
                         <span class="grid size-11 shrink-0 place-items-center rounded-full {{ $tugas['mendesak'] ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-strong' }}"><x-icon :name="$tugas['ikon']" /></span>
                         <div class="min-w-0 flex-1">
-                            <a href="{{ $tugas['tautan'] }}" class="font-bold outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $tugas['judul'] }}</a>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <a href="{{ $tugas['tautan'] }}" class="font-bold outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $tugas['judul'] }}</a>
+                                @if ($tugas['mendesak'])
+                                    <x-ui.badge variant="danger">Prioritas tinggi</x-ui.badge>
+                                @endif
+                            </div>
                             <p class="text-sm text-muted">{{ $tugas['rincian'] }}. Masuk {{ $tugas['sejak']->diffForHumans() }}</p>
                         </div>
-                        @if ($tugas['mendesak'])
-                            <x-ui.badge variant="danger">Prioritas tinggi</x-ui.badge>
-                        @endif
                         <x-icon name="right" class="text-muted" />
                     </li>
                 @endforeach

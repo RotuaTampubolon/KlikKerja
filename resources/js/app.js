@@ -8,6 +8,13 @@ tombolMenu?.addEventListener('click', () => {
     menu.classList.toggle('hidden', terbuka);
 });
 
+// Menu Admin di HP bisa digeser: pastikan menu halaman ini langsung terlihat.
+const menuAdmin = document.querySelector('[data-admin-menu]');
+const menuAktif = menuAdmin?.querySelector('[aria-current="page"]');
+if (menuAktif) {
+    menuAdmin.scrollLeft = menuAktif.offsetLeft - (menuAdmin.clientWidth - menuAktif.offsetWidth) / 2;
+}
+
 // Deretan kartu lowongan: tombol kiri/kanan menggeser hampir selebar layar.
 document.querySelectorAll('[data-rail]').forEach((rail) => {
     const track = rail.querySelector('[data-rail-track]');

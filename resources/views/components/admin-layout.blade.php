@@ -40,7 +40,8 @@
                 </form>
             </div>
         </div>
-        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 text-base font-semibold [scrollbar-width:none] lg:flex-1 lg:flex-col lg:overflow-y-auto" aria-label="Navigasi admin">
+        {{-- relative: teks sr-only di dalamnya ikut tergulung, tidak melebarkan halaman di HP. --}}
+        <nav data-admin-menu class="relative flex gap-1 overflow-x-auto px-3 pb-3 text-base font-semibold [scrollbar-width:none] lg:flex-1 lg:flex-col lg:overflow-y-auto" aria-label="Navigasi admin">
             @foreach ($menu as [$ikon, $teks, $route, $pola, $menunggu])
                 <a href="{{ route($route) }}" @if (request()->routeIs($pola)) aria-current="page" @endif class="flex min-h-11 shrink-0 items-center gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-surface {{ request()->routeIs($pola) ? 'bg-surface text-ink' : 'hover:bg-brand' }}">
                     <x-icon :name="$ikon" class="max-lg:hidden" />{{ $teks }}

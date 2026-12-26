@@ -14,7 +14,7 @@
 
         <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Cari lowongan</h1>
 
-        <form method="GET" role="search" class="grid grid-cols-2 gap-4 rounded-card bg-surface p-5 shadow-soft [&>:first-child]:col-span-2 lg:[&>:first-child]:col-span-1 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
+        <form method="GET" role="search" class="grid gap-4 rounded-card bg-surface p-5 shadow-soft sm:grid-cols-2 sm:[&>:first-child]:col-span-2 lg:[&>:first-child]:col-span-1 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
             <x-ui.input id="q" name="q" type="text" label="Kata kunci" :value="request('q')" placeholder="Contoh: pegawai warung" />
 
             <x-ui.select id="category" name="category" label="Kategori">
