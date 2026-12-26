@@ -12,7 +12,7 @@
             <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Filter</x-ui.button>
         </form>
 
-        <ul class="mt-5 divide-y divide-line border-y border-line">
+        <ul class="mt-5 divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
             @forelse ($tickets as $ticket)
                 <li class="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div class="grid gap-2 sm:grid-cols-[minmax(10rem,0.7fr)_minmax(0,1.3fr)_minmax(8rem,0.7fr)_minmax(8rem,0.7fr)] sm:items-center sm:gap-4">

@@ -61,7 +61,7 @@
                 </x-slot:desktop>
 
                 <x-slot:mobile>
-                    <ul class="divide-y divide-line border-y border-line">
+                    <ul class="divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
                         @foreach ($pengajuan as $p)
                             @php
                                 $badgeVariant = match ($p->status->value) {

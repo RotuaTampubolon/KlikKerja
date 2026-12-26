@@ -10,10 +10,10 @@
     <main class="mx-auto max-w-3xl">
         <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-logo /></a>
 
-        <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft sm:p-8">
+        <section class="mt-5 rounded-card bg-surface p-5 shadow-soft sm:p-8">
             <header class="max-w-prose">
                 <p class="text-sm font-semibold text-brand">Satu langkah lagi</p>
-                <h1 class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Pilih peran Anda</h1>
+                <h1 class="mt-2 text-4xl font-semibold tracking-tight">Pilih peran Anda</h1>
                 <p class="mt-2 text-base leading-6 text-muted">
                     Peran hanya dapat dipilih satu kali dan tidak bisa diubah, jadi pilih yang paling sesuai.
                 </p>
@@ -25,17 +25,19 @@
                 <fieldset>
                     <legend class="mb-3 text-base font-semibold">Saya ingin bergabung sebagai</legend>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="flex min-h-20 cursor-pointer items-start gap-3 rounded-card border border-line p-4 transition-colors hover:border-brand hover:bg-brand-soft has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+                        <label class="flex cursor-pointer flex-wrap items-start gap-3 overflow-hidden rounded-card border-2 border-line p-4 transition-colors hover:border-brand hover:bg-brand-soft has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+                            <x-category-cover :category="new \App\Models\Category(['slug' => 'konstruksi'])" class="aspect-video w-full rounded-control" />
                             <input type="radio" name="role" value="seeker" class="mt-1 h-5 w-5 shrink-0 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @checked(old('role') === 'seeker')>
-                            <span>
+                            <span class="flex-1">
                                 <span class="block text-lg font-semibold">Pencari Kerja</span>
                                 <span class="mt-1 block text-base leading-6 text-muted">Temukan pekerjaan dan peluang baru.</span>
                             </span>
                         </label>
 
-                        <label class="flex min-h-20 cursor-pointer items-start gap-3 rounded-card border border-line p-4 transition-colors hover:border-brand hover:bg-brand-soft has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+                        <label class="flex cursor-pointer flex-wrap items-start gap-3 overflow-hidden rounded-card border-2 border-line p-4 transition-colors hover:border-brand hover:bg-brand-soft has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+                            <x-category-cover :category="new \App\Models\Category(['slug' => 'perdagangan'])" class="aspect-video w-full rounded-control" />
                             <input type="radio" name="role" value="employer" class="mt-1 h-5 w-5 shrink-0 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @checked(old('role') === 'employer')>
-                            <span>
+                            <span class="flex-1">
                                 <span class="block text-lg font-semibold">Pemberi Kerja</span>
                                 <span class="mt-1 block text-base leading-6 text-muted">Temukan tenaga kerja untuk kebutuhan usaha atau rumah tangga.</span>
                             </span>

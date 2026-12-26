@@ -95,6 +95,19 @@ class JobPosting extends Model
         return Carbon::parse($this->work_date)->translatedFormat('D, j M Y');
     }
 
+    // Jarak hari ke tanggal kerja, mis. "Hari ini", "Besok", "5 hari lagi".
+    public function startsInLabel(): string
+    {
+        $hari = (int) today()->diffInDays(Carbon::parse($this->work_date)->startOfDay());
+
+        return match (true) {
+            $hari < 0 => 'Sudah lewat',
+            $hari === 0 => 'Hari ini',
+            $hari === 1 => 'Besok',
+            default => "{$hari} hari lagi",
+        };
+    }
+
     // Contoh: "08.00-16.00". Database menyimpan detik ("08:00:00"), pengguna tidak membutuhkannya.
     public function workTimeLabel(): string
     {

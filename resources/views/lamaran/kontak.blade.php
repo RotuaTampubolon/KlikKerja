@@ -29,7 +29,7 @@
             </ul>
         </x-ui.alert>
 
-        <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+        <article class="rounded-card bg-surface p-5 shadow-soft sm:p-6">
             <p class="text-sm font-semibold text-brand">{{ $viewer === 'seeker' ? 'Kontak Pemberi Kerja' : 'Kontak Pencari Kerja' }}</p>
             <h1 class="mt-1 text-2xl font-semibold leading-tight tracking-tight">{{ $namaKontak }}</h1>
             <p class="mt-1 text-base text-muted">{{ $application->job->title }}</p>

@@ -3,7 +3,7 @@
 
 <section data-rail class="space-y-4">
     <div class="flex items-center justify-between gap-4">
-        <h2 class="text-2xl font-bold tracking-tight">{{ $title }}</h2>
+        <h2 class="text-3xl font-semibold tracking-tight">{{ $title }}</h2>
         <div class="flex items-center gap-2">
             @if ($href)
                 <a href="{{ $href }}" class="flex min-h-11 whitespace-nowrap items-center px-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $linkLabel }}</a>
@@ -15,7 +15,7 @@
             </div>
         </div>
     </div>
-    <ul data-rail-track tabindex="0" aria-label="{{ $title }}" class="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:scroll-px-0 sm:px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+    <ul data-rail-track tabindex="0" aria-label="{{ $title }}" class="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-10 pt-1 -mb-7 sm:-mx-6 sm:scroll-px-6 sm:px-6 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
         {{ $slot }}
     </ul>
 </section>

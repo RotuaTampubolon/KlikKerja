@@ -131,4 +131,26 @@ class HomePageTest extends TestCase
         $this->actingAs($user)->get(route('applications.show', $lamaran))
             ->assertSeeInOrder(['Perjalanan lamaran', 'Terkirim', 'Dilihat', 'Ditolak', 'Cari lowongan lain']);
     }
+
+    public function test_mulai_paling_dekat_mengurutkan_tanggal_dan_melewati_yang_lampau(): void
+    {
+        $this->buatLowongan(['title' => 'Kerja Minggu Depan', 'work_date' => today()->addDays(7)->toDateString()]);
+        $this->buatLowongan(['title' => 'Kerja Besok', 'work_date' => today()->addDay()->toDateString()]);
+        $lewat = $this->buatLowongan(['title' => 'Sudah Lampau', 'work_date' => today()->subDay()->toDateString()]);
+
+        $respons = $this->actingAs(User::factory()->seeker()->identityVerified()->create())->get('/')
+            ->assertSeeInOrder(['Mulai paling dekat', 'Besok', 'Kerja Besok', '7 hari lagi', 'Kerja Minggu Depan']);
+
+        $this->assertFalse($respons->viewData('soonJobs')->contains($lewat));
+    }
+
+    public function test_setiap_kategori_punya_gambar_sampul(): void
+    {
+        $this->seed(\Database\Seeders\Modul3Seeder::class);
+
+        $this->assertGreaterThan(0, \App\Models\Category::count());
+        foreach (\App\Models\Category::all() as $category) {
+            $this->assertFileExists(public_path("images/kategori/{$category->slug}.svg"));
+        }
+    }
 }

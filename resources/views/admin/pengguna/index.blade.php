@@ -45,7 +45,7 @@
             </x-slot:desktop>
 
             <x-slot:mobile>
-                <ul class="divide-y divide-line border-y border-line">
+                <ul class="divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
                     @forelse ($users as $user)
                         <li class="grid gap-2 py-4">
                             <h2 class="text-lg font-semibold">{{ $user->name }}</h2>

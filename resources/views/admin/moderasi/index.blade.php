@@ -43,7 +43,7 @@
                     </table>
                 </x-slot:desktop>
                 <x-slot:mobile>
-                    <ul class="divide-y divide-line border-y border-line">
+                    <ul class="divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
                         @foreach ($moderations as $moderation)
                             <li class="grid gap-2 py-4">
                                 <p class="text-sm text-muted">{{ $moderation->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H.i') }} WIB</p>

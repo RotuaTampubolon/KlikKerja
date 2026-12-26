@@ -20,20 +20,20 @@
         @if ($jobPostings->count() > 0)
             <ul class="space-y-4">
                 @foreach ($jobPostings as $job)
-                    <li class="rounded-card border border-line bg-surface p-5">
+                    <li class="rounded-card bg-surface shadow-soft p-5">
                         <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                             <div class="flex min-w-0 items-start gap-4">
-                                <x-category-icon :category="$job->category" />
+                                <x-category-cover :category="$job->category" :flip="$job->id % 2 === 0" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-xl font-bold">{{ $job->title }}</h2>
+                                        <h2 class="text-2xl font-semibold leading-7">{{ $job->title }}</h2>
                                         <x-ui.badge :variant="$job->status === \App\Enums\JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
                                         @if ($job->is_hidden)
                                             <x-ui.badge variant="warning">Disembunyikan Admin</x-ui.badge>
                                         @endif
                                     </div>
-                                    <p class="mt-1 text-base"><strong>{{ $job->wageLabel() }}</strong> {{ mb_strtolower($job->wage_unit->label()) }}</p>
-                                    <p class="mt-1 text-base text-muted">{{ $job->region?->name ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
+                                    <p class="mt-2"><x-wage :job="$job" /></p>
+                                    <p class="mt-2 text-base text-muted">{{ $job->region?->name ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
                                 </div>
                             </div>
 

@@ -19,16 +19,17 @@
         @if ($applications->isNotEmpty())
             <ul class="space-y-3">
                 @foreach ($applications as $application)
-                    <li class="relative flex items-center gap-4 rounded-card border border-line bg-surface p-4 focus-within:border-brand hover:border-brand sm:p-5">
-                        <x-category-icon :category="$application->job?->category" />
+                    <li class="relative flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-card bg-surface shadow-soft p-4 transition-shadow hover:shadow-lift sm:p-5">
+                        <x-category-cover :category="$application->job?->category" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
                         <div class="min-w-0 flex-1">
-                            <a class="text-lg font-bold leading-6 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand" href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
+                            <a class="font-display text-[1.375rem] font-semibold leading-7 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand" href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
                             @if ($application->job)
                                 <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}, {{ $application->job->region->name }}</p>
                             @endif
+                            <x-application-status :status="$application->status" class="mt-2 sm:hidden" />
                             <p class="mt-1 text-sm text-muted">Dikirim {{ $application->created_at->diffForHumans() }}</p>
                         </div>
-                        <x-application-status :status="$application->status" />
+                        <x-application-status :status="$application->status" class="max-sm:hidden" />
                     </li>
                 @endforeach
             </ul>

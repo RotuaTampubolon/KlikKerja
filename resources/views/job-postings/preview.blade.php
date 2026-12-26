@@ -15,7 +15,7 @@
             description="Pastikan rincian pekerjaan sudah sesuai sebelum disimpan."
         />
 
-        <article class="rounded-card border border-line bg-surface p-5 sm:p-7">
+        <article class="overflow-hidden rounded-card bg-surface shadow-soft">
             @include('job-postings._rincian', ['tag' => 'h2'])
         </article>
 

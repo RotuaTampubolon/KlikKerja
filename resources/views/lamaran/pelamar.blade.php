@@ -35,11 +35,11 @@
 
         <div class="space-y-4">
             @forelse ($applicants as $application)
-                <article class="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-start">
+                <article class="flex flex-col gap-5 rounded-card bg-surface shadow-soft p-5 sm:flex-row sm:items-start">
                     <x-avatar :user="$application->seekerProfile->user" />
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-xl font-bold">{{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}</h2>
+                            <h2 class="text-xl font-semibold">{{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}</h2>
                             <x-application-status :status="$application->status" />
                         </div>
                         <p class="mt-1 text-sm text-muted">Melamar {{ $application->created_at->diffForHumans() }}</p>

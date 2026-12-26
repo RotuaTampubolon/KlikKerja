@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ContentType;
 use App\Enums\Role;
+use App\Models\Application;
 use App\Models\Category;
 use App\Models\Content;
 use App\Models\JobPosting;
@@ -21,7 +22,10 @@ class HomeController extends Controller
         $banners = Content::active()->where('type', ContentType::Banner->value)->orderBy('sort_order')->get();
 
         if ($user === null) {
-            return view('publik.beranda', compact('banners'));
+            return view('publik.beranda', [
+                'banners' => $banners,
+                'categories' => Category::orderBy('name')->get(),
+            ]);
         }
 
         return view('publik.beranda-pengguna', [
@@ -33,6 +37,15 @@ class HomeController extends Controller
                 ->latest()
                 ->limit(self::JUMLAH_KARTU)
                 ->get(),
+            'soonJobs' => JobPosting::publiclyVisible()
+                ->with(['category', 'region'])
+                ->whereDate('work_date', '>=', today())
+                ->orderBy('work_date')
+                ->limit(4)
+                ->get(),
+            'myApplications' => $user->seekerProfile
+                ? Application::where('seeker_profile_id', $user->seekerProfile->id)->with('job')->latest()->limit(3)->get()
+                : collect(),
             'appliedJobIds' => $user->appliedJobIds(),
             'myJobs' => $user->role === Role::Employer
                 ? JobPosting::where('user_id', $user->id)

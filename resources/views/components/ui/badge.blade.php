@@ -10,6 +10,6 @@
     };
 @endphp
 
-<span {{ $attributes->class("inline-flex min-h-7 items-center rounded-control px-2.5 py-1 text-sm font-medium {$variantClasses}") }}>
+<span {{ $attributes->class("inline-flex min-h-7 items-center rounded-full px-3 py-1 text-sm font-medium {$variantClasses}") }}>
     {{ $slot }}
 </span>

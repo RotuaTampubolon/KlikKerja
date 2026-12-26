@@ -27,7 +27,7 @@
             </x-ui.alert>
         @endif
 
-        <form method="POST" action="{{ route('job-postings.update', $jobPosting) }}" class="grid gap-6 rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+        <form method="POST" action="{{ route('job-postings.update', $jobPosting) }}" class="grid gap-6 rounded-card bg-surface p-5 shadow-soft sm:p-6">
             @csrf
             @method('PUT')
 

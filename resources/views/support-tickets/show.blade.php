@@ -8,7 +8,7 @@
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
     <main class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+        <article class="rounded-card bg-surface p-5 shadow-soft sm:p-6">
             <x-ui.page-header title="Detail Tiket Bantuan">
                 <x-ui.badge>{{ $supportTicket->status->value ?? $supportTicket->status }}</x-ui.badge>
             </x-ui.page-header>

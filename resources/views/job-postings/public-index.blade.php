@@ -12,9 +12,9 @@
     <main class="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         @php($menyaring = request()->hasAny(['q', 'category', 'region', 'job_type']) && collect(request()->only(['q', 'category', 'region', 'job_type']))->filter()->isNotEmpty())
 
-        <h1 class="text-3xl font-extrabold tracking-tight">Cari lowongan</h1>
+        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Cari lowongan</h1>
 
-        <form method="GET" role="search" class="grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
+        <form method="GET" role="search" class="grid grid-cols-2 gap-4 rounded-card bg-surface p-5 shadow-soft [&>:first-child]:col-span-2 lg:[&>:first-child]:col-span-1 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
             <x-ui.input id="q" name="q" type="text" label="Kata kunci" :value="request('q')" placeholder="Contoh: pegawai warung" />
 
             <x-ui.select id="category" name="category" label="Kategori">
@@ -42,7 +42,7 @@
                 @endforeach
             </x-ui.select>
 
-            <x-ui.button type="submit" class="gap-2 sm:col-span-2 lg:col-span-1"><x-icon name="search" />Cari</x-ui.button>
+            <x-ui.button type="submit" class="min-h-12 gap-2 max-lg:self-end lg:col-span-1"><x-icon name="search" />Cari</x-ui.button>
         </form>
 
         <section aria-label="Hasil lowongan" class="space-y-4">
@@ -54,9 +54,10 @@
             </div>
 
             @if ($jobPostings->isNotEmpty())
-                <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($jobPostings as $job)
-                        <li><x-job-card :job="$job" :applied="in_array($job->id, $appliedJobIds)" /></li>
+                        @php($utama = $loop->first && ! $menyaring && $jobPostings->onFirstPage())
+                        <li @class(['sm:col-span-2' => $utama])><x-job-card :job="$job" :applied="in_array($job->id, $appliedJobIds)" :featured="$utama" /></li>
                     @endforeach
                 </ul>
             @else

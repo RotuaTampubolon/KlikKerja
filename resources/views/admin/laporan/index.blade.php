@@ -8,7 +8,7 @@
         <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
     @endif
 
-    <ul class="divide-y divide-line border-y border-line">
+    <ul class="divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
         @forelse ($reports as $report)
             @php
                 $priorityVariant = $report->priority === \App\Enums\ReportPriority::High ? 'danger' : 'neutral';

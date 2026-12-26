@@ -33,3 +33,15 @@ document.querySelectorAll('[data-rail]').forEach((rail) => {
     new ResizeObserver(perbarui).observe(track);
     perbarui();
 });
+
+// Menu akun: tutup saat menekan di luar atau tombol Escape.
+const menuAkun = document.querySelector('[data-account]');
+document.addEventListener('click', (e) => {
+    if (menuAkun?.open && !menuAkun.contains(e.target)) menuAkun.open = false;
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuAkun?.open) {
+        menuAkun.open = false;
+        menuAkun.querySelector('summary').focus();
+    }
+});

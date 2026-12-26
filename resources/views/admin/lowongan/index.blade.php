@@ -12,7 +12,7 @@
         <x-ui.button type="submit">Cari</x-ui.button>
     </form>
 
-    <ul class="divide-y divide-line border-y border-line">
+    <ul class="divide-y divide-line rounded-card bg-surface px-5 shadow-soft">
         @forelse ($jobPostings as $job)
             <li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between">
                 <div class="min-w-0">

@@ -2,7 +2,7 @@
     <x-ui.page-header title="Dashboard Admin" :description="'Masuk sebagai '.auth('admin')->user()->name" />
 
     <section id="perlu-ditangani" class="scroll-mt-4 space-y-3">
-        <h2 class="text-xl font-bold">Perlu ditangani</h2>
+        <h2 class="text-xl font-semibold">Perlu ditangani</h2>
         @if ($perluDitangani !== [])
             <ul class="space-y-2">
                 @foreach ($perluDitangani as $tugas)
@@ -25,7 +25,7 @@
     </section>
 
     <section class="space-y-3">
-        <h2 class="text-xl font-bold">Ringkasan</h2>
+        <h2 class="text-xl font-semibold">Ringkasan</h2>
         <ul class="grid grid-cols-2 gap-3 lg:grid-cols-3">
             @foreach ($kartu as $k)
                 <li class="relative rounded-card border border-line bg-surface p-4 focus-within:border-brand sm:p-5 {{ $k['tautan'] ? 'hover:border-brand' : '' }}">

@@ -10,7 +10,7 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <article class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+        <article class="rounded-card bg-surface p-5 shadow-soft sm:p-6">
             <x-ui.page-header :title="$ticket->subject">
                 <x-ui.badge>{{ $ticket->status->label() }}</x-ui.badge>
             </x-ui.page-header>

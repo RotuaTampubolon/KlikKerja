@@ -27,12 +27,12 @@
         @endif
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <article class="rounded-card border border-line bg-surface p-5 sm:p-7">
+            <article class="overflow-hidden rounded-card bg-surface shadow-soft">
                 @include('job-postings._rincian')
             </article>
 
-            <aside class="rounded-card border border-line bg-surface p-5 lg:sticky lg:top-5">
-                <h2 class="text-sm text-muted">Pemberi kerja</h2>
+            <aside class="rounded-card bg-surface shadow-soft p-5 lg:sticky lg:top-24">
+                <p class="text-sm text-muted">Pemberi kerja</p>
                 <div class="mt-2 flex items-center gap-3">
                     <x-avatar :user="$job->user" />
                     <div class="min-w-0">
@@ -54,9 +54,10 @@
                         <x-ui.button href="{{ route('role.show') }}" class="w-full">Pilih peran untuk melamar</x-ui.button>
                     @elseif (auth()->user()->role === \App\Enums\Role::Seeker)
                         @if (auth()->user()->verification_status === \App\Enums\VerificationStatus::Verified)
-                            <form method="POST" action="{{ route('applications.store', $job) }}">
+                            {{-- Di HP menempel di bawah layar, supaya tidak perlu menggulir untuk melamar. --}}
+                            <form method="POST" action="{{ route('applications.store', $job) }}" class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:p-3">
                                 @csrf
-                                <x-ui.button type="submit" class="w-full">Lamar pekerjaan ini</x-ui.button>
+                                <x-ui.button type="submit" class="min-h-12 w-full">Lamar pekerjaan ini</x-ui.button>
                             </form>
                         @else
                             <p class="mb-3 text-base text-muted">Selesaikan verifikasi akun sebelum melamar.</p>
@@ -74,7 +75,7 @@
             {{-- Terbuka sendiri kalau laporan sebelumnya gagal divalidasi, supaya pesannya terlihat. --}}
             <details @if ($errors->hasAny(['reason', 'description'])) open @endif>
                 <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-base font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="flag" />Laporkan lowongan</summary>
-            <form action="{{ route('reports.store') }}" method="POST" class="mt-3 max-w-2xl rounded-card border border-line bg-surface p-5">
+            <form action="{{ route('reports.store') }}" method="POST" class="mt-3 max-w-2xl rounded-card bg-surface shadow-soft p-5">
                 @csrf
                 <input type="hidden" name="job_id" value="{{ $job->id }}">
                 <div class="mt-4 grid gap-4">
@@ -97,6 +98,6 @@
         @endauth
     </main>
 
-    <x-site-footer />
+    <x-site-footer :class="auth()->user()?->role === \App\Enums\Role::Seeker && ! $myApplication ? 'max-lg:pb-20' : ''" />
 </body>
 </html>

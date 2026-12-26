@@ -12,11 +12,12 @@
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <a href="{{ route('applications.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Lamaran Saya</a>
 
-        <article class="rounded-card border border-line bg-surface p-5 sm:p-7">
+        <article class="overflow-hidden rounded-card bg-surface shadow-soft">
+            <x-category-cover :category="$application->job?->category" class="aspect-[4/1] w-full" />
+            <div class="p-5 sm:p-8">
             <div class="flex items-start gap-4">
-                <x-category-icon :category="$application->job?->category" />
                 <div class="min-w-0 flex-1">
-                    <h1 class="text-2xl font-extrabold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
+                    <h1 class="text-3xl font-semibold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
                     @if ($application->job)
                         <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}</p>
                         <p class="mt-1 text-base text-muted">{{ $application->job->region->name }}. {{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
@@ -25,7 +26,7 @@
                 <x-application-status :status="$application->status" />
             </div>
 
-            <h2 class="mt-7 border-t border-line pt-5 text-lg font-bold">Perjalanan lamaran</h2>
+            <h2 class="mt-7 border-t border-line pt-5 text-lg font-semibold">Perjalanan lamaran</h2>
             <ol class="mt-4 space-y-5">
                 @foreach ([['Terkirim', $application->created_at], ...$application->statusLogs->map(fn ($log) => [$log->to_status->label(), $log->created_at])] as [$tahap, $waktu])
                     <li class="flex gap-3">
@@ -52,6 +53,7 @@
                     Kontak Pemberi Kerja baru bisa dibuka setelah lamaran Anda diterima.
                 </x-ui.alert>
             @endif
+            </div>
         </article>
     </main>
 

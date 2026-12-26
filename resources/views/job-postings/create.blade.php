@@ -16,7 +16,7 @@
         />
 
         <form action="{{ route('job-postings.preview') }}" method="POST"
-              class="mt-6 grid gap-8 rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
+              class="mt-6 grid gap-8 rounded-card bg-surface p-5 shadow-soft sm:p-6">
 
             @csrf
 

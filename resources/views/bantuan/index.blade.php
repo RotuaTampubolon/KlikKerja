@@ -34,8 +34,8 @@
 
         @auth
             <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.8fr)]">
-                <section>
-                    <h2 class="text-xl font-semibold">Kirim tiket bantuan</h2>
+                <section class="rounded-card bg-surface p-5 shadow-soft sm:p-7">
+                    <h2 class="text-2xl font-semibold">Kirim tiket bantuan</h2>
                     <form method="POST" action="{{ route('support-tickets.store') }}" class="mt-4 grid gap-4">
                         @csrf
                         <x-ui.input
@@ -58,8 +58,8 @@
                     </form>
                 </section>
 
-                <section class="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                    <h2 class="text-xl font-semibold">Tiket saya</h2>
+                <section class="lg:pt-7">
+                    <h2 class="text-2xl font-semibold">Tiket saya</h2>
                     <ul class="mt-3 divide-y divide-line border-y border-line">
                         @forelse ($tickets as $ticket)
                             <li class="flex flex-col gap-2 py-3">
