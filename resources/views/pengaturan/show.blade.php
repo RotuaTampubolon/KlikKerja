@@ -34,7 +34,7 @@
                 @endif
                 <div class="min-w-0">
                     <p class="break-all text-base text-muted">{{ $user->email }}</p>
-                    <p class="mt-1 text-sm leading-5 text-muted">Email dan foto mengikuti akun Google Anda.</p>
+                    <p class="mt-1 text-sm leading-5 text-muted">{{ $user->google_id ? 'Email dan foto mengikuti akun Google Anda.' : 'Email ini Anda pakai untuk masuk.' }}</p>
                 </div>
             </div>
 

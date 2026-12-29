@@ -39,11 +39,19 @@ class HomePageTest extends TestCase
             ->assertDontSee('Jalan Rahasia No. 7');
     }
 
-    public function test_tamu_tidak_melihat_deretan_lowongan_di_beranda(): void
+    public function test_tamu_melihat_lowongan_terbaru_yang_tampil_di_beranda(): void
     {
-        $this->buatLowongan(['title' => 'Kasir Warung']);
+        $tampil = $this->buatLowongan(['title' => 'Kasir Warung']);
+        $this->buatLowongan(['title' => 'Sudah Disembunyikan', 'is_hidden' => true]);
+        $this->buatLowongan(['title' => 'Sudah Ditutup', 'status' => 'closed']);
 
-        $this->get('/')->assertOk()->assertDontSee('Kasir Warung');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Lowongan terbaru')
+            ->assertSee(route('job-postings.public.show', $tampil))
+            ->assertDontSee('Sudah Disembunyikan')
+            ->assertDontSee('Sudah Ditutup')
+            ->assertDontSee('Jalan Rahasia No. 7');
     }
 
     public function test_lowongan_yang_sudah_dilamar_ditandai(): void
@@ -142,6 +150,14 @@ class HomePageTest extends TestCase
             ->assertSeeInOrder(['Mulai paling dekat', 'Besok', 'Kerja Besok', '7 hari lagi', 'Kerja Minggu Depan']);
 
         $this->assertFalse($respons->viewData('soonJobs')->contains($lewat));
+    }
+
+    public function test_beranda_tamu_tanpa_lowongan_menampilkan_pesan_dan_ajakan_memasang(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Belum ada lowongan')
+            ->assertSee('Pasang lowongan pertama');
     }
 
     public function test_setiap_kategori_punya_gambar_sampul(): void

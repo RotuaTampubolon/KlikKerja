@@ -5,6 +5,6 @@
 // Ubah nilainya HANYA saat isi dokumen berubah, supaya pengguna lama
 // bisa diminta menyetujui ulang versi baru.
 return [
-    'terms_version' => '2026-11-18',
-    'privacy_version' => '2026-11-18',
+    'terms_version' => '2026-12-29',
+    'privacy_version' => '2026-12-29',
 ];

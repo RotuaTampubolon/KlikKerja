@@ -16,7 +16,8 @@
                 <section>
                     <h2 class="text-lg font-semibold text-ink">1. Data yang kami kumpulkan</h2>
                     <ul class="mt-2 list-disc space-y-2 pl-5">
-                        <li>Data akun Google: nama, alamat email, dan foto profil.</li>
+                        <li>Data akun: nama dan alamat email. Jika Anda masuk dengan Google, juga foto profil.</li>
+                        <li>Kata sandi, jika Anda mendaftar dengan email. Kata sandi disimpan dalam bentuk teracak dan tidak bisa kami baca.</li>
                         <li>Nomor WhatsApp yang Anda verifikasi dengan kode OTP.</li>
                         <li>Foto KTP dan selfie memegang KTP untuk pemeriksaan identitas.</li>
                         <li>Data profil, lowongan, lamaran, dan catatan aktivitas yang diperlukan untuk menjalankan layanan.</li>

@@ -9,7 +9,7 @@
             'Ketentuan' => ['syarat' => 'Syarat & Ketentuan', 'privasi' => 'Kebijakan Privasi'],
         ] as $judul => $tautan)
             <nav aria-label="{{ $judul }}">
-                <p class="font-display text-xl font-semibold">{{ $judul }}</p>
+                <p class="text-lg font-bold">{{ $judul }}</p>
                 <ul class="mt-2">
                     @foreach ($tautan as $route => $label)
                         <li><a href="{{ route($route) }}" class="inline-flex min-h-11 items-center text-base hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface">{{ $label }}</a></li>

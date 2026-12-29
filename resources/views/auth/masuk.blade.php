@@ -6,19 +6,14 @@
     <title>Masuk - KlikKerja</title>
     <x-head-assets />
 </head>
-<body class="grid min-h-screen bg-surface font-sans text-ink antialiased lg:grid-cols-2">
-    <main class="mx-auto w-full max-w-md self-center px-4 py-10">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto w-full max-w-[26rem] px-4 py-7 sm:py-16">
         <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-logo /></a>
-        <x-auth-tabs aktif="login" class="mt-6" />
 
-        <section class="mt-8">
-            <h1 class="text-4xl font-semibold tracking-tight">Masuk ke KlikKerja</h1>
-            <p class="mt-2 max-w-prose text-base leading-6 text-muted">Masuk untuk mencari atau menawarkan pekerjaan.</p>
-            <p class="mt-3 text-sm text-muted">
-                Belum tahu langkahnya?
-                <a href="{{ route('cara-kerja') }}" class="font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Baca cara kerja KlikKerja</a>
-            </p>
+        <h1 class="sr-only">Masuk ke KlikKerja</h1>
+        <x-auth-tabs aktif="login" class="mt-7 sm:mt-10" />
 
+        <section class="[&_input]:border-muted/70">
             @include('auth.partials.form-masuk')
 
             <div class="my-6 flex items-center gap-3 text-xs text-muted" aria-hidden="true">
@@ -31,17 +26,10 @@
                 <x-ui.alert class="mb-4" variant="danger">{{ $message }}</x-ui.alert>
             @enderror
 
-            <x-ui.button href="{{ route('auth.google.redirect') }}" variant="secondary" class="w-full">
+            <x-ui.button href="{{ route('auth.google.redirect') }}" variant="secondary" class="w-full border-muted/70! text-ink! hover:border-brand!">
                 Masuk dengan Google
             </x-ui.button>
         </section>
-
-        <p class="mt-6 text-base text-muted">
-            Belum punya akun?
-            <a href="{{ route('register') }}" class="font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Daftar di sini</a>
-        </p>
     </main>
-
-    <x-auth-aside />
 </body>
 </html>
