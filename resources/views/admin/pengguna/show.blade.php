@@ -22,6 +22,22 @@
         </div>
     </section>
 
+    @if ($user->deletion_requested_at)
+        <section class="mt-5 rounded-card border border-danger/30 bg-surface p-5 shadow-soft">
+            <h2 class="text-xl font-semibold text-danger">Permintaan hapus akun</h2>
+            <p class="mt-2 max-w-prose text-base leading-6 text-muted">
+                Diajukan pemilik akun pada {{ $user->deletion_requested_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB.
+                Yang ikut terhapus: {{ $jumlahLowongan }} lowongan, {{ $jumlahLamaran }} lamaran, profil, dan dokumen identitas. Tindakan ini tidak bisa dibatalkan.
+            </p>
+            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-4"
+                  onsubmit="return confirm('Hapus akun ini selamanya? Datanya tidak bisa dikembalikan.')">
+                @csrf
+                @method('DELETE')
+                <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Hapus akun permanen</x-ui.button>
+            </form>
+        </section>
+    @endif
+
     <section class="mt-5 grid gap-4 md:grid-cols-2">
         <form method="POST" action="{{ route('admin.users.warn', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
             @csrf

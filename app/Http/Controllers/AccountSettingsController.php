@@ -39,4 +39,11 @@ class AccountSettingsController extends Controller
 
         return redirect()->route('settings.show')->with('status', 'Penghapusan akun diajukan.');
     }
+
+    public function cancelDeletion(Request $request): RedirectResponse
+    {
+        $request->user()->forceFill(['deletion_requested_at' => null])->save();
+
+        return redirect()->route('settings.show')->with('status', 'Pengajuan penghapusan akun dibatalkan.');
+    }
 }

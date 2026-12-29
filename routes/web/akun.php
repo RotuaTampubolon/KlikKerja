@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\Admin\AccountDeletionController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminTwoFactorController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -101,6 +102,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/pengguna/{user}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::delete('/pengguna/{user}', AccountDeletionController::class)->name('users.destroy');
 
         Route::post('/pengguna/{user}/peringatan', [AdminUserSanctionController::class, 'warn'])->name('users.warn');
         Route::post('/pengguna/{user}/suspend', [AdminUserSanctionController::class, 'suspend'])->name('users.suspend');
@@ -137,4 +139,6 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
     Route::post('/pengaturan/hapus-akun', [AccountSettingsController::class, 'requestDeletion'])
         ->middleware('throttle:5,1')
         ->name('settings.delete');
+    Route::delete('/pengaturan/hapus-akun', [AccountSettingsController::class, 'cancelDeletion'])
+        ->name('settings.delete.cancel');
 });

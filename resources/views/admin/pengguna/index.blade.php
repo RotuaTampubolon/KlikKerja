@@ -2,7 +2,7 @@
     <section>
         <x-ui.page-header title="Pengguna" />
 
-        <form method="GET" action="{{ route('admin.users.index') }}" class="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <form method="GET" action="{{ route('admin.users.index') }}" class="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end">
             <x-ui.input
                 id="q"
                 name="q"
@@ -11,6 +11,10 @@
                 :value="$q"
                 placeholder="Nama atau email"
             />
+            <x-ui.select id="tampilan" name="tampilan" label="Tampilan">
+                <option value="">Semua</option>
+                <option value="hapus" @selected($mintaDihapus)>Minta dihapus</option>
+            </x-ui.select>
             <x-ui.button type="submit" class="w-full sm:w-fit">Cari</x-ui.button>
         </form>
 
@@ -29,7 +33,12 @@
                     <tbody class="divide-y divide-line">
                         @forelse ($users as $user)
                             <tr>
-                                <td class="break-words py-3 pr-3 font-medium">{{ $user->name }}</td>
+                                <td class="break-words py-3 pr-3 font-medium">
+                                    {{ $user->name }}
+                                    @if ($user->deletion_requested_at)
+                                        <x-ui.badge variant="danger">Minta dihapus</x-ui.badge>
+                                    @endif
+                                </td>
                                 <td class="break-all py-3 pr-3 text-muted">{{ $user->email }}</td>
                                 <td class="break-words py-3 pr-3">{{ $user->role?->label() ?? 'Belum memilih' }}</td>
                                 <td class="py-3 pr-3"><x-verification-badge :status="$user->verification_status" /></td>
@@ -51,7 +60,12 @@
                             <h2 class="text-lg font-semibold">{{ $user->name }}</h2>
                             <p class="break-all text-sm text-muted">{{ $user->email }}</p>
                             <p class="text-base">{{ $user->role?->label() ?? 'Belum memilih' }}</p>
-                            <div><x-verification-badge :status="$user->verification_status" /></div>
+                            <div class="flex flex-wrap gap-2">
+                                <x-verification-badge :status="$user->verification_status" />
+                                @if ($user->deletion_requested_at)
+                                    <x-ui.badge variant="danger">Minta dihapus</x-ui.badge>
+                                @endif
+                            </div>
                             <a href="{{ route('admin.users.show', $user) }}" class="inline-flex min-h-11 items-center rounded-control px-2 font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Detail</a>
                         </li>
                     @empty
