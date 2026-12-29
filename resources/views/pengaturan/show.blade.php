@@ -34,7 +34,7 @@
                 @endif
                 <div class="min-w-0">
                     <p class="break-all text-base text-muted">{{ $user->email }}</p>
-                    <p class="mt-1 text-sm leading-5 text-muted">Email dan foto mengikuti akun Google Anda.</p>
+                    <p class="mt-1 text-sm leading-5 text-muted">{{ $user->google_id ? 'Email dan foto mengikuti akun Google Anda.' : 'Email ini Anda pakai untuk masuk.' }}</p>
                 </div>
             </div>
 
@@ -86,7 +86,13 @@
                 <p class="mt-3 max-w-prose text-base leading-6 text-muted">
                     Penghapusan diajukan pada
                     {{ $user->deletion_requested_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB.
+                    Akun masih bisa dipakai sampai Admin menghapusnya.
                 </p>
+                <form method="POST" action="{{ route('settings.delete.cancel') }}" class="mt-4">
+                    @csrf
+                    @method('DELETE')
+                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Batalkan pengajuan</x-ui.button>
+                </form>
             @else
                 <p class="mt-3 max-w-prose text-base leading-6 text-muted">
                     Mengajukan penghapusan akun tidak langsung menghapus data. Ketik <strong class="text-ink">HAPUS</strong> untuk melanjutkan.

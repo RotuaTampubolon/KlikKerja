@@ -15,32 +15,6 @@ if (menuAktif) {
     menuAdmin.scrollLeft = menuAktif.offsetLeft - (menuAdmin.clientWidth - menuAktif.offsetWidth) / 2;
 }
 
-// Deretan kartu lowongan: tombol kiri/kanan menggeser hampir selebar layar.
-document.querySelectorAll('[data-rail]').forEach((rail) => {
-    const track = rail.querySelector('[data-rail-track]');
-    const controls = rail.querySelector('[data-rail-controls]');
-    const prev = rail.querySelector('[data-rail-prev]');
-    const next = rail.querySelector('[data-rail-next]');
-    const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const geser = (arah) => track.scrollBy({ left: arah * track.clientWidth * 0.85, behavior: halus ? 'smooth' : 'auto' });
-
-    const perbarui = () => {
-        const sisa = track.scrollWidth - track.clientWidth;
-        const perlu = sisa > 4;
-        controls.classList.toggle('hidden', !perlu);
-        controls.classList.toggle('flex', perlu);
-        prev.disabled = track.scrollLeft < 4;
-        next.disabled = track.scrollLeft > sisa - 4;
-    };
-
-    prev.addEventListener('click', () => geser(-1));
-    next.addEventListener('click', () => geser(1));
-    track.addEventListener('scroll', perbarui, { passive: true });
-    new ResizeObserver(perbarui).observe(track);
-    perbarui();
-});
-
 // Menu akun: tutup saat menekan di luar atau tombol Escape.
 const menuAkun = document.querySelector('[data-account]');
 document.addEventListener('click', (e) => {
@@ -52,3 +26,31 @@ document.addEventListener('keydown', (e) => {
         menuAkun.querySelector('summary').focus();
     }
 });
+
+// Grafik di Dashboard Admin: tampilkan angka hari yang ditunjuk kursor atau disentuh.
+const grafik = document.querySelector('[data-grafik]');
+if (grafik) {
+    const harian = JSON.parse(grafik.dataset.grafik);
+    const bidang = grafik.querySelector('[data-grafik-bidang]');
+    const garis = grafik.querySelector('[data-grafik-garis]');
+    const info = grafik.querySelector('[data-grafik-info]');
+
+    const tunjuk = (e) => {
+        const kotak = bidang.getBoundingClientRect();
+        const posisi = Math.min(1, Math.max(0, (e.clientX - kotak.left) / kotak.width));
+        const i = Math.round(posisi * (harian.length - 1));
+        const x = (i / (harian.length - 1)) * kotak.width;
+
+        info.textContent = `${harian[i].label}: ${harian[i].lamaran} lamaran, ${harian[i].lowongan} lowongan`;
+        garis.hidden = info.hidden = false;
+        garis.style.left = `${x}px`;
+        // Kotak angka tidak boleh keluar dari bidang grafik.
+        info.style.left = `${Math.min(Math.max(0, x - info.offsetWidth / 2), Math.max(0, kotak.width - info.offsetWidth))}px`;
+    };
+
+    bidang.addEventListener('pointermove', tunjuk);
+    bidang.addEventListener('pointerdown', tunjuk);
+    bidang.addEventListener('pointerleave', () => {
+        garis.hidden = info.hidden = true;
+    });
+}

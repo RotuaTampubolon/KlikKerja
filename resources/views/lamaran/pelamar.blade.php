@@ -65,14 +65,16 @@
 
                     @if (!$application->status->isFinal())
                         <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
-                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}">
+                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
+                                  onsubmit="return confirm('Terima pelamar ini? Keputusan tidak dapat diubah.')">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="accepted">
                                 <x-ui.button type="submit" class="w-full">Terima</x-ui.button>
                             </form>
 
-                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}">
+                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
+                                  onsubmit="return confirm('Tolak pelamar ini? Keputusan tidak dapat diubah.')">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">

@@ -1,12 +1,12 @@
 {{-- Kategori pekerjaan bergambar. Butuh $categories. --}}
 <section>
-    <h2 class="text-3xl font-semibold tracking-tight">Cari menurut jenis pekerjaan</h2>
-    <ul class="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+    <h2 class="text-2xl font-bold">Kategori pekerjaan</h2>
+    <ul class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ($categories as $category)
             <li>
-                <a href="{{ route('job-postings.public.index', ['category' => $category->id]) }}" class="group block h-full overflow-hidden rounded-card bg-surface shadow-soft transition-shadow hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-                    <x-category-cover :category="$category" class="aspect-[2/1] w-full" />
-                    <span class="block px-4 py-3 font-display text-lg font-semibold leading-6 decoration-1 underline-offset-4 group-hover:underline sm:text-xl">{{ $category->name }}</span>
+                <a href="{{ route('job-postings.public.index', ['category' => $category->id]) }}" class="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-3 text-base font-bold leading-5 transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand max-sm:flex-col max-sm:text-center">
+                    <x-category-cover :category="$category" class="size-16 rounded-control" />
+                    {{ $category->name }}
                 </a>
             </li>
         @endforeach

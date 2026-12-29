@@ -29,6 +29,9 @@ Route::middleware(['auth', 'not.blocked', 'role:employer', 'identity.verified'])
 
     Route::put('/lowongan-saya/{jobPosting}', [JobPostingController::class, 'update'])
         ->name('job-postings.update');
+
+    Route::patch('/lowongan-saya/{jobPosting}/tutup', [JobPostingController::class, 'close'])
+        ->name('job-postings.close');
 });
 
 Route::get('/lowongan', [JobPostingController::class, 'publicIndex'])

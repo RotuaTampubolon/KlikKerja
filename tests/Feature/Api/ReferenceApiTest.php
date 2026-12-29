@@ -30,4 +30,12 @@ class ReferenceApiTest extends TestCase
         $this->getJson("/api/v1/regions/{$provinsi->id}")->assertOk()->assertJsonPath('data.*.id', [$kota->id]);
         $this->getJson('/api/v1/regions/999999')->assertNotFound();
     }
+
+    public function test_daftar_jenis_pekerjaan(): void
+    {
+        $this->getJson('/api/v1/job-types')
+            ->assertOk()
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.1', ['value' => 'paruh_waktu', 'label' => 'Paruh Waktu']);
+    }
 }

@@ -12,14 +12,20 @@
         $jumlah = \App\Services\AdminTaskQueue::openCounts();
         // [ikon, teks, nama route, pola route yang dianggap aktif, jumlah pekerjaan menunggu]
         $menu = [
-            ['lainnya', 'Dashboard', 'admin.dashboard', 'admin.dashboard', 0],
-            ['shield', 'Verifikasi', 'admin.verifikasi.index', 'admin.verifikasi.*', $jumlah['verification'] ?? 0],
-            ['flag', 'Laporan', 'admin.reports.index', 'admin.reports.*', $jumlah['report'] ?? 0],
-            ['ticket', 'Tiket', 'admin.tickets.index', 'admin.tickets.*', $jumlah['ticket'] ?? 0],
-            ['users', 'Pengguna', 'admin.users.index', 'admin.users.*', 0],
-            ['briefcase', 'Lowongan', 'admin.job-postings.index', 'admin.job-postings.*', 0],
-            ['clock', 'Moderasi', 'admin.moderations.index', 'admin.moderations.*', 0],
-            ['file', 'Konten', 'admin.contents.index', 'admin.contents.*', 0],
+            '' => [
+                ['lainnya', 'Dashboard', 'admin.dashboard', 'admin.dashboard', 0],
+            ],
+            'Perlu dicek' => [
+                ['shield', 'Verifikasi', 'admin.verifikasi.index', 'admin.verifikasi.*', $jumlah['verification'] ?? 0],
+                ['flag', 'Laporan', 'admin.reports.index', 'admin.reports.*', $jumlah['report'] ?? 0],
+                ['ticket', 'Tiket', 'admin.tickets.index', 'admin.tickets.*', $jumlah['ticket'] ?? 0],
+            ],
+            'Kelola' => [
+                ['users', 'Pengguna', 'admin.users.index', 'admin.users.*', $jumlah['deletion'] ?? 0],
+                ['briefcase', 'Lowongan', 'admin.job-postings.index', 'admin.job-postings.*', 0],
+                ['file', 'Konten', 'admin.contents.index', 'admin.contents.*', 0],
+                ['clock', 'Moderasi', 'admin.moderations.index', 'admin.moderations.*', 0],
+            ],
         ];
         $totalMenunggu = array_sum($jumlah);
     @endphp
@@ -42,13 +48,20 @@
         </div>
         {{-- relative: teks sr-only di dalamnya ikut tergulung, tidak melebarkan halaman di HP. --}}
         <nav data-admin-menu class="relative flex gap-1 overflow-x-auto px-3 pb-3 text-base font-semibold [scrollbar-width:none] lg:flex-1 lg:flex-col lg:overflow-y-auto" aria-label="Navigasi admin">
-            @foreach ($menu as [$ikon, $teks, $route, $pola, $menunggu])
-                <a href="{{ route($route) }}" @if (request()->routeIs($pola)) aria-current="page" @endif class="flex min-h-11 shrink-0 items-center gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-surface {{ request()->routeIs($pola) ? 'bg-surface text-ink' : 'hover:bg-brand' }}">
-                    <x-icon :name="$ikon" class="max-lg:hidden" />{{ $teks }}
-                    @if ($menunggu > 0)
-                        <span class="rounded-full bg-wage px-2 text-xs font-bold leading-5 text-ink lg:ml-auto">{{ $menunggu }}<span class="sr-only"> menunggu</span></span>
+            @foreach ($menu as $kelompok => $isi)
+                <div class="flex shrink-0 gap-1 lg:flex-col {{ $kelompok !== '' ? 'lg:mt-4' : '' }}" @if ($kelompok !== '') role="group" aria-label="{{ $kelompok }}" @endif>
+                    @if ($kelompok !== '')
+                        <p aria-hidden="true" class="px-3 pb-1 text-sm font-semibold text-surface/75 max-lg:hidden">{{ $kelompok }}</p>
                     @endif
-                </a>
+                    @foreach ($isi as [$ikon, $teks, $route, $pola, $menunggu])
+                        <a href="{{ route($route) }}" @if (request()->routeIs($pola)) aria-current="page" @endif class="flex min-h-11 shrink-0 items-center gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-surface {{ request()->routeIs($pola) ? 'bg-surface text-ink' : 'hover:bg-brand' }}">
+                            <x-icon :name="$ikon" class="max-lg:hidden" />{{ $teks }}
+                            @if ($menunggu > 0)
+                                <span class="rounded-full bg-wage px-2 text-xs font-bold leading-5 text-ink lg:ml-auto">{{ $menunggu }}<span class="sr-only"> menunggu</span></span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
             @endforeach
         </nav>
         <form method="POST" action="{{ route('admin.logout') }}" class="hidden border-t border-surface/20 p-3 lg:block">

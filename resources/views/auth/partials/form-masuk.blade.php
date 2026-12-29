@@ -10,6 +10,8 @@
     <x-ui.button type="submit" class="w-full">Masuk</x-ui.button>
 </form>
 
+<a href="{{ route('password.request') }}" class="mt-2 inline-flex min-h-11 items-center text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lupa kata sandi?</a>
+
 @if (session('unverified'))
     <form method="POST" action="{{ route('verification.send') }}" class="mt-3">
         @csrf

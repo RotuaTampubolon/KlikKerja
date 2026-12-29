@@ -1,49 +1,72 @@
 @extends('layouts.publik')
 
+@php($tautan = 'font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand')
+
 @section('konten')
-    <section class="bg-surface">
-        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+    {{-- Di HP pencarian tampil sebelum gambar, supaya tombolnya terlihat tanpa menggulir. --}}
+    <section class="border-b border-line bg-surface">
+        <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-x-10">
             <div>
-                <h1 class="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">Kerja dekat rumah, upahnya jelas dari awal.</h1>
-                <p class="mt-5 max-w-[46ch] text-lg leading-7 text-muted">
-                    KlikKerja mempertemukan pencari kerja dengan warung, rumah tangga, dan usaha kecil yang membutuhkan tenaga.
-                </p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <x-ui.button href="{{ route('login') }}" class="min-h-12 px-6">Masuk dengan Google</x-ui.button>
-                    <x-ui.button href="{{ route('register') }}" variant="secondary" class="min-h-12 px-6">Daftar dengan email</x-ui.button>
-                </div>
-                <a href="{{ route('job-postings.public.index') }}" class="mt-4 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat lowongan dulu<x-icon name="right" class="size-4" /></a>
+                <h1 class="text-4xl font-extrabold leading-[1.12] sm:text-5xl">Cari kerja harian di dekat rumah Anda</h1>
+                <p class="mt-4 max-w-[48ch] text-lg leading-7 text-muted">Upah tertulis sejak awal, identitas pengguna diperiksa Admin, dan gratis untuk pencari kerja.</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:gap-4" aria-hidden="true">
-                @foreach (['perdagangan' => 'col-span-2 aspect-[2/1]', 'konstruksi' => 'aspect-[4/3]', 'kuliner' => 'aspect-[4/3]'] as $slug => $ukuran)
-                    <x-category-cover :category="new \App\Models\Category(['slug' => $slug])" class="w-full rounded-card {{ $ukuran }}" />
-                @endforeach
+            <div class="md:col-span-2 md:row-start-2">
+                <form method="GET" action="{{ route('job-postings.public.index') }}" role="search" class="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-soft sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto] lg:items-end">
+                    <x-ui.input id="q" name="q" type="text" label="Kata kunci" placeholder="Contoh: pegawai warung" />
+                    <x-ui.select id="region" name="region" label="Wilayah">
+                        <option value="">Semua wilayah</option>
+                        @foreach ($regionGroups as $jenis => $regions)
+                            <optgroup label="{{ $jenis }}">
+                                @foreach ($regions as $region)
+                                    <option value="{{ $region->id }}">{{ $region->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.select id="category" name="category" label="Kategori">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.button type="submit" class="min-h-12 gap-2 max-lg:self-end"><x-icon name="search" />Cari lowongan</x-ui.button>
+                </form>
+
+                <p class="mt-4 text-base text-muted">
+                    Mau melamar atau memasang lowongan?
+                    <a href="{{ route('login') }}" class="{{ $tautan }}">Masuk</a> atau
+                    <a href="{{ route('register') }}" class="{{ $tautan }}">daftar dengan email</a>.
+                </p>
             </div>
+
+            <img src="{{ asset('images/beranda-animasi.svg') }}" alt="" width="750" height="500" fetchpriority="high" class="mx-auto max-h-44 w-full object-contain md:col-start-2 md:row-start-1 md:max-h-80">
         </div>
     </section>
 
-    <div class="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6 sm:py-16">
+    <div class="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
         @include('publik._pengumuman')
 
-        @include('publik._kategori')
-
         <section>
-            <h2 class="text-3xl font-semibold tracking-tight">Yang kami jaga untuk Anda</h2>
-            <ul class="mt-6 grid gap-8 md:grid-cols-3">
-                @foreach ([
-                    ['shield', 'Pengguna terverifikasi', 'Nomor WhatsApp dan identitas diperiksa Admin sebelum seseorang bisa melamar atau memasang lowongan.'],
-                    ['user', 'Kontak dibuka setelah diterima', 'Nomor WhatsApp dan alamat kerja baru terlihat setelah lamaran diterima.'],
-                    ['wallet', 'Tanpa biaya bagi pencari kerja', 'Mendaftar, melamar, dan mendapatkan pekerjaan tidak dipungut biaya.'],
-                ] as [$ikon, $judul, $isi])
-                    <li class="border-t-2 border-brand pt-5">
-                        <x-icon :name="$ikon" class="size-8 text-brand" />
-                        <h3 class="mt-3 text-lg font-bold">{{ $judul }}</h3>
-                        <p class="mt-1 text-base leading-6 text-muted">{{ $isi }}</p>
-                    </li>
-                @endforeach
-            </ul>
-            <x-ui.button href="{{ route('cara-kerja') }}" variant="secondary" class="mt-8">Lihat cara kerjanya</x-ui.button>
+            <div class="flex items-center justify-between gap-4">
+                <h2 class="text-2xl font-bold">Lowongan terbaru</h2>
+                @if ($latestJobs->isNotEmpty())
+                    <a href="{{ route('job-postings.public.index') }}" class="flex min-h-11 items-center whitespace-nowrap px-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat semua</a>
+                @endif
+            </div>
+
+            @if ($latestJobs->isEmpty())
+                <p class="mt-3 text-base leading-6 text-muted">
+                    Belum ada lowongan yang dibuka saat ini. Butuh tenaga kerja?
+                    <a href="{{ route('register') }}" class="{{ $tautan }}">Pasang lowongan pertama</a>.
+                </p>
+            @else
+                <ul class="mt-3 space-y-3">
+                    @foreach ($latestJobs as $job)
+                        <li><x-job-card :job="$job" /></li>
+                    @endforeach
+                </ul>
+            @endif
         </section>
     </div>
 @endsection

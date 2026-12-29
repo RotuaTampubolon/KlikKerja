@@ -96,6 +96,12 @@ class JobPosting extends Model
         return Carbon::parse($this->work_date)->translatedFormat('D, j M Y');
     }
 
+    // Lowongan hari ini belum dianggap lewat.
+    public function sudahLewat(): bool
+    {
+        return Carbon::parse($this->work_date)->lt(today());
+    }
+
     // Jarak hari ke tanggal kerja, mis. "Hari ini", "Besok", "5 hari lagi".
     public function startsInLabel(): string
     {
@@ -158,6 +164,15 @@ class JobPosting extends Model
         $this->update($isi);
     }
 
+    // Berhenti menerima lamaran; false kalau lowongan sudah tidak aktif.
+    // Syarat status ikut di query supaya tidak menimpa keputusan Admin yang masuk bersamaan.
+    public function tutup(): bool
+    {
+        return self::whereKey($this->id)
+            ->where('status', JobStatus::Active->value)
+            ->update(['status' => JobStatus::Closed->value]) === 1;
+    }
+
     private static function slugUnik(string $judul, ?int $kecualiId = null): string
     {
         $dasar = Str::slug($judul);
@@ -174,6 +189,7 @@ class JobPosting extends Model
     {
         return $query
             ->where('status', JobStatus::Active->value)
-            ->where('is_hidden', false);
+            ->where('is_hidden', false)
+            ->whereDate('work_date', '>=', today());
     }
 }

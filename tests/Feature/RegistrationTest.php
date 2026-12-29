@@ -8,10 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Tests\Support\MembuatLowongan;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
+    use MembuatLowongan;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -159,5 +161,40 @@ class RegistrationTest extends TestCase
         Notification::assertSentTo($unverified, VerifyEmail::class);
         Notification::assertNotSentTo($verified, VerifyEmail::class);
         Notification::assertCount(1);
+    }
+
+    public function test_email_verifikasi_berbahasa_indonesia(): void
+    {
+        $user = User::factory()->unverified()->create(['name' => 'Siti Aminah']);
+
+        $email = (new VerifyEmail)->toMail($user);
+
+        $this->assertSame('Verifikasi email KlikKerja', $email->subject);
+        $this->assertSame('Halo, Siti Aminah.', $email->greeting);
+        $this->assertSame('Verifikasi email', $email->actionText);
+        $this->assertStringContainsString('/email/verifikasi/'.$user->id.'/', $email->actionUrl);
+        $this->assertStringContainsString('60 menit', implode(' ', $email->outroLines));
+    }
+
+    public function test_tamu_kembali_ke_lowongan_yang_dibuka_setelah_masuk(): void
+    {
+        $alamat = route('job-postings.public.show', $this->buatLowongan());
+        $user = User::factory()->seeker()->create(['password' => 'rahasia123']);
+
+        $this->get($alamat)->assertOk();
+
+        $this->post('/masuk', ['email' => $user->email, 'password' => 'rahasia123'])->assertRedirect($alamat);
+    }
+
+    public function test_pencari_kerja_baru_kembali_ke_lowongan_setelah_memilih_peran(): void
+    {
+        $alamat = route('job-postings.public.show', $this->buatLowongan());
+
+        $this->get($alamat)->assertOk();
+
+        $this->actingAs(User::factory()->create(['role' => null]))
+            ->post('/daftar/peran', ['role' => 'seeker', 'consent' => '1'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect($alamat);
     }
 }

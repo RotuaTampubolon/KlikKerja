@@ -45,11 +45,14 @@
 
                 {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
                 <div class="mt-5 border-t border-line pt-5">
-                    @guest
-                        <x-ui.button href="{{ route('login') }}" class="w-full">Masuk untuk melamar</x-ui.button>
-                    @elseif ($myApplication)
+                    @if ($myApplication)
                         <p class="mb-3 text-base text-muted">Anda sudah melamar. Status: <strong class="text-ink">{{ $myApplication->status->label() }}</strong></p>
                         <x-ui.button href="{{ route('applications.show', $myApplication) }}" variant="secondary" class="w-full">Lihat lamaran saya</x-ui.button>
+                    @elseif ($job->sudahLewat())
+                        <p class="text-base font-semibold">Lowongan sudah lewat</p>
+                        <p class="mt-1 text-base text-muted">Tanggal kerjanya sudah berlalu, jadi tidak bisa dilamar lagi.</p>
+                    @elseif (auth()->guest())
+                        <x-ui.button href="{{ route('login') }}" class="w-full">Masuk untuk melamar</x-ui.button>
                     @elseif (auth()->user()->role === null)
                         <x-ui.button href="{{ route('role.show') }}" class="w-full">Pilih peran untuk melamar</x-ui.button>
                     @elseif (auth()->user()->role === \App\Enums\Role::Seeker)
@@ -65,7 +68,7 @@
                         @endif
                     @else
                         <p class="text-base text-muted">Hanya akun Pencari Kerja yang dapat melamar.</p>
-                    @endguest
+                    @endif
                     <p class="mt-4 text-sm leading-5 text-muted">Alamat lengkap dan nomor WhatsApp terbuka setelah lamaran diterima. Jangan membayar biaya apa pun untuk mendapat pekerjaan.</p>
                 </div>
             </aside>
@@ -98,6 +101,6 @@
         @endauth
     </main>
 
-    <x-site-footer :class="auth()->user()?->role === \App\Enums\Role::Seeker && ! $myApplication ? 'max-lg:pb-20' : ''" />
+    <x-site-footer :class="auth()->user()?->role === \App\Enums\Role::Seeker && ! $myApplication && ! $job->sudahLewat() ? 'max-lg:pb-20' : ''" />
 </body>
 </html>

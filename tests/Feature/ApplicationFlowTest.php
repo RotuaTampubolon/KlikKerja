@@ -160,4 +160,41 @@ class ApplicationFlowTest extends TestCase
         $this->actingAs($this->pemberi())->get(route('profile.show'))
             ->assertSee(route('job-postings.index'))->assertDontSee(route('applications.index').'"', false);
     }
+
+    public function test_lowongan_yang_tanggal_kerjanya_lewat_tidak_tampil_dan_tidak_bisa_dilamar(): void
+    {
+        $lewat = $this->buatLowongan(['title' => 'Kerja Kemarin', 'work_date' => today()->subDay()->toDateString()]);
+        $this->buatLowongan(['title' => 'Kerja Hari Ini', 'work_date' => today()->toDateString()]);
+
+        $this->get(route('job-postings.public.index'))->assertSee('Kerja Hari Ini')->assertDontSee('Kerja Kemarin');
+        $this->getJson(route('api.jobs.index'))->assertJsonCount(1, 'data');
+
+        // Tautan lama tetap terbuka, tetapi tanpa tombol untuk melamar.
+        $this->get(route('job-postings.public.show', $lewat))
+            ->assertOk()->assertSee('Lowongan sudah lewat')->assertDontSee('Masuk untuk melamar');
+
+        $this->actingAs($this->pencari())->get(route('job-postings.public.show', $lewat))
+            ->assertSee('Lowongan sudah lewat')->assertDontSee(route('applications.store', $lewat));
+
+        $this->post(route('applications.store', $lewat))->assertForbidden();
+        $this->assertSame(0, Application::count());
+    }
+
+    public function test_lowongan_hari_ini_masih_bisa_dilamar(): void
+    {
+        $job = $this->buatLowongan(['work_date' => today()->toDateString()]);
+
+        $this->actingAs($this->pencari())->post(route('applications.store', $job))->assertRedirect(route('applications.index'));
+        $this->assertSame(1, Application::count());
+    }
+
+    public function test_terima_dan_tolak_pelamar_meminta_konfirmasi(): void
+    {
+        $job = $this->buatLowongan();
+        $this->lamaran($job, $this->pencari());
+
+        $this->actingAs($job->user)->get(route('applicants.index', $job))
+            ->assertSee('return confirm(\'Terima pelamar ini?', false)
+            ->assertSee('return confirm(\'Tolak pelamar ini?', false);
+    }
 }

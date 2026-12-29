@@ -17,13 +17,21 @@
             <x-ui.button href="{{ route('job-postings.create') }}">Buat Lowongan</x-ui.button>
         </x-ui.page-header>
 
+        @if (session('success'))
+            <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
+        @endif
+
+        @error('status')
+            <x-ui.alert variant="danger">{{ $message }}</x-ui.alert>
+        @enderror
+
         @if ($jobPostings->count() > 0)
             <ul class="space-y-4">
                 @foreach ($jobPostings as $job)
                     <li class="rounded-card bg-surface shadow-soft p-5">
                         <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                             <div class="flex min-w-0 items-start gap-4">
-                                <x-category-cover :category="$job->category" :flip="$job->id % 2 === 0" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
+                                <x-category-cover :category="$job->category" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="text-2xl font-semibold leading-7">{{ $job->title }}</h2>
@@ -45,6 +53,14 @@
                                     @endif
                                 </x-ui.button>
                                 <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" class="gap-2"><x-icon name="pencil" />Edit lowongan</x-ui.button>
+                                @if ($job->status === \App\Enums\JobStatus::Active)
+                                    <form method="POST" action="{{ route('job-postings.close', $job) }}" class="sm:col-span-2"
+                                          onsubmit="return confirm('Tutup lowongan ini? Lowongan tidak menerima lamaran lagi dan tidak dapat dibuka kembali.')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <x-ui.button type="submit" variant="secondary" class="w-full">Tutup lowongan</x-ui.button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </li>

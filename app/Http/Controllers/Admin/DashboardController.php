@@ -14,7 +14,10 @@ class DashboardController extends Controller
     {
         return view('admin.dashboard', [
             'kartu' => $statistik->kartu(),
+            'harian' => $statistik->harian(),
+            'kategori' => $statistik->kategori(),
             'perluDitangani' => $statistik->perluDitangani(),
+            'aktivitas' => $statistik->aktivitas(),
         ]);
     }
 }

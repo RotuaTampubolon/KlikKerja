@@ -6,6 +6,7 @@ use App\Enums\AdminTaskStatus;
 use App\Enums\AdminTaskType;
 use App\Models\Admin;
 use App\Models\AdminTask;
+use App\Models\User;
 
 // Pintu tunggal untuk memasukkan pekerjaan ke antrean Admin. Dipakai modul verifikasi, laporan, dan tiket:
 //   AdminTaskQueue::push(AdminTaskType::Report, 'report', $laporan->id);
@@ -38,11 +39,11 @@ class AdminTaskQueue
     /**
      * Jumlah pekerjaan yang belum selesai per jenis, untuk penanda di menu Admin.
      *
-     * @return array<string, int> mis. ['verification' => 2, 'ticket' => 1]
+     * @return array<string, int> mis. ['verification' => 2, 'ticket' => 1, 'deletion' => 1]
      */
     public static function openCounts(): array
     {
-        return AdminTask::query()
+        $jumlah = AdminTask::query()
             ->where('status', '!=', AdminTaskStatus::Done->value)
             ->selectRaw('type, count(*) as jumlah')
             ->groupBy('type')
@@ -50,6 +51,11 @@ class AdminTaskQueue
             ->pluck('jumlah', 'type')
             ->map(fn ($jumlah) => (int) $jumlah)
             ->all();
+
+        // Permintaan hapus akun dicatat di tabel users, bukan di antrean.
+        $hapusAkun = User::whereNotNull('deletion_requested_at')->count();
+
+        return $hapusAkun > 0 ? [...$jumlah, 'deletion' => $hapusAkun] : $jumlah;
     }
 
     // Menandai pekerjaan selesai supaya tidak lagi terhitung di dashboard.

@@ -80,6 +80,11 @@ class JobPostingController extends Controller
 
         $job->load(['category', 'region', 'user.employerProfile']);
 
+        // Tamu yang masuk setelah membuka lowongan ini dikembalikan ke sini, bukan ke beranda.
+        if ($request->user() === null) {
+            redirect()->setIntendedUrl($request->url());
+        }
+
         // Lamaran milik pengguna ini (jika ada) menentukan tombol yang tampil: Lamar atau Lihat lamaran.
         $profile = $request->user()?->seekerProfile;
 
@@ -120,6 +125,16 @@ class JobPostingController extends Controller
         return redirect()
             ->route('job-postings.index')
             ->with('success', 'Lowongan berhasil diperbarui.');
+    }
+
+    // Berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
+    public function close(Request $request, JobPosting $jobPosting): RedirectResponse
+    {
+        $this->authorizeOwnership($request, $jobPosting);
+
+        return $jobPosting->tutup()
+            ? redirect()->route('job-postings.index')->with('success', 'Lowongan ditutup.')
+            : redirect()->route('job-postings.index')->withErrors(['status' => 'Hanya lowongan aktif yang dapat ditutup.']);
     }
 
     private function authorizeOwnership(

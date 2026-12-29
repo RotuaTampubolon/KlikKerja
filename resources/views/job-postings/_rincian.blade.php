@@ -1,8 +1,8 @@
 {{-- Rincian lowongan. Dipakai di halaman publik dan pratinjau. Alamat lengkap sengaja tidak ditampilkan. --}}
-<x-category-cover :category="$job->category" :flip="$job->id % 2 === 0" class="aspect-[2/1] w-full sm:aspect-[5/2]" />
+<x-category-cover :category="$job->category" class="h-40 w-full sm:h-56" />
 <div class="p-5 sm:p-9">
 <p class="text-base font-semibold text-brand">{{ $job->category->name }} di {{ $job->region->name }}</p>
-<{{ $tag ?? 'h1' }} class="mt-1 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{{ $job->title }}</{{ $tag ?? 'h1' }}>
+<{{ $tag ?? 'h1' }} class="mt-1 text-3xl font-bold sm:text-4xl">{{ $job->title }}</{{ $tag ?? 'h1' }}>
 
 <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
     <x-wage :job="$job" besar />

@@ -19,7 +19,7 @@
                 </section>
                 <section>
                     <h2 class="text-lg font-semibold text-ink">2. Akun dan verifikasi</h2>
-                    <p class="mt-2">Pengguna masuk dengan akun Google dan memilih satu peran yang tidak dapat diubah. Untuk memakai fitur utama, pengguna wajib memverifikasi nomor WhatsApp dan identitasnya melalui foto KTP serta selfie memegang KTP yang diperiksa Admin.</p>
+                    <p class="mt-2">Pengguna masuk dengan email dan kata sandi, atau dengan akun Google, lalu memilih satu peran yang tidak dapat diubah. Untuk memakai fitur utama, pengguna wajib memverifikasi nomor WhatsApp dan identitasnya melalui foto KTP serta selfie memegang KTP yang diperiksa Admin.</p>
                 </section>
                 <section>
                     <h2 class="text-lg font-semibold text-ink">3. Kewajiban pengguna</h2>

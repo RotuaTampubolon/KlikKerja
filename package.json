@@ -7,7 +7,6 @@
         "dev": "vite"
     },
     "devDependencies": {
-        "@fontsource-variable/newsreader": "^6.0.0",
         "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",

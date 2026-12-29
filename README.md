@@ -25,6 +25,9 @@ Papan tugas: https://trello.com/invite/b/6af961d2680fcaea4c10424c/ATTIe8d675c0cd
 ## REST API
 Daftar rute, contoh, dan kode kesalahan ada di [docs/API.md](docs/API.md).
 
+## Sumber Gambar
+Ilustrasi kategori (`public/images/kategori`) dan animasi beranda (`public/images/beranda-animasi.svg`) dari [Storyset](https://storyset.com/work), gaya Cuate, Freepik License. Lisensi gratisnya mewajibkan sumber dicantumkan. Kredit belum ditampilkan di web.
+
 ## Aturan Git
 - Branch main diproteksi. Tidak ada push langsung.
 - Satu fitur satu branch: modul1/google-login, modul3/form-lowongan, dst.

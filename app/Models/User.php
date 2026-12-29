@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminTaskType;
 use App\Enums\Role;
 use App\Enums\SanctionType;
 use App\Enums\VerificationStatus;
@@ -58,6 +59,20 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->flatMap(fn (Verification $v) => [$v->ktp_path, $v->selfie_path])
                 ->filter()
                 ->all();
+
+            // Tabel berikut tidak punya foreign key ke users, jadi tidak ikut terhapus oleh database.
+            $user->tokens()->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
+            foreach ([
+                AdminTaskType::Verification->value => Verification::class,
+                AdminTaskType::Report->value => Report::class,
+                AdminTaskType::Ticket->value => SupportTicket::class,
+            ] as $jenis => $model) {
+                AdminTask::where('type', $jenis)
+                    ->whereIn('ref_id', $model::where('user_id', $user->id)->select('id'))
+                    ->delete();
+            }
         });
 
         static::deleted(function (User $user) {

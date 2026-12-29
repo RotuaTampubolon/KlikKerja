@@ -41,8 +41,8 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_melihat_dan_mencari_pengguna(): void
     {
-        User::factory()->create(['name' => 'Budi Santoso']);
-        User::factory()->create(['name' => 'Siti Aminah']);
+        User::factory()->create(['name' => 'Budi Santoso', 'email' => 'budi@example.test']);
+        User::factory()->create(['name' => 'Siti Aminah', 'email' => 'siti@example.test']);
 
         $this->actingAs($this->admin(), 'admin')
             ->get('/admin/pengguna?q=Budi')
