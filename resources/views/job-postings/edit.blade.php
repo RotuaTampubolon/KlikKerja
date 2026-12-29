@@ -49,8 +49,17 @@
                 </x-ui.select>
 
                 <x-ui.select id="region_id" name="region_id" label="Wilayah" required>
-                    @foreach ($regions as $region)
-                        <option value="{{ $region->id }}" @selected(old('region_id', $jobPosting->region_id) == $region->id)>{{ $region->name }}</option>
+                    {{-- Kecamatan/kelurahan yang sudah tersimpan tetap ada; pilihan lainnya sampai kabupaten/kota. --}}
+                    @if (in_array($jobPosting->region?->type, [\App\Enums\RegionType::District, \App\Enums\RegionType::Village], true))
+                        <option value="{{ $jobPosting->region_id }}" @selected(old('region_id', $jobPosting->region_id) == $jobPosting->region_id)>{{ $jobPosting->region->name }}</option>
+                    @endif
+                    @foreach ($provinces as $province)
+                        <optgroup label="{{ $province->name }}">
+                            <option value="{{ $province->id }}" @selected(old('region_id', $jobPosting->region_id) == $province->id)>{{ $province->name }}</option>
+                            @foreach ($province->children as $region)
+                                <option value="{{ $region->id }}" @selected(old('region_id', $jobPosting->region_id) == $region->id)>{{ $region->name }}</option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </x-ui.select>
             </div>

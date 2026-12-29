@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RegionType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -48,6 +49,31 @@ class Region extends Model
     public function employerProfiles(): HasMany
     {
         return $this->hasMany(EmployerProfile::class);
+    }
+
+    /**
+     * Provinsi beserta kabupaten/kotanya (relasi children), untuk pilihan yang dikelompokkan per provinsi.
+     */
+    public static function perProvinsi(): Collection
+    {
+        return static::where('type', RegionType::Province->value)
+            ->with(['children' => fn ($query) => $query->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * ID dari provinsi sampai wilayah $id, supaya formulir bisa menampilkan lagi pilihan bertingkatnya.
+     */
+    public static function jalur(mixed $id): array
+    {
+        $jalur = [];
+
+        for ($wilayah = static::find((int) $id); $wilayah; $wilayah = $wilayah->parent) {
+            array_unshift($jalur, $wilayah->id);
+        }
+
+        return $jalur;
     }
 
     /**

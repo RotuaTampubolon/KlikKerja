@@ -16,9 +16,10 @@
                     <x-ui.input id="q" name="q" type="text" label="Kata kunci" placeholder="Contoh: pegawai warung" />
                     <x-ui.select id="region" name="region" label="Wilayah">
                         <option value="">Semua wilayah</option>
-                        @foreach ($regionGroups as $jenis => $regions)
-                            <optgroup label="{{ $jenis }}">
-                                @foreach ($regions as $region)
+                        @foreach ($provinces as $province)
+                            <optgroup label="{{ $province->name }}">
+                                <option value="{{ $province->id }}">Semua {{ $province->name }}</option>
+                                @foreach ($province->children as $region)
                                     <option value="{{ $region->id }}">{{ $region->name }}</option>
                                 @endforeach
                             </optgroup>

@@ -84,7 +84,8 @@
                     </x-ui.select>
 
                     <input type="hidden" name="region_id" id="region_id"
-                           value="{{ old('region_id', $profile->region_id) }}">
+                           value="{{ old('region_id', $profile->region_id) }}"
+                           data-jalur="@json(\App\Models\Region::jalur(old('region_id', $profile->region_id)))">
 
                     <p class="text-sm leading-6 text-muted">
                         Pilih wilayah secara berurutan. Wilayah terakhir yang dipilih akan disimpan.
@@ -114,137 +115,65 @@
 
     <x-site-footer />
 
+    {{-- Pilihan wilayah bertingkat. Kecamatan dan desa hanya tampil kalau datanya ada. --}}
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
-            const province = document.getElementById('province');
-            const regency = document.getElementById('regency');
-            const district = document.getElementById('district');
-            const village = document.getElementById('village');
+            const selects = ['province', 'regency', 'district', 'village'].map(id => document.getElementById(id));
+            const placeholders = selects.map(select => select.options[0].text);
             const regionId = document.getElementById('region_id');
             const errorBox = document.getElementById('region-error');
-            const selects = [province, regency, district, village];
 
-            function resetSelect(select, placeholder) {
-                select.innerHTML = '';
-                select.add(new Option(placeholder, ''));
-                select.disabled = true;
-            }
-
-            function populate(select, regions, placeholder) {
-                resetSelect(select, placeholder);
-                regions.forEach(region => select.add(new Option(region.name, region.id)));
+            function isi(level, regions) {
+                const select = selects[level];
+                select.replaceChildren(new Option(placeholders[level], ''), ...regions.map(region => new Option(region.name, region.id)));
                 select.disabled = regions.length === 0;
+                select.parentElement.hidden = level > 1 && regions.length === 0;
             }
 
-            async function fetchRegions(parentId = null) {
-                const url = parentId ? `/wilayah/${parentId}` : '/wilayah';
-                const response = await fetch(url);
+            async function ambil(parentId = '') {
+                const response = await fetch(`/wilayah/${parentId}`.replace(/\/$/, ''));
                 if (!response.ok) throw new Error('Gagal mengambil data wilayah.');
-                const result = await response.json();
-                return result.data;
+                return (await response.json()).data;
             }
 
-            function clearBelow(level) {
-                for (let i = level + 1; i < selects.length; i++) {
-                    resetSelect(selects[i], selects[i].options[0].text);
-                }
+            function kosongkanDiBawah(level) {
+                for (let i = level + 1; i < selects.length; i++) isi(i, []);
             }
 
-            function updateRegion(select) {
-                regionId.value = select.value || '';
+            function tampilkanGalat(pesan) {
+                errorBox.textContent = pesan;
+                errorBox.classList.toggle('hidden', pesan === '');
             }
 
-            function showError(message) {
-                errorBox.textContent = message;
-                errorBox.classList.remove('hidden');
+            async function pilih(level, id) {
+                selects[level].value = id;
+                kosongkanDiBawah(level);
+                if (!id || level === selects.length - 1) return;
+
+                const regions = await ambil(id);
+                // Pilihan sudah diganti selagi menunggu: abaikan jawaban yang terlambat.
+                if (selects[level].value === String(id)) isi(level + 1, regions);
             }
 
-            function clearError() {
-                errorBox.textContent = '';
-                errorBox.classList.add('hidden');
-            }
-
-            province.addEventListener('change', async () => {
-                clearBelow(0);
-                updateRegion(province);
-                clearError();
-                if (!province.value) return;
+            selects.forEach((select, level) => select.addEventListener('change', async () => {
+                // Kalau tingkat ini dikosongkan, yang dipakai adalah pilihan di atasnya.
+                regionId.value = select.value || (level > 0 ? selects[level - 1].value : '');
+                tampilkanGalat('');
                 try {
-                    populate(regency, await fetchRegions(province.value), 'Pilih kabupaten/kota');
+                    await pilih(level, select.value);
                 } catch (error) {
-                    showError(error.message);
+                    tampilkanGalat(error.message);
                 }
-            });
+            }));
 
-            regency.addEventListener('change', async () => {
-                clearBelow(1);
-                updateRegion(regency);
-                clearError();
-                if (!regency.value) return;
-                try {
-                    populate(district, await fetchRegions(regency.value), 'Pilih kecamatan');
-                } catch (error) {
-                    showError(error.message);
-                }
-            });
-
-            district.addEventListener('change', async () => {
-                clearBelow(2);
-                updateRegion(district);
-                clearError();
-                if (!district.value) return;
-                try {
-                    populate(village, await fetchRegions(district.value), 'Pilih desa/kelurahan');
-                } catch (error) {
-                    showError(error.message);
-                }
-            });
-
-            village.addEventListener('change', () => {
-                updateRegion(village);
-                clearError();
-            });
+            kosongkanDiBawah(0);
 
             try {
-                const provinces = await fetchRegions();
-                populate(province, provinces, 'Pilih provinsi');
-
-                const savedId = regionId.value;
-                if (savedId) {
-                    async function findPath(regions, targetId, path = []) {
-                        for (const item of regions) {
-                            const currentPath = [...path, item];
-                            if (String(item.id) === String(targetId)) return currentPath;
-
-                            const children = await fetchRegions(item.id);
-                            const result = await findPath(children, targetId, currentPath);
-                            if (result) return result;
-                        }
-                        return null;
-                    }
-
-                    const path = await findPath(provinces, savedId);
-                    if (path) {
-                        province.value = path[0].id;
-
-                        if (path.length > 1) {
-                            populate(regency, await fetchRegions(path[0].id), 'Pilih kabupaten/kota');
-                            regency.value = path[1].id;
-                        }
-
-                        if (path.length > 2) {
-                            populate(district, await fetchRegions(path[1].id), 'Pilih kecamatan');
-                            district.value = path[2].id;
-                        }
-
-                        if (path.length > 3) {
-                            populate(village, await fetchRegions(path[2].id), 'Pilih desa/kelurahan');
-                            village.value = path[3].id;
-                        }
-                    }
-                }
+                isi(0, await ambil());
+                // Menampilkan lagi pilihan yang tersimpan atau yang diisi sebelum formulir ditolak.
+                for (const [level, id] of JSON.parse(regionId.dataset.jalur).entries()) await pilih(level, id);
             } catch (error) {
-                showError('Data wilayah gagal dimuat. Muat ulang halaman ini.');
+                tampilkanGalat('Data wilayah gagal dimuat. Muat ulang halaman ini.');
                 console.error(error);
             }
         });

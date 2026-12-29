@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ContentType;
-use App\Enums\RegionType;
 use App\Enums\Role;
 use App\Models\Application;
 use App\Models\Category;
@@ -34,9 +33,7 @@ class HomeController extends Controller
                 'banners' => $banners,
                 'categories' => Category::orderBy('name')->get(),
                 'latestJobs' => $latestJobs,
-                'regionGroups' => Region::orderBy('name')->get()
-                    ->sortBy(fn (Region $region) => array_search($region->type, RegionType::cases(), true))
-                    ->groupBy(fn (Region $region) => $region->type->label()),
+                'provinces' => Region::perProvinsi(),
             ]);
         }
 

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\JobStatus;
 use App\Enums\JobType;
-use App\Enums\RegionType;
 use App\Http\Requests\JobPostingRequest;
 use App\Models\Category;
 use App\Models\JobPosting;
@@ -30,9 +29,8 @@ class JobPostingController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
-        $regions = Region::orderBy('name')->get();
 
-        return view('job-postings.create', compact('categories', 'regions'));
+        return view('job-postings.create', compact('categories'));
     }
 
     public function preview(JobPostingRequest $request): View
@@ -62,10 +60,7 @@ class JobPostingController extends Controller
         return view('job-postings.public-index', [
             'jobPostings' => $jobPostings,
             'categories' => Category::orderBy('name')->get(),
-            // Dikelompokkan per tingkat, karena daftar datar ratusan wilayah sulit dicari.
-            'regionGroups' => Region::orderBy('name')->get()
-                ->sortBy(fn (Region $region) => array_search($region->type, RegionType::cases(), true))
-                ->groupBy(fn (Region $region) => $region->type->label()),
+            'provinces' => Region::perProvinsi(),
             'appliedJobIds' => $request->user()?->appliedJobIds() ?? [],
             'jobTypes' => JobType::cases(),
         ]);
@@ -110,11 +105,11 @@ class JobPostingController extends Controller
         $this->authorizeOwnership($request, $jobPosting);
 
         $categories = Category::orderBy('name')->get();
-        $regions = Region::orderBy('name')->get();
+        $provinces = Region::perProvinsi();
 
         return view(
             'job-postings.edit',
-            compact('jobPosting', 'categories', 'regions')
+            compact('jobPosting', 'categories', 'provinces')
         );
     }
 

@@ -36,6 +36,13 @@ Daftar rute, contoh, dan kode kesalahan ada di [docs/API.md](docs/API.md).
 ## Sumber Gambar
 Ilustrasi kategori (`public/images/kategori`) dan animasi beranda (`public/images/beranda-animasi.svg`) dari [Storyset](https://storyset.com/work), gaya Cuate, Freepik License. Lisensi gratisnya mewajibkan sumber dicantumkan. Kredit belum ditampilkan di web.
 
+## Data Wilayah
+38 provinsi dan 514 kabupaten/kota, mengacu pada Kepmendagri Nomor 300.2.2-2138 Tahun 2025. Versi tabelnya dari [idn-area-data](https://github.com/fityannugroho/idn-area-data) (lisensi MIT, lihat `database/seeders/data/LICENSE-idn-area-data`).
+
+`php artisan migrate --seed` sudah memasukkannya. Untuk database yang sudah berisi data, jalankan perintah ini; data lama tidak diubah:
+
+    php artisan db:seed --class=IndonesiaRegionSeeder
+
 ## Aturan Git
 - Branch main diproteksi. Tidak ada push langsung.
 - Satu fitur satu branch: modul1/google-login, modul3/form-lowongan, dst.

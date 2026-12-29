@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             Modul3Seeder::class,
+            IndonesiaRegionSeeder::class,
             MedanDistrictSeeder::class,
             MedanVillageSeeder::class,
         ]);
