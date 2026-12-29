@@ -80,6 +80,11 @@ class JobPostingController extends Controller
 
         $job->load(['category', 'region', 'user.employerProfile']);
 
+        // Tamu yang masuk setelah membuka lowongan ini dikembalikan ke sini, bukan ke beranda.
+        if ($request->user() === null) {
+            redirect()->setIntendedUrl($request->url());
+        }
+
         // Lamaran milik pengguna ini (jika ada) menentukan tombol yang tampil: Lamar atau Lihat lamaran.
         $profile = $request->user()?->seekerProfile;
 

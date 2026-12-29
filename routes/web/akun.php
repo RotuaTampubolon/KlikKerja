@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\JobModerationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WhatsAppChangeController;
@@ -33,6 +34,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar', [RegisterController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('register.store');
+
+    // Lupa kata sandi. Nama 'password.reset' wajib: dipakai notifikasi bawaan Laravel untuk membuat tautan.
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'send'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
 });
 
 // Verifikasi email. Tautan bertanda tangan (signed) dari email, tidak perlu login.

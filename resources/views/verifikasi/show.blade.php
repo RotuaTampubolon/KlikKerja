@@ -1,9 +1,17 @@
+@php
+    // Judul mengikuti tahap yang sedang dijalani pengguna.
+    $judul = match (true) {
+        $sedangDiperiksa => 'Dokumen sedang diperiksa',
+        (bool) $nomorTerverifikasi => 'Unggah dokumen identitas',
+        default => 'Verifikasi nomor WhatsApp',
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verifikasi Nomor WhatsApp - KlikKerja</title>
+    <title>{{ $judul }} - KlikKerja</title>
     <x-head-assets />
 </head>
 <body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
@@ -12,7 +20,7 @@
     <main class="w-full mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
         <x-ui.card>
             <p class="mb-2 text-sm font-semibold text-brand">Verifikasi akun</p>
-            <h1 class="text-2xl font-semibold tracking-tight">Verifikasi nomor WhatsApp</h1>
+            <h1 class="text-2xl font-semibold tracking-tight">{{ $judul }}</h1>
 
             @if (session('status'))
                 <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
@@ -43,8 +51,7 @@
                     </x-ui.alert>
                 @endif
 
-                <h2 class="mt-7 text-xl font-semibold">Unggah dokumen identitas</h2>
-                <p class="mt-2 max-w-prose text-base leading-6 text-muted">
+                <p class="mt-3 max-w-prose text-base leading-6 text-muted">
                     Foto KTP dan selfie hanya dipakai untuk memeriksa identitas Anda. Dokumen disimpan tertutup
                     dan hanya dapat dilihat Admin yang berwenang.
                 </p>
@@ -139,10 +146,9 @@
                 </form>
             @endif
 
-            <form method="POST" action="{{ route('logout') }}" class="mt-8 border-t border-line pt-3">
-                @csrf
-                <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
-            </form>
+            <div class="mt-8 border-t border-line pt-3">
+                <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center rounded-control text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke beranda</a>
+            </div>
         </x-ui.card>
     </main>
 

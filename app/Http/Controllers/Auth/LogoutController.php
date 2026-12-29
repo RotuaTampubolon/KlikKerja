@@ -21,6 +21,7 @@ class LogoutController extends Controller
         // 3. Buat token CSRF baru untuk sesi berikutnya.
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        // 4. Ke beranda: lowongan tetap bisa dilihat tanpa akun.
+        return redirect()->route('beranda');
     }
 }
