@@ -67,19 +67,20 @@ class PublicPagesTest extends TestCase
             ->assertSee('Jangan membayar biaya apa pun');
     }
 
-    public function test_syarat_ketentuan_menampilkan_versi_dari_config_dan_status_draf(): void
+    public function test_syarat_ketentuan_menampilkan_versi_dari_config_dan_syarat_verifikasi(): void
     {
         $this->get('/syarat-ketentuan')
             ->assertSee(config('legal.terms_version'))     // satu sumber nilai dengan pencatatan persetujuan
-            ->assertSee('masih berupa draf');
+            ->assertSee('wajib mengisi nomor WhatsApp yang aktif')
+            ->assertDontSee('draf');
     }
 
-    public function test_kebijakan_privasi_menyatakan_akses_dokumen_dan_tidak_mengarang_masa_simpan(): void
+    public function test_kebijakan_privasi_menyatakan_akses_dokumen_dan_masa_simpan(): void
     {
         $this->get('/kebijakan-privasi')
             ->assertSee(config('legal.privacy_version'))
             ->assertSee('hanya dapat dibuka oleh Admin yang berwenang')
-            ->assertSee('akan ditetapkan sebelum peluncuran'); // keputusan retensi memang belum ada
+            ->assertSee('lalu dihapus saat akun dihapus'); // perilakunya diuji di IntegrationTest
     }
 
     public function test_navigasi_dan_footer_menautkan_halaman_lain(): void

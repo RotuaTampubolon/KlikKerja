@@ -24,7 +24,7 @@
         </x-ui.card>
 
         <x-ui.card>
-            <h2 class="text-xl font-semibold">Ringkasan</h2>
+            <h2 class="text-xl font-semibold">Tentang Anda</h2>
             @if (session('status'))
                 <x-ui.alert class="mt-4" variant="success">{{ session('status') }}</x-ui.alert>
             @endif
@@ -117,11 +117,6 @@
                 </details>
             @endif
         </x-ui.card>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
-        </form>
     </main>
 
     <x-site-footer />

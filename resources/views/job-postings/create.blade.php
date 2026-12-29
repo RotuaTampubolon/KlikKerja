@@ -34,7 +34,7 @@
                 />
 
                 <x-ui.select id="category_id" name="category_id" label="Kategori Pekerjaan" required>
-                    <option value="">-- Pilih Kategori --</option>
+                    <option value="">Pilih kategori</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                             {{ $category->name }}
@@ -45,19 +45,19 @@
                 <fieldset class="grid gap-3">
                     <legend class="text-base font-medium">Wilayah Pekerjaan</legend>
                     <x-ui.select id="province" label="Provinsi" required>
-                        <option value="">-- Pilih Provinsi --</option>
+                        <option value="">Pilih provinsi</option>
                     </x-ui.select>
 
                     <x-ui.select id="regency" label="Kabupaten/Kota" disabled>
-                        <option value="">-- Pilih Kabupaten/Kota --</option>
+                        <option value="">Pilih kabupaten/kota</option>
                     </x-ui.select>
 
                     <x-ui.select id="district" label="Kecamatan" disabled>
-                        <option value="">-- Pilih Kecamatan --</option>
+                        <option value="">Pilih kecamatan</option>
                     </x-ui.select>
 
                     <x-ui.select id="village" label="Desa/Kelurahan" disabled>
-                        <option value="">-- Pilih Desa/Kelurahan --</option>
+                        <option value="">Pilih desa/kelurahan</option>
                     </x-ui.select>
 
                     <input type="hidden" id="region_id" name="region_id" value="{{ old('region_id') }}">
@@ -107,7 +107,7 @@
                         required
                     />
                     <x-ui.select id="job_type" name="job_type" label="Jenis Pekerjaan" required>
-                        <option value="">-- Pilih Jenis --</option>
+                        <option value="">Pilih jenis</option>
                         <option value="harian" {{ old('job_type') == 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="paruh_waktu" {{ old('job_type') == 'paruh_waktu' ? 'selected' : '' }}>Paruh Waktu</option>
                         <option value="penuh_waktu" {{ old('job_type') == 'penuh_waktu' ? 'selected' : '' }}>Penuh Waktu</option>
@@ -141,7 +141,7 @@
                     />
 
                     <x-ui.select id="wage_unit" name="wage_unit" label="Satuan Upah" required>
-                        <option value="">-- Pilih Satuan --</option>
+                        <option value="">Pilih satuan</option>
                         <option value="per_jam" {{ old('wage_unit') == 'per_jam' ? 'selected' : '' }}>Per Jam</option>
                         <option value="per_hari" {{ old('wage_unit') == 'per_hari' ? 'selected' : '' }}>Per Hari</option>
                         <option value="per_pekerjaan" {{ old('wage_unit') == 'per_pekerjaan' ? 'selected' : '' }}>Per Pekerjaan</option>
@@ -149,13 +149,13 @@
                     </x-ui.select>
 
                     <x-ui.select id="payment_method" name="payment_method" label="Metode Pembayaran" required>
-                        <option value="">-- Pilih Metode --</option>
+                        <option value="">Pilih metode</option>
                         <option value="tunai" {{ old('payment_method') == 'tunai' ? 'selected' : '' }}>Tunai</option>
                         <option value="transfer" {{ old('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer</option>
                     </x-ui.select>
 
                     <x-ui.select id="payment_time" name="payment_time" label="Waktu Pembayaran" required>
-                        <option value="">-- Pilih Waktu --</option>
+                        <option value="">Pilih waktu</option>
                         <option value="setelah_pekerjaan" {{ old('payment_time') == 'setelah_pekerjaan' ? 'selected' : '' }}>Setelah Pekerjaan Selesai</option>
                         <option value="harian" {{ old('payment_time') == 'harian' ? 'selected' : '' }}>Harian</option>
                         <option value="mingguan" {{ old('payment_time') == 'mingguan' ? 'selected' : '' }}>Mingguan</option>
@@ -270,7 +270,7 @@
 
                 try {
                     const regions = await fetchRegions(provinceSelect.value);
-                    populateSelect(regencySelect, regions, '-- Pilih Kabupaten/Kota --');
+                    populateSelect(regencySelect, regions, 'Pilih kabupaten/kota');
                 } catch (error) {
                     showRegionError(error.message);
                 }
@@ -287,7 +287,7 @@
 
                 try {
                     const regions = await fetchRegions(regencySelect.value);
-                    populateSelect(districtSelect, regions, '-- Pilih Kecamatan --');
+                    populateSelect(districtSelect, regions, 'Pilih kecamatan');
                 } catch (error) {
                     showRegionError(error.message);
                 }
@@ -304,7 +304,7 @@
 
                 try {
                     const regions = await fetchRegions(districtSelect.value);
-                    populateSelect(villageSelect, regions, '-- Pilih Desa/Kelurahan --');
+                    populateSelect(villageSelect, regions, 'Pilih desa/kelurahan');
                 } catch (error) {
                     showRegionError(error.message);
                 }
@@ -318,7 +318,7 @@
             // Mengambil data provinsi saat halaman dibuka.
             try {
                 const provinces = await fetchRegions();
-                populateSelect(provinceSelect, provinces, '-- Pilih Provinsi --');
+                populateSelect(provinceSelect, provinces, 'Pilih provinsi');
 
                 // Mengembalikan pilihan wilayah jika form sebelumnya gagal validasi.
                 const oldRegionId = regionIdInput.value;
@@ -355,25 +355,25 @@
 
                         if (path.length > 1) {
                             const regencies = await fetchRegions(path[0].id);
-                            populateSelect(regencySelect, regencies, '-- Pilih Kabupaten/Kota --');
+                            populateSelect(regencySelect, regencies, 'Pilih kabupaten/kota');
                             regencySelect.value = path[1].id;
                         }
 
                         if (path.length > 2) {
                             const districts = await fetchRegions(path[1].id);
-                            populateSelect(districtSelect, districts, '-- Pilih Kecamatan --');
+                            populateSelect(districtSelect, districts, 'Pilih kecamatan');
                             districtSelect.value = path[2].id;
                         }
 
                         if (path.length > 3) {
                             const villages = await fetchRegions(path[2].id);
-                            populateSelect(villageSelect, villages, '-- Pilih Desa/Kelurahan --');
+                            populateSelect(villageSelect, villages, 'Pilih desa/kelurahan');
                             villageSelect.value = path[3].id;
                         }
                     }
                 }
             } catch (error) {
-                showRegionError('Data wilayah gagal dimuat. Silakan refresh halaman.');
+                showRegionError('Data wilayah gagal dimuat. Muat ulang halaman ini.');
                 console.error(error);
             }
         });

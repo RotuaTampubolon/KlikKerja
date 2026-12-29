@@ -68,19 +68,19 @@
                     <p class="text-base font-medium">Wilayah domisili (opsional)</p>
 
                     <x-ui.select id="province" label="Provinsi">
-                        <option value="">-- Pilih Provinsi --</option>
+                        <option value="">Pilih provinsi</option>
                     </x-ui.select>
 
                     <x-ui.select id="regency" label="Kabupaten/Kota" disabled>
-                        <option value="">-- Pilih Kabupaten/Kota --</option>
+                        <option value="">Pilih kabupaten/kota</option>
                     </x-ui.select>
 
                     <x-ui.select id="district" label="Kecamatan" disabled>
-                        <option value="">-- Pilih Kecamatan --</option>
+                        <option value="">Pilih kecamatan</option>
                     </x-ui.select>
 
                     <x-ui.select id="village" label="Desa/Kelurahan" disabled>
-                        <option value="">-- Pilih Desa/Kelurahan --</option>
+                        <option value="">Pilih desa/kelurahan</option>
                     </x-ui.select>
 
                     <input type="hidden" name="region_id" id="region_id"
@@ -110,10 +110,6 @@
             </form>
 
         </x-ui.card>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="min-h-11 rounded-control px-3 text-sm font-medium text-muted underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Keluar</button>
-        </form>
     </main>
 
     <x-site-footer />
@@ -174,7 +170,7 @@
                 clearError();
                 if (!province.value) return;
                 try {
-                    populate(regency, await fetchRegions(province.value), '-- Pilih Kabupaten/Kota --');
+                    populate(regency, await fetchRegions(province.value), 'Pilih kabupaten/kota');
                 } catch (error) {
                     showError(error.message);
                 }
@@ -186,7 +182,7 @@
                 clearError();
                 if (!regency.value) return;
                 try {
-                    populate(district, await fetchRegions(regency.value), '-- Pilih Kecamatan --');
+                    populate(district, await fetchRegions(regency.value), 'Pilih kecamatan');
                 } catch (error) {
                     showError(error.message);
                 }
@@ -198,7 +194,7 @@
                 clearError();
                 if (!district.value) return;
                 try {
-                    populate(village, await fetchRegions(district.value), '-- Pilih Desa/Kelurahan --');
+                    populate(village, await fetchRegions(district.value), 'Pilih desa/kelurahan');
                 } catch (error) {
                     showError(error.message);
                 }
@@ -211,7 +207,7 @@
 
             try {
                 const provinces = await fetchRegions();
-                populate(province, provinces, '-- Pilih Provinsi --');
+                populate(province, provinces, 'Pilih provinsi');
 
                 const savedId = regionId.value;
                 if (savedId) {
@@ -232,23 +228,23 @@
                         province.value = path[0].id;
 
                         if (path.length > 1) {
-                            populate(regency, await fetchRegions(path[0].id), '-- Pilih Kabupaten/Kota --');
+                            populate(regency, await fetchRegions(path[0].id), 'Pilih kabupaten/kota');
                             regency.value = path[1].id;
                         }
 
                         if (path.length > 2) {
-                            populate(district, await fetchRegions(path[1].id), '-- Pilih Kecamatan --');
+                            populate(district, await fetchRegions(path[1].id), 'Pilih kecamatan');
                             district.value = path[2].id;
                         }
 
                         if (path.length > 3) {
-                            populate(village, await fetchRegions(path[2].id), '-- Pilih Desa/Kelurahan --');
+                            populate(village, await fetchRegions(path[2].id), 'Pilih desa/kelurahan');
                             village.value = path[3].id;
                         }
                     }
                 }
             } catch (error) {
-                showError('Data wilayah gagal dimuat. Silakan refresh halaman.');
+                showError('Data wilayah gagal dimuat. Muat ulang halaman ini.');
                 console.error(error);
             }
         });

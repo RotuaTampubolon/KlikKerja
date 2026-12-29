@@ -101,6 +101,7 @@ class DocumentUploadTest extends TestCase
         $this->assertSame($user->id, $v->user_id);
         $this->assertSame(self::NOMOR_BAKU, $v->phone_number);
         $this->assertSame(VerificationStatus::Pending, $v->status);
+        $this->assertEqualsWithDelta(now()->timestamp, $v->submitted_at->timestamp, 60); // jam aplikasi, bukan jam database
 
         // File ada di disk PRIVAT, di folder yang benar.
         $this->assertStringStartsWith('ktp/', $v->ktp_path);

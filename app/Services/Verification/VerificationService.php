@@ -61,6 +61,7 @@ class VerificationService
                     'selfie_path' => $selfiePath,
                 ]);
                 $verification->user_id = $terkunci->id; // tidak fillable: diisi kode server
+                $verification->submitted_at = now();    // jam aplikasi (WIB), bukan jam server database
                 $verification->save();                  // status otomatis 'pending'
 
                 $terkunci->verification_status = VerificationStatus::Pending;

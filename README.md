@@ -18,9 +18,17 @@ Papan tugas: https://trello.com/invite/b/6af961d2680fcaea4c10424c/ATTIe8d675c0cd
 3. cp .env.example .env
 4. php artisan key:generate
 5. Buat database kosong bernama klikkerja (MySQL 8)
-6. Isi DB_USERNAME dan DB_PASSWORD di .env
+6. Isi DB_USERNAME dan DB_PASSWORD di .env, lalu ubah OTP_DRIVER menjadi `tanpa`
 7. php artisan migrate --seed
-8. php artisan serve
+8. npm install
+9. npm run build
+10. php artisan serve, lalu buka http://localhost:8000
+
+Opsional:
+- Akun dan lowongan contoh untuk mencoba alur lamaran: php artisan db:seed --class=DemoSeeder
+- Halaman Admin ada di /admin/masuk. Aktifkan 2FA dulu: php artisan admin:2fa email-admin
+- Masuk dengan Google: isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET.
+- Email verifikasi dan lupa kata sandi: isi MAIL_*. Selama MAIL_MAILER=log, isi emailnya ada di storage/logs/laravel.log.
 
 ## REST API
 Daftar rute, contoh, dan kode kesalahan ada di [docs/API.md](docs/API.md).
