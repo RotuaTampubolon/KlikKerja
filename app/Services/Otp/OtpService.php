@@ -8,6 +8,7 @@ use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 // Mengatur seluruh aturan OTP. Controller nanti cukup memanggil service ini.
 class OtpService
@@ -22,8 +23,29 @@ class OtpService
     // Laravel mengisi $pengirim otomatis dari container (LogOtpSender, atau pengirim palsu saat test).
     public function __construct(private OtpSender $pengirim) {}
 
-    // Membuat dan mengirim satu kode OTP. Melempar OtpDitolakException jika melanggar aturan.
-    public function kirim(User $user, string $nomorMentah): OtpRequest
+    // OTP_DRIVER=tanpa di .env: langkah kode dilewati, nomor langsung disimpan.
+    public static function wajib(): bool
+    {
+        return config('klikkerja.otp_driver') !== 'tanpa';
+    }
+
+    // Menyimpan nomor TANPA kode. Kepemilikan nomornya tidak terbukti, tetapi nomor yang
+    // tidak valid atau sudah milik akun lain tetap ditolak.
+    public function simpanTanpaKode(User $user, string $nomorMentah): OtpRequest
+    {
+        $catatan = new OtpRequest([
+            'phone_number' => $this->nomorYangBolehDipakai($user, $nomorMentah),
+            'code_hash' => Hash::make(Str::random(40)), // kolom wajib diisi; kodenya tidak pernah ada
+            'expires_at' => now(),
+        ]);
+        $catatan->user_id = $user->id;
+        $catatan->forceFill(['verified_at' => now()])->save();
+
+        return $catatan;
+    }
+
+    // Mengubah nomor ke bentuk baku. Melempar OtpDitolakException jika tidak boleh dipakai akun ini.
+    private function nomorYangBolehDipakai(User $user, string $nomorMentah): string
     {
         // Ubah ke format baku dulu: semua aturan di bawah harus membandingkan nomor yang SAMA bentuknya.
         $nomor = PhoneNumber::normalize($nomorMentah);
@@ -42,6 +64,14 @@ class OtpService
         if ($dipakaiAkunLain) {
             throw OtpDitolakException::nomorTidakDapatDipakai();
         }
+
+        return $nomor;
+    }
+
+    // Membuat dan mengirim satu kode OTP. Melempar OtpDitolakException jika melanggar aturan.
+    public function kirim(User $user, string $nomorMentah): OtpRequest
+    {
+        $nomor = $this->nomorYangBolehDipakai($user, $nomorMentah);
 
         // Semua dalam satu transaksi: kalau pengiriman gagal, baris OTP ikut dibatalkan
         // sehingga permintaan yang gagal tidak menghabiskan kuota pengguna.

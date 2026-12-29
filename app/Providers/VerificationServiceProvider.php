@@ -37,6 +37,12 @@ class VerificationServiceProvider extends ServiceProvider
                 return new FonnteOtpSender((string) config('services.fonnte.token'));
             }
 
+            // 'tanpa' = langkah OTP dilewati (lihat OtpService::wajib). Pengirim ini tidak pernah dipakai,
+            // tetapi OtpService tetap membutuhkannya saat dibuat.
+            if ($driver === 'tanpa') {
+                return new LogOtpSender();
+            }
+
             // Nama yang salah ketik harus langsung ketahuan, bukan diam-diam dianggap 'log'.
             throw new InvalidArgumentException("Driver OTP '{$driver}' tidak dikenal.");
         });

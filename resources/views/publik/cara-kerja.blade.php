@@ -17,7 +17,7 @@
                 <ol class="mt-4 list-decimal space-y-4 pl-5 text-base leading-6 text-muted marker:font-bold marker:text-brand">
                     <li>Daftar dengan email atau akun Google, lalu pilih peran <strong class="text-ink">Pencari Kerja</strong>.</li>
                     <li>Lengkapi profil singkat dan pengalaman kerja.</li>
-                    <li>Verifikasi nomor WhatsApp dengan kode OTP, lalu unggah foto KTP dan selfie memegang KTP.</li>
+                    <li>Isi nomor WhatsApp, lalu unggah foto KTP dan selfie memegang KTP.</li>
                     <li>Admin memeriksa dokumen. Anda diberi tahu hasilnya.</li>
                     <li>Setelah terverifikasi, cari lowongan dan kirim lamaran.</li>
                     <li>Jika lamaran diterima, nomor WhatsApp dan alamat kerja terbuka dan Anda bisa menghubungi pemberi kerja.</li>
@@ -31,7 +31,7 @@
                 <h2 class="text-3xl font-semibold text-ink">Untuk pemberi kerja</h2>
                 <ol class="mt-4 list-decimal space-y-4 pl-5 text-base leading-6 text-muted marker:font-bold marker:text-brand">
                     <li>Daftar dengan email atau akun Google, lalu pilih peran <strong class="text-ink">Pemberi Kerja</strong> (perorangan atau usaha).</li>
-                    <li>Verifikasi nomor WhatsApp dan identitas penanggung jawab akun, sama seperti pencari kerja.</li>
+                    <li>Isi nomor WhatsApp dan verifikasi identitas penanggung jawab akun, sama seperti pencari kerja.</li>
                     <li>Setelah terverifikasi, pasang lowongan lengkap dengan upah dan jadwal.</li>
                     <li>Lihat pelamar, lalu terima atau tolak.</li>
                     <li>Jika diterima, kontak kedua pihak terbuka dan Anda bisa menghubungi pelamar lewat WhatsApp.</li>

@@ -18,7 +18,7 @@
                     <ul class="mt-2 list-disc space-y-2 pl-5">
                         <li>Data akun: nama dan alamat email. Jika Anda masuk dengan Google, juga foto profil.</li>
                         <li>Kata sandi, jika Anda mendaftar dengan email. Kata sandi disimpan dalam bentuk teracak dan tidak bisa kami baca.</li>
-                        <li>Nomor WhatsApp yang Anda verifikasi dengan kode OTP.</li>
+                        <li>Nomor WhatsApp yang Anda isi saat verifikasi akun.</li>
                         <li>Foto KTP dan selfie memegang KTP untuk pemeriksaan identitas.</li>
                         <li>Data profil, lowongan, lamaran, dan catatan aktivitas yang diperlukan untuk menjalankan layanan.</li>
                     </ul>

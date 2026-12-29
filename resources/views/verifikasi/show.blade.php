@@ -3,7 +3,7 @@
     $judul = match (true) {
         $sedangDiperiksa => 'Dokumen sedang diperiksa',
         (bool) $nomorTerverifikasi => 'Unggah dokumen identitas',
-        default => 'Verifikasi nomor WhatsApp',
+        default => $pakaiOtp ? 'Verifikasi nomor WhatsApp' : 'Lengkapi nomor WhatsApp',
     };
 @endphp
 <!DOCTYPE html>
@@ -40,9 +40,16 @@
                 </p>
 
             @elseif ($nomorTerverifikasi)
-                <p class="mt-6 text-base leading-6 text-muted">
-                    Nomor <strong class="text-ink">{{ $nomorTerverifikasi }}</strong> sudah terverifikasi.
-                </p>
+                @if ($pakaiOtp)
+                    <p class="mt-6 text-base leading-6 text-muted">
+                        Nomor <strong class="text-ink">{{ $nomorTerverifikasi }}</strong> sudah terverifikasi.
+                    </p>
+                @else
+                    <p class="mt-4 flex flex-wrap items-center gap-x-3 text-base leading-6 text-muted">
+                        <span>Nomor WhatsApp: <strong class="text-ink">{{ $nomorTerverifikasi }}</strong></span>
+                        <a href="{{ route('verifikasi.show', ['ganti' => 1]) }}" class="inline-flex min-h-11 items-center rounded-control font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Ganti nomor</a>
+                    </p>
+                @endif
 
                 @if ($alasanPenolakan)
                     <x-ui.alert class="mt-5" variant="warning" title="Verifikasi sebelumnya ditolak">
@@ -127,7 +134,11 @@
                 </div>
             @else
                 <p class="mt-3 max-w-prose text-base leading-6 text-muted">
-                    Kami akan mengirim kode 6 angka ke WhatsApp Anda untuk memastikan nomor ini milik Anda.
+                    @if ($pakaiOtp)
+                        Kami akan mengirim kode 6 angka ke WhatsApp Anda untuk memastikan nomor ini milik Anda.
+                    @else
+                        Masukkan nomor WhatsApp yang aktif. Nomor ini dipakai untuk menghubungi Anda setelah lamaran diterima.
+                    @endif
                 </p>
 
                 <form method="POST" action="{{ route('verifikasi.otp.kirim') }}" class="mt-5 grid gap-4">
@@ -142,7 +153,7 @@
                         autofocus
                         placeholder="0812 3456 7890"
                     />
-                    <x-ui.button type="submit" class="w-full">Kirim kode</x-ui.button>
+                    <x-ui.button type="submit" class="w-full">{{ $pakaiOtp ? 'Kirim kode' : 'Lanjut' }}</x-ui.button>
                 </form>
             @endif
 

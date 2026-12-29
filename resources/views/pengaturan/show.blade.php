@@ -57,13 +57,14 @@
         <x-ui.card>
             <h2 class="text-xl font-semibold">Nomor WhatsApp</h2>
             @if ($user->verification_status === \App\Enums\VerificationStatus::Verified)
-                @php($nomorBaru = session('pengaturan.nomor_baru'))
+                @php($pakaiOtp = \App\Services\Otp\OtpService::wajib())
+                @php($nomorBaru = $pakaiOtp ? session('pengaturan.nomor_baru') : null)
                 <p class="mt-2 text-base text-muted">Nomor saat ini: <strong class="text-ink">{{ $user->whatsapp_number ? '+'.$user->whatsapp_number : 'Belum ada' }}</strong></p>
 
                 <form method="POST" action="{{ route('settings.whatsapp.send') }}" class="mt-4 grid gap-3">
                     @csrf
                     <x-ui.input id="nomor" name="nomor" type="tel" label="Nomor WhatsApp baru" :value="$nomorBaru" placeholder="0812xxxxxxxx" required />
-                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ $nomorBaru ? 'Kirim ulang kode' : 'Kirim kode' }}</x-ui.button>
+                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ ! $pakaiOtp ? 'Simpan nomor baru' : ($nomorBaru ? 'Kirim ulang kode' : 'Kirim kode') }}</x-ui.button>
                 </form>
 
                 @if ($nomorBaru)

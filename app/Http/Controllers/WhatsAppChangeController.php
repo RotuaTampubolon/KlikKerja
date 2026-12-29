@@ -4,16 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Enums\VerificationStatus;
 use App\Http\Requests\SendNewWhatsAppOtpRequest;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Otp\OtpDitolakException;
 use App\Services\Otp\OtpGagalTerkirimException;
 use App\Services\Otp\OtpService;
+use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Mengganti nomor WhatsApp dari Pengaturan. Nomor baru wajib lolos OTP.
+// Mengganti nomor WhatsApp dari Pengaturan. Nomor baru wajib lolos OTP, kecuali OTP_DRIVER=tanpa.
 class WhatsAppChangeController extends Controller
 {
     private const SESI = 'pengaturan.nomor_baru';
@@ -30,6 +32,10 @@ class WhatsAppChangeController extends Controller
         // Nomor pertama disahkan lewat halaman Verifikasi (beserta KTP), bukan dari sini.
         if ($user->verification_status !== VerificationStatus::Verified) {
             return redirect()->route('verifikasi.show');
+        }
+
+        if (! OtpService::wajib()) {
+            return $this->simpan($user, fn () => $this->otp->simpanTanpaKode($user, $request->validated('nomor'))->phone_number);
         }
 
         try {
@@ -62,10 +68,14 @@ class WhatsAppChangeController extends Controller
             'kode.digits' => 'Kode verifikasi harus terdiri dari 6 angka.',
         ]);
 
-        $user = $request->user();
+        return $this->simpan($request->user(), fn () => $this->otp->cek($request->user(), $nomor, $data['kode'])->phone_number);
+    }
 
+    // $periksa mengembalikan nomor baku yang boleh disimpan, atau melempar OtpDitolakException.
+    private function simpan(User $user, Closure $periksa): RedirectResponse
+    {
         try {
-            $this->otp->cek($user, $nomor, $data['kode']);
+            $nomor = $periksa();
 
             DB::transaction(function () use ($user, $nomor) {
                 $lama = $user->whatsapp_number;
@@ -76,12 +86,12 @@ class WhatsAppChangeController extends Controller
             return $this->gagal($e->getMessage());
         } catch (UniqueConstraintViolationException) {
             // Nomor keburu disahkan untuk akun lain sejak kode dikirim.
-            $request->session()->forget(self::SESI);
+            session()->forget(self::SESI);
 
             return $this->gagal('Nomor ini tidak dapat digunakan. Gunakan nomor WhatsApp lain.');
         }
 
-        $request->session()->forget(self::SESI);
+        session()->forget(self::SESI);
 
         return redirect()->route('settings.show')->with('status', 'Nomor WhatsApp berhasil diganti.');
     }

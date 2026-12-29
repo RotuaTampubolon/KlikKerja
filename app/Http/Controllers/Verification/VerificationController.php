@@ -27,13 +27,19 @@ class VerificationController extends Controller
             $request->session()->forget('verifikasi.nomor');
         }
 
+        // Tanpa OTP, nomor yang salah ketik bisa diisi ulang. Kalau isiannya ditolak, formulirnya tetap tampil.
+        $pakaiOtp = OtpService::wajib();
+        $isiUlangNomor = ! $pakaiOtp
+            && ($request->boolean('ganti') || $request->session()->get('errors')?->hasAny(['nomor', 'otp']));
+
         return view('verifikasi.show', [
+            'pakaiOtp' => $pakaiOtp,
             // Dokumen sudah dikirim dan menunggu Admin (diisi Tahap 3): form OTP tidak ditampilkan.
             'sedangDiperiksa' => $user->verification_status === VerificationStatus::Pending,
             // Nomor yang kodenya sedang ditunggu (disimpan di session saat kode dikirim).
-            'nomorAktif' => $request->session()->get('verifikasi.nomor'),
+            'nomorAktif' => $pakaiOtp ? $request->session()->get('verifikasi.nomor') : null,
             // Nomor yang SUDAH lolos OTP, atau null.
-            'nomorTerverifikasi' => $otp->nomorTerverifikasi($user),
+            'nomorTerverifikasi' => $isiUlangNomor ? null : $otp->nomorTerverifikasi($user),
             // Alasan penolakan terakhir, hanya jika akun sedang berstatus Ditolak (supaya pengguna tahu apa yang harus diperbaiki).
             'alasanPenolakan' => $user->verification_status === VerificationStatus::Rejected
                 ? Verification::query()

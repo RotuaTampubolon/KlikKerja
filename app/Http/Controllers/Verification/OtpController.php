@@ -22,6 +22,10 @@ class OtpController extends Controller
     // POST /verifikasi/otp/kirim
     public function kirim(SendOtpRequest $request): RedirectResponse
     {
+        if (! OtpService::wajib()) {
+            return $this->simpanNomor($request);
+        }
+
         try {
             $permintaan = $this->otp->kirim($request->user(), $request->validated('nomor'));
         } catch (OtpDitolakException $e) {
@@ -42,6 +46,20 @@ class OtpController extends Controller
 
         return redirect()->route('verifikasi.show')
             ->with('status', 'Kode verifikasi telah dikirim ke WhatsApp Anda.');
+    }
+
+    // OTP_DRIVER=tanpa: nomor langsung tersimpan, lalu halaman menampilkan unggah dokumen.
+    private function simpanNomor(SendOtpRequest $request): RedirectResponse
+    {
+        try {
+            $this->otp->simpanTanpaKode($request->user(), $request->validated('nomor'));
+        } catch (OtpDitolakException $e) {
+            return redirect()->route('verifikasi.show')
+                ->withInput()
+                ->withErrors(['otp' => $e->getMessage()]);
+        }
+
+        return redirect()->route('verifikasi.show')->with('status', 'Nomor WhatsApp tersimpan.');
     }
 
     // POST /verifikasi/otp/cek

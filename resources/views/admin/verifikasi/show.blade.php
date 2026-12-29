@@ -22,7 +22,7 @@
                 <dd class="mt-1 text-base font-medium">{{ $verification->user->role?->value === 'employer' ? 'Pemberi Kerja' : 'Pencari Kerja' }}</dd>
             </div>
             <div>
-                <dt class="text-sm text-muted">Nomor WhatsApp (sudah lolos OTP)</dt>
+                <dt class="text-sm text-muted">Nomor WhatsApp (diisi pengguna)</dt>
                 <dd class="mt-1 text-base font-medium">{{ $verification->phone_number }}</dd>
             </div>
             <div>
