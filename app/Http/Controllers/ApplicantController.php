@@ -58,7 +58,12 @@ class ApplicantController extends Controller
 
         $new = ApplicationStatus::from($request->validated('status'));
 
-        $error = DB::transaction(function () use ($application, $new, $request) {
+        $ditutup = false;
+
+        $error = DB::transaction(function () use ($job, $application, $new, $request, &$ditutup) {
+            // Lowongan dikunci lebih dulu supaya dua penerimaan bersamaan tidak salah menghitung.
+            $lowongan = JobPosting::lockForUpdate()->findOrFail($job->id);
+
             // Kunci baris supaya dua keputusan bersamaan tidak saling menimpa.
             $locked = Application::lockForUpdate()->findOrFail($application->id);
 
@@ -67,6 +72,13 @@ class ApplicantController extends Controller
             }
 
             $this->changeStatus($locked, $new, $request->user()->id);
+
+            // Pekerja sudah cukup: berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
+            $ditutup = $new === ApplicationStatus::Accepted
+                && Application::where('job_id', $lowongan->id)
+                    ->where('status', ApplicationStatus::Accepted->value)
+                    ->count() >= $lowongan->worker_count
+                && $lowongan->tutup();
 
             return null;
         });
@@ -87,7 +99,9 @@ class ApplicantController extends Controller
             $application->id,
         );
 
-        return back()->with('status', 'Status lamaran diperbarui.');
+        return back()->with('status', $ditutup
+            ? 'Status lamaran diperbarui. Lowongan ditutup karena jumlah pekerja sudah terpenuhi.'
+            : 'Status lamaran diperbarui.');
     }
 
     // Satu tempat untuk mengubah status sekaligus mencatat riwayatnya.
