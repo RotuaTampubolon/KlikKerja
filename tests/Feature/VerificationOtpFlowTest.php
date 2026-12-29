@@ -100,6 +100,37 @@ class VerificationOtpFlowTest extends TestCase
             ->assertDontSee('Kirim kode');
     }
 
+    // ---------- Judul tiap tahap dan jalan keluar ----------
+
+    public function test_judul_halaman_mengikuti_tahap_verifikasi(): void
+    {
+        $user = $this->pencariKerja();
+        $judul = fn (string $teks) => '<h1 class="text-2xl font-semibold tracking-tight">'.$teks.'</h1>';
+
+        $this->actingAs($user)->get('/verifikasi')->assertSee($judul('Verifikasi nomor WhatsApp'), false);
+
+        $kode = $this->mintaKode($user);
+        $this->post(route('verifikasi.otp.cek'), ['nomor' => self::NOMOR, 'kode' => $kode]);
+        $this->get('/verifikasi')->assertSee($judul('Unggah dokumen identitas'), false);
+
+        $this->denganStatus($user, VerificationStatus::Pending);
+        $this->get('/verifikasi')
+            ->assertSee($judul('Dokumen sedang diperiksa'), false)
+            ->assertDontSee('Verifikasi nomor WhatsApp');
+    }
+
+    public function test_halaman_verifikasi_punya_tautan_kembali_ke_beranda(): void
+    {
+        $this->actingAs($this->pencariKerja())->get('/verifikasi')->assertSee('Kembali ke beranda');
+    }
+
+    public function test_keluar_membawa_pengguna_ke_beranda_sebagai_tamu(): void
+    {
+        $this->actingAs($this->pencariKerja())->post(route('logout'))->assertRedirectToRoute('beranda');
+
+        $this->assertGuest();
+    }
+
     // ---------- Kirim OTP ----------
 
     public function test_kirim_otp_berhasil_menyimpan_nomor_di_session_dan_mengirim_kode(): void

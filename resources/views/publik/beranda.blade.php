@@ -1,62 +1,72 @@
-{{-- Beranda (PRD 9): memperkenalkan KlikKerja dan mengarahkan pengunjung untuk masuk.
-     SENGAJA tanpa daftar lowongan dan tanpa kotak pencarian: pencarian lowongan mensyaratkan login. --}}
 @extends('layouts.publik')
 
+@php($tautan = 'font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand')
+
 @section('konten')
-    <section class="mx-auto max-w-5xl px-4 py-16 text-center">
-        <h1 class="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
-            Cari kerja dan cari tenaga kerja, dengan lebih jelas dan aman.
-        </h1>
-        <p class="mx-auto mt-4 max-w-xl text-gray-600">
-            KlikKerja mempertemukan pencari kerja dengan individu atau usaha kecil yang membutuhkan tenaga kerja:
-            pegawai warung, asisten rumah tangga, tukang, buruh tani, dan pekerjaan informal sejenis.
-        </p>
+    {{-- Di HP pencarian tampil sebelum gambar, supaya tombolnya terlihat tanpa menggulir. --}}
+    <section class="border-b border-line bg-surface">
+        <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-x-10">
+            <div>
+                <h1 class="text-4xl font-extrabold leading-[1.12] sm:text-5xl">Cari kerja harian di dekat rumah Anda</h1>
+                <p class="mt-4 max-w-[48ch] text-lg leading-7 text-muted">Upah tertulis sejak awal, identitas pengguna diperiksa Admin, dan gratis untuk pencari kerja.</p>
+            </div>
 
-        {{-- Ajakan bertindak, mengikuti keadaan pengunjung --}}
-        <div class="mt-8">
-            @guest
-                {{-- Pengunjung belum masuk: arahkan ke halaman masuk --}}
-                <a href="{{ route('login') }}" class="inline-block rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700">
-                    Masuk dengan Google
-                </a>
-            @else
-                {{-- Sudah masuk. verification_status adalah enum, dibandingkan lewat ->value --}}
-                @if (auth()->user()->verification_status->value === 'verified')
-                    <p class="font-medium text-emerald-700">Akun Anda sudah terverifikasi.</p>
-                @else
-                    <a href="{{ route('verifikasi.show') }}" class="inline-block rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700">
-                        Lengkapi verifikasi akun
-                    </a>
+            <div class="md:col-span-2 md:row-start-2">
+                <form method="GET" action="{{ route('job-postings.public.index') }}" role="search" class="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-soft sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto] lg:items-end">
+                    <x-ui.input id="q" name="q" type="text" label="Kata kunci" placeholder="Contoh: pegawai warung" />
+                    <x-ui.select id="region" name="region" label="Wilayah">
+                        <option value="">Semua wilayah</option>
+                        @foreach ($regionGroups as $jenis => $regions)
+                            <optgroup label="{{ $jenis }}">
+                                @foreach ($regions as $region)
+                                    <option value="{{ $region->id }}">{{ $region->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.select id="category" name="category" label="Kategori">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.button type="submit" class="min-h-12 gap-2 max-lg:self-end"><x-icon name="search" />Cari lowongan</x-ui.button>
+                </form>
+
+                <p class="mt-4 text-base text-muted">
+                    Mau melamar atau memasang lowongan?
+                    <a href="{{ route('login') }}" class="{{ $tautan }}">Masuk</a> atau
+                    <a href="{{ route('register') }}" class="{{ $tautan }}">daftar dengan email</a>.
+                </p>
+            </div>
+
+            <img src="{{ asset('images/beranda-animasi.svg') }}" alt="" width="750" height="500" fetchpriority="high" class="mx-auto max-h-44 w-full object-contain md:col-start-2 md:row-start-1 md:max-h-80">
+        </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+        @include('publik._pengumuman')
+
+        <section>
+            <div class="flex items-center justify-between gap-4">
+                <h2 class="text-2xl font-bold">Lowongan terbaru</h2>
+                @if ($latestJobs->isNotEmpty())
+                    <a href="{{ route('job-postings.public.index') }}" class="flex min-h-11 items-center whitespace-nowrap px-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat semua</a>
                 @endif
-            @endguest
-        </div>
+            </div>
 
-        <p class="mt-4 text-sm">
-            <a href="{{ route('cara-kerja') }}" class="text-gray-600 underline hover:text-gray-900">Lihat cara kerjanya</a>
-        </p>
-    </section>
-
-    {{-- Tiga alasan percaya, diambil dari rancangan produk (PRD) --}}
-    <section class="border-t bg-white">
-        <div class="mx-auto grid max-w-5xl gap-6 px-4 py-12 sm:grid-cols-3">
-            <div>
-                <h2 class="font-semibold">Pengguna terverifikasi</h2>
-                <p class="mt-2 text-sm text-gray-600">
-                    Pencari kerja dan pemberi kerja melewati verifikasi nomor WhatsApp dan pemeriksaan identitas oleh Admin sebelum memakai fitur utama.
+            @if ($latestJobs->isEmpty())
+                <p class="mt-3 text-base leading-6 text-muted">
+                    Belum ada lowongan yang dibuka saat ini. Butuh tenaga kerja?
+                    <a href="{{ route('register') }}" class="{{ $tautan }}">Pasang lowongan pertama</a>.
                 </p>
-            </div>
-            <div>
-                <h2 class="font-semibold">Kontak dibuka setelah diterima</h2>
-                <p class="mt-2 text-sm text-gray-600">
-                    Nomor WhatsApp dan alamat lengkap baru terlihat oleh kedua pihak setelah lamaran diterima.
-                </p>
-            </div>
-            <div>
-                <h2 class="font-semibold">Tanpa biaya bagi pencari kerja</h2>
-                <p class="mt-2 text-sm text-gray-600">
-                    Pencari kerja tidak dikenakan biaya untuk mendaftar, melamar, atau mendapatkan pekerjaan.
-                </p>
-            </div>
-        </div>
-    </section>
+            @else
+                <ul class="mt-3 space-y-3">
+                    @foreach ($latestJobs as $job)
+                        <li><x-job-card :job="$job" /></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 @endsection

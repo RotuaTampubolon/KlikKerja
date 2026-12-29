@@ -3,67 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Notifikasi</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
-        .wrap { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-        h1 { font-size: 1.25rem; margin: 0; }
-        .link-btn { background: none; border: 0; color: #2563eb; cursor: pointer; font-size: .85rem; padding: 0; }
-        .link-btn:hover { text-decoration: underline; }
-        .status { background: #ecfdf5; color: #047857; padding: .5rem .75rem; border-radius: .4rem; margin-bottom: .75rem; font-size: .85rem; }
-        ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; }
-        li { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem; border-bottom: 1px solid #e5e7eb; }
-        li:last-child { border-bottom: 0; }
-        li.unread { background: #eff6ff; }
-        .msg { margin: 0; font-size: .9rem; }
-        .meta { margin: .25rem 0 0; font-size: .75rem; color: #6b7280; }
-        .empty { padding: 1.5rem; text-align: center; color: #6b7280; font-size: .9rem; }
-    </style>
+    <title>Notifikasi - KlikKerja</title>
+    <x-head-assets />
 </head>
-<body>
-<div class="wrap">
-    <div class="top">
-        <h1>Notifikasi</h1>
-        <div>
-            <a href="{{ route('profile.show') }}" class="link-btn">Kembali ke profil</a>
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
+    <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header title="Notifikasi">
             @if ($notifications->contains(fn ($n) => $n->read_at === null))
-                <form method="POST" action="{{ route('notifications.read-all') }}" style="display:inline">
+                <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
-                    <button class="link-btn">Tandai semua dibaca</button>
+                    <x-ui.button type="submit" variant="secondary">Tandai semua dibaca</x-ui.button>
                 </form>
             @endif
-        </div>
-    </div>
+        </x-ui.page-header>
 
-    @if (session('status'))
-        <p class="status">{{ session('status') }}</p>
-    @endif
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
 
-    <ul>
-        @forelse ($notifications as $notification)
-            <li class="{{ $notification->read_at ? '' : 'unread' }}">
-                <div>
-                    <p class="msg">{{ $notification->message }}</p>
-                    <p class="meta">{{ $notification->created_at->diffForHumans() }}</p>
-                    @if (method_exists($notification, 'url') && ($url = $notification->url()))
-                        <a href="{{ $url }}" class="link-btn">Lihat detail</a>
-                    @endif
-                </div>
+        @if ($notifications->isNotEmpty())
+            <ul class="space-y-3">
+                @foreach ($notifications as $notification)
+                    @php
+                        $url = $notification->url();
+                        [$ikon, $warna] = match ($notification->type) {
+                            \App\Enums\NotificationType::NewApplication => ['users', 'bg-info-soft text-info'],
+                            \App\Enums\NotificationType::ApplicationAccepted => ['check', 'bg-success-soft text-success'],
+                            \App\Enums\NotificationType::VerificationResult => ['shield', 'bg-info-soft text-info'],
+                            \App\Enums\NotificationType::Warning, \App\Enums\NotificationType::Sanction, \App\Enums\NotificationType::ModerationAction => ['flag', 'bg-warning-soft text-warning'],
+                            default => ['briefcase', 'bg-paper text-muted'],
+                        };
+                    @endphp
+                    <li class="flex gap-4 rounded-card border bg-surface p-4 {{ $notification->read_at ? 'border-line' : 'border-brand' }}">
+                        <span class="grid size-11 shrink-0 place-items-center rounded-full {{ $warna }}"><x-icon :name="$ikon" /></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-base leading-6 {{ $notification->read_at ? '' : 'font-semibold' }}">{{ $notification->message }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ $notification->created_at->diffForHumans() }}@if ($notification->read_at === null). <span class="font-semibold text-brand">Belum dibaca</span>@endif</p>
+                            <div class="mt-1 flex flex-wrap gap-x-5">
+                                @if ($url)
+                                    <a href="{{ $url }}" class="inline-flex min-h-11 items-center font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat detail</a>
+                                @endif
+                                @if ($notification->read_at === null)
+                                    <form method="POST" action="{{ route('notifications.read', $notification) }}">
+                                        @csrf
+                                        <button type="submit" class="min-h-11 font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Tandai dibaca</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <x-ui.empty-state title="Belum ada notifikasi." description="Kabar tentang lamaran, verifikasi, dan akun Anda akan tampil di sini." />
+        @endif
 
-                @if ($notification->read_at === null)
-                    <form method="POST" action="{{ route('notifications.read', $notification) }}">
-                        @csrf
-                        <button class="link-btn">Tandai dibaca</button>
-                    </form>
-                @endif
-            </li>
-        @empty
-            <li class="empty">Belum ada notifikasi.</li>
-        @endforelse
-    </ul>
+        <x-ui.pagination :paginator="$notifications" />
+    </main>
 
-    <div style="margin-top:1rem">{{ $notifications->links() }}</div>
-</div>
+    <x-site-footer />
 </body>
 </html>

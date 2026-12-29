@@ -28,6 +28,15 @@ class Notification extends Model
     // Tautan tujuan. Null = notifikasi hanya informasi, tanpa halaman tujuan.
     public function url(): ?string
     {
+        // Notifikasi yang tidak terkait lamaran.
+        if ($this->type === NotificationType::VerificationResult) {
+            return route('profile.show');
+        }
+
+        if ($this->type === NotificationType::ModerationAction) {
+            return route('job-postings.index');
+        }
+
         if ($this->ref_type !== 'application' || $this->ref_id === null) {
             return null;
         }

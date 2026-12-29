@@ -49,4 +49,22 @@ class Region extends Model
     {
         return $this->hasMany(EmployerProfile::class);
     }
+
+    /**
+     * ID wilayah ini beserta seluruh turunannya, supaya memilih provinsi
+     * juga menemukan lowongan di kota, kecamatan, dan kelurahannya.
+     */
+    public static function withDescendantIds(int $id): array
+    {
+        $all = [$id];
+        $level = [$id];
+
+        // Paling dalam empat tingkat: provinsi, kabupaten/kota, kecamatan, kelurahan.
+        while ($level !== []) {
+            $level = static::whereIn('parent_id', $level)->whereNotIn('id', $all)->pluck('id')->all();
+            $all = [...$all, ...$level];
+        }
+
+        return $all;
+    }
 }

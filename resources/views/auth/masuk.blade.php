@@ -4,23 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk - KlikKerja</title>
-    {{-- Memuat CSS Tailwind hasil build Vite --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-    <main class="w-full max-w-sm bg-white rounded-xl shadow p-6 text-center">
-        <h1 class="text-2xl font-bold">KlikKerja</h1>
-        <p class="mt-2 text-gray-600">Masuk untuk mencari atau menawarkan pekerjaan.</p>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto w-full max-w-[26rem] px-4 py-7 sm:py-16">
+        <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-logo /></a>
 
-        {{-- Pesan error dari controller (withErrors) --}}
-        @error('google')
-            <p class="mt-4 text-sm text-red-600">{{ $message }}</p>
-        @enderror
+        <h1 class="sr-only">Masuk ke KlikKerja</h1>
+        <x-auth-tabs aktif="login" class="mt-7 sm:mt-10" />
 
-        <a href="{{ route('auth.google.redirect') }}"
-           class="mt-6 inline-block w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
-            Masuk dengan Google
-        </a>
+        <section class="[&_input]:border-muted/70">
+            @include('auth.partials.form-masuk')
+
+            <div class="my-6 flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+                <span class="h-px flex-1 bg-line"></span>
+                atau
+                <span class="h-px flex-1 bg-line"></span>
+            </div>
+
+            @error('google')
+                <x-ui.alert class="mb-4" variant="danger">{{ $message }}</x-ui.alert>
+            @enderror
+
+            <x-ui.button href="{{ route('auth.google.redirect') }}" variant="secondary" class="w-full border-muted/70! text-ink! hover:border-brand!">
+                Masuk dengan Google
+            </x-ui.button>
+        </section>
     </main>
 </body>
 </html>

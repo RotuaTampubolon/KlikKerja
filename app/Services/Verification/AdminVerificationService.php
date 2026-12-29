@@ -16,7 +16,7 @@ use Throwable;
 // Mengatur keputusan Admin atas pengajuan verifikasi identitas (setujui atau tolak).
 class AdminVerificationService
 {
-    // Laravel menyuntikkan pengirim pemberitahuan (sementara: LogVerificationNotifier).
+    // Laravel menyuntikkan pengirim pemberitahuan (WebVerificationNotifier).
     public function __construct(private VerificationNotifier $pemberitahu)
     {
     }

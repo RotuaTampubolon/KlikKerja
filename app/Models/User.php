@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminTaskType;
 use App\Enums\Role;
 use App\Enums\SanctionType;
 use App\Enums\VerificationStatus;
@@ -13,7 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Laravel\Sanctum\HasApiTokens;
 
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
@@ -26,7 +30,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected function casts(): array
     {
@@ -41,6 +45,42 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
         
     }
+
+    // Path foto KTP/selfie yang harus dihapus setelah akun terhapus (bukan kolom database).
+    private array $berkasIdentitas = [];
+
+    // Baris verifications ikut terhapus oleh database, tetapi FILE-nya tidak.
+    // Path dicatat sebelum akun dihapus, lalu filenya dibuang setelah penghapusan berhasil.
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            $user->berkasIdentitas = Verification::where('user_id', $user->id)
+                ->get(['ktp_path', 'selfie_path'])
+                ->flatMap(fn (Verification $v) => [$v->ktp_path, $v->selfie_path])
+                ->filter()
+                ->all();
+
+            // Tabel berikut tidak punya foreign key ke users, jadi tidak ikut terhapus oleh database.
+            $user->tokens()->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
+            foreach ([
+                AdminTaskType::Verification->value => Verification::class,
+                AdminTaskType::Report->value => Report::class,
+                AdminTaskType::Ticket->value => SupportTicket::class,
+            ] as $jenis => $model) {
+                AdminTask::where('type', $jenis)
+                    ->whereIn('ref_id', $model::where('user_id', $user->id)->select('id'))
+                    ->delete();
+            }
+        });
+
+        static::deleted(function (User $user) {
+            $berkas = $user->berkasIdentitas;
+            DB::afterCommit(fn () => Storage::disk('private')->delete($berkas));
+        });
+    }
+
     // Relasi modul Lamaran/Notifikasi (Anggota 4).
     public function notifications(): HasMany
     {
@@ -104,5 +144,17 @@ class User extends Authenticatable implements MustVerifyEmail
             // Restoration: akun bebas.
             default => null,
         };
+    }
+
+    /**
+     * ID lowongan yang sudah dilamar pengguna ini, untuk menandai kartunya.
+     *
+     * @return array<int, int>
+     */
+    public function appliedJobIds(): array
+    {
+        $profile = $this->seekerProfile;
+
+        return $profile ? Application::where('seeker_profile_id', $profile->id)->pluck('job_id')->all() : [];
     }
 }

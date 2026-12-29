@@ -2,50 +2,71 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lowongan - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-800">
-    <main class="mx-auto max-w-6xl px-6 py-10">
-        <h1 class="text-3xl font-bold">Cari Lowongan</h1>
-        <form method="GET" class="mt-6 grid gap-3 rounded-xl bg-white p-5 shadow sm:grid-cols-2 lg:grid-cols-5">
-            <input name="q" value="{{ request('q') }}" placeholder="Kata kunci" class="rounded border px-3 py-2">
-            <select name="category" class="rounded border px-3 py-2">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
+
+    <main class="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+        @php($menyaring = request()->hasAny(['q', 'category', 'region', 'job_type']) && collect(request()->only(['q', 'category', 'region', 'job_type']))->filter()->isNotEmpty())
+
+        <h1 class="text-3xl font-bold sm:text-4xl">Cari lowongan</h1>
+
+        <form method="GET" role="search" class="grid gap-4 rounded-card bg-surface p-5 shadow-soft sm:grid-cols-2 sm:[&>:first-child]:col-span-2 lg:[&>:first-child]:col-span-1 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
+            <x-ui.input id="q" name="q" type="text" label="Kata kunci" :value="request('q')" placeholder="Contoh: pegawai warung" />
+
+            <x-ui.select id="category" name="category" label="Kategori">
                 <option value="">Semua kategori</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
                 @endforeach
-            </select>
-            <select name="region" class="rounded border px-3 py-2">
+            </x-ui.select>
+
+            <x-ui.select id="region" name="region" label="Wilayah">
                 <option value="">Semua wilayah</option>
-                @foreach ($regions as $region)
-                    <option value="{{ $region->id }}" @selected(request('region') == $region->id)>{{ $region->name }}</option>
+                @foreach ($regionGroups as $jenis => $regions)
+                    <optgroup label="{{ $jenis }}">
+                        @foreach ($regions as $region)
+                            <option value="{{ $region->id }}" @selected(request('region') == $region->id)>{{ $region->name }}</option>
+                        @endforeach
+                    </optgroup>
                 @endforeach
-            </select>
-            <select name="job_type" class="rounded border px-3 py-2">
+            </x-ui.select>
+
+            <x-ui.select id="job_type" name="job_type" label="Jenis pekerjaan">
                 <option value="">Semua jenis</option>
                 @foreach ($jobTypes as $type)
                     <option value="{{ $type->value }}" @selected(request('job_type') == $type->value)>{{ $type->label() }}</option>
                 @endforeach
-            </select>
-            <button class="rounded bg-green-700 px-4 py-2 font-semibold text-white">Cari</button>
+            </x-ui.select>
+
+            <x-ui.button type="submit" class="min-h-12 gap-2 max-lg:self-end lg:col-span-1"><x-icon name="search" />Cari</x-ui.button>
         </form>
 
-        <div class="mt-8 grid gap-4">
-            @forelse ($jobPostings as $job)
-                <article class="rounded-xl border bg-white p-5">
-                    <h2 class="text-xl font-semibold">
-                        <a class="text-green-700" href="{{ route('job-postings.public.show', $job) }}">{{ $job->title }}</a>
-                    </h2>
-                    <p class="mt-2 text-gray-600">{{ $job->category->name }} - {{ $job->region->name }}</p>
-                    <p class="mt-3">Rp{{ number_format((float) $job->wage, 0, ',', '.') }} / {{ $job->wage_unit->label() }}</p>
-                </article>
-            @empty
-                <p class="rounded-xl border border-dashed p-10 text-center text-gray-500">Tidak ada lowongan yang ditemukan.</p>
-            @endforelse
-        </div>
-        <div class="mt-6">{{ $jobPostings->links() }}</div>
+        <section aria-label="Hasil lowongan" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-base text-muted"><strong class="text-ink">{{ $jobPostings->total() }}</strong> lowongan {{ $menyaring ? 'cocok dengan pencarian Anda' : 'tersedia' }}</p>
+                @if ($menyaring)
+                    <a href="{{ route('job-postings.public.index') }}" class="flex min-h-11 items-center px-2 font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Hapus pencarian</a>
+                @endif
+            </div>
+
+            @if ($jobPostings->isNotEmpty())
+                <ul class="space-y-3">
+                    @foreach ($jobPostings as $job)
+                        <li><x-job-card :job="$job" :applied="in_array($job->id, $appliedJobIds)" /></li>
+                    @endforeach
+                </ul>
+            @else
+                <x-ui.empty-state title="Tidak ada lowongan yang ditemukan." :description="$menyaring ? 'Coba kata kunci lain, atau pilih wilayah yang lebih luas.' : 'Lowongan baru akan tampil di sini.'" />
+            @endif
+
+            <x-ui.pagination class="mt-6" :paginator="$jobPostings" />
+        </section>
     </main>
+
+    <x-site-footer />
 </body>
 </html>

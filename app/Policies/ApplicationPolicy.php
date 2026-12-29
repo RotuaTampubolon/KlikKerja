@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\JobStatus;
 use App\Models\Application;
 use App\Models\JobPosting;
 use App\Models\User;
@@ -13,7 +14,8 @@ class ApplicationPolicy
     // Dipanggil: Gate::authorize('create', [Application::class, $job])
     public function create(User $user, JobPosting $job): bool
     {
-        return $job->status === 'active' && ! $job->is_hidden;
+        // status di-cast menjadi enum JobStatus, jadi harus dibandingkan dengan enum, bukan teks.
+        return $job->status === JobStatus::Active && ! $job->is_hidden && ! $job->sudahLewat();
     }
 
     // Pencari Kerja hanya boleh melihat lamarannya sendiri.

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AdminTaskType;
 use App\Enums\ReportPriority;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use App\Models\JobPosting;
+use App\Services\AdminTaskQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -48,6 +50,8 @@ class ReportController extends Controller
                 ->withErrors(['laporan' => 'Anda sudah pernah melaporkan lowongan ini.'])
                 ->withInput();
         }
+
+        AdminTaskQueue::push(AdminTaskType::Report, 'report', $report->id);
 
         return back()->with('success', 'Laporan berhasil dikirim.');
     }

@@ -1,185 +1,100 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar Pelamar - KlikKerja</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-        }
-
-        .header, .applicant-card {
-            background: white;
-            padding: 22px;
-            border-radius: 10px;
-            margin-bottom: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .applicant-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .info p {
-            margin: 7px 0;
-        }
-
-        .status {
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            border: none;
-            border-radius: 6px;
-            padding: 10px 15px;
-            cursor: pointer;
-            color: white;
-        }
-
-        .accept {
-            background: #198754;
-        }
-
-        .reject {
-            background: #dc3545;
-        }
-
-        .empty {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .message {
-            background: #d1e7dd;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-
-        .error {
-            color: #dc3545;
-            margin-bottom: 15px;
-        }
-
-        .pagination {
-            margin-top: 20px;
-        }
-    </style>
+    <x-head-assets />
 </head>
-<body>
-<div class="container">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
 
-    <div class="header">
-        <h1>Daftar Pelamar</h1>
-        <h3>{{ $job->title }}</h3>
-        <p>Total pelamar pada halaman ini: {{ $applicants->count() }}</p>
+    <main class="w-full mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header
+            title="Daftar Pelamar"
+            :description="$job->title"
+        >
+            <a href="{{ route('job-postings.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke Lowongan Saya</a>
+        </x-ui.page-header>
 
-    </div>
+        <p class="text-base text-muted"><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, butuh {{ $job->worker_count }} orang</p>
 
-    @if (session('status'))
-        <div class="message">
-            {{ session('status') }}
-        </div>
-    @endif
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
 
-    @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+        @if ($errors->any())
+            <x-ui.alert variant="danger">
+                <ul class="list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
+        @endif
 
-    @forelse ($applicants as $application)
-        <div class="applicant-card">
-            <div class="info">
-                <h3>
-                    {{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}
-                </h3>
+        <div class="space-y-4">
+            @forelse ($applicants as $application)
+                <article class="flex flex-col gap-5 rounded-card bg-surface shadow-soft p-5 sm:flex-row sm:items-start">
+                    <x-avatar :user="$application->seekerProfile->user" />
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xl font-semibold">{{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}</h2>
+                            <x-application-status :status="$application->status" />
+                        </div>
+                        <p class="mt-1 text-sm text-muted">Melamar {{ $application->created_at->diffForHumans() }}</p>
 
+                        @if ($application->seekerProfile->summary)
+                            <p class="mt-3 max-w-prose whitespace-pre-line text-base leading-6">{{ $application->seekerProfile->summary }}</p>
+                        @endif
 
-<a href="{{ route('job-postings.index') }}">Kembali ke Lowongan Saya</a>
-                <p>
-                    Tanggal melamar:
-                    {{ $application->created_at->format('d-m-Y H:i') }}
-                </p>
+                        <h3 class="mt-4 text-base font-semibold">Pengalaman kerja</h3>
+                        <ul class="mt-1 space-y-1 text-base text-muted">
+                            @forelse ($application->seekerProfile->workExperiences as $experience)
+                                <li>
+                                    <span class="font-medium text-ink">{{ $experience->title }}</span>{{ $experience->workplace ? ' di '.$experience->workplace : '' }}
+                                    @if ($experience->started_at)
+                                        ({{ $experience->started_at->translatedFormat('M Y') }} - {{ $experience->ended_at?->translatedFormat('M Y') ?? 'sekarang' }})
+                                    @endif
+                                </li>
+                            @empty
+                                <li>Belum ada pengalaman yang diisi.</li>
+                            @endforelse
+                        </ul>
+                    </div>
 
-                <p>
-                    Status:
-                    <span class="status">
-                        {{ $application->status->value }}
-                    </span>
-                </p>
-            </div>
+                    @if (!$application->status->isFinal())
+                        <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
+                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
+                                  onsubmit="return confirm('Terima pelamar ini? Keputusan tidak dapat diubah.')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="accepted">
+                                <x-ui.button type="submit" class="w-full">Terima</x-ui.button>
+                            </form>
 
-            @if (!$application->status->isFinal())
-                <div class="actions">
-                    <form method="POST"
-                          action="{{ route('applicants.update', [$job, $application]) }}">
-                        @csrf
-                        @method('PATCH')
-
-                        <input type="hidden" name="status" value="accepted">
-
-                        <button type="submit" class="accept">
-                            Terima
-                        </button>
-                    </form>
-
-                    <form method="POST"
-                          action="{{ route('applicants.update', [$job, $application]) }}">
-                        @csrf
-                        @method('PATCH')
-
-                        <input type="hidden" name="status" value="rejected">
-
-                        <button type="submit" class="reject">
-                            Tolak
-                        </button>
-                    </form>
+                            <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
+                                  onsubmit="return confirm('Tolak pelamar ini? Keputusan tidak dapat diubah.')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="rejected">
+                                <x-ui.button type="submit" variant="secondary" class="w-full">Tolak</x-ui.button>
+                            </form>
+                        </div>
+                    @elseif ($application->status === \App\Enums\ApplicationStatus::Accepted)
+                        <x-ui.button href="{{ route('applications.contact.employer', [$job, $application]) }}">Lihat kontak</x-ui.button>
+                    @endif
+                </article>
+            @empty
+                <div class="py-5">
+                    <x-ui.empty-state title="Belum ada pelamar untuk lowongan ini." />
                 </div>
-            @else
-                <strong>Keputusan sudah diberikan.</strong>
-            @endif
+            @endforelse
         </div>
-    @empty
-        <div class="empty">
-            <p>Belum ada pelamar untuk lowongan ini.</p>
-        </div>
-    @endforelse
 
-    <div class="pagination">
-        {{ $applicants->links() }}
-    </div>
+        <x-ui.pagination :paginator="$applicants" />
+    </main>
 
-</div>
+    <x-site-footer />
 </body>
 </html>

@@ -2,16 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Enums\JobStatus;
+use App\Models\Application;
 use App\Models\Category;
 use App\Models\JobPosting;
 use App\Models\Region;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\MembuatLowongan;
 use Tests\TestCase;
 
 class JobPostingTest extends TestCase
 {
+    use MembuatLowongan;
     use RefreshDatabase;
 
     public function test_authenticated_user_can_view_job_posting_index(): void
@@ -504,5 +508,67 @@ class JobPostingTest extends TestCase
             'payment_time' => 'setelah_pekerjaan',
             'location_detail' => 'Medan',
         ];
+    }
+
+    public function test_pesan_berhasil_tampil_setelah_membuat_dan_mengubah_lowongan(): void
+    {
+        $user = User::factory()->employer()->identityVerified()->create();
+        [$category, $region] = $this->createCategoryAndRegion();
+        $data = $this->validJobPostingData($category, $region);
+
+        $this->actingAs($user)->followingRedirects()->post('/lowongan-saya', $data)
+            ->assertSee('Lowongan berhasil dibuat.');
+
+        $this->followingRedirects()->put(route('job-postings.update', JobPosting::sole()), $data)
+            ->assertSee('Lowongan berhasil diperbarui.');
+    }
+
+    public function test_pemilik_menutup_lowongan_sehingga_tidak_tampil_dan_tidak_bisa_dilamar(): void
+    {
+        $job = $this->buatLowongan(['title' => 'Jaga Toko']);
+        $pencari = User::factory()->seeker()->identityVerified()->create();
+        Application::create(['job_id' => $job->id, 'seeker_profile_id' => $pencari->seekerProfile()->create()->id]);
+
+        $this->actingAs($job->user)->get(route('job-postings.index'))
+            ->assertSee(route('job-postings.close', $job))
+            ->assertSee('return confirm(\'Tutup lowongan ini?', false);
+
+        $this->followingRedirects()->patch(route('job-postings.close', $job))
+            ->assertSee('Lowongan ditutup.')
+            ->assertSee('Ditutup')
+            ->assertDontSee(route('job-postings.close', $job));
+
+        $this->assertSame(JobStatus::Closed, $job->fresh()->status);
+
+        // Pelamar yang sudah masuk tetap bisa diputuskan.
+        $lamaran = Application::sole();
+        $this->patch(route('applicants.update', [$job, $lamaran]), ['status' => 'accepted'])->assertSessionHasNoErrors();
+        $this->assertSame('accepted', $lamaran->fresh()->status->value);
+
+        $this->actingAs(User::factory()->seeker()->identityVerified()->create());
+        $this->get(route('job-postings.public.index'))->assertDontSee('Jaga Toko');
+        $this->post(route('applications.store', $job))->assertForbidden();
+    }
+
+    public function test_hanya_pemilik_yang_bisa_menutup_lowongan(): void
+    {
+        $job = $this->buatLowongan();
+
+        $this->patch(route('job-postings.close', $job))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->employer()->identityVerified()->create())
+            ->patch(route('job-postings.close', $job))->assertForbidden();
+
+        $this->assertSame(JobStatus::Active, $job->fresh()->status);
+    }
+
+    public function test_lowongan_yang_diturunkan_admin_tidak_bisa_ditutup(): void
+    {
+        $job = $this->buatLowongan(['status' => 'unpublished']);
+
+        $this->actingAs($job->user)->get(route('job-postings.index'))->assertDontSee(route('job-postings.close', $job));
+        $this->followingRedirects()->from(route('job-postings.index'))->patch(route('job-postings.close', $job))
+            ->assertSee('Hanya lowongan aktif yang dapat ditutup.');
+
+        $this->assertSame(JobStatus::Unpublished, $job->fresh()->status);
     }
 }

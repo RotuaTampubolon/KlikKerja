@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckOtpRequest;
 use App\Http\Requests\SendOtpRequest;
 use App\Services\Otp\OtpDitolakException;
+use App\Services\Otp\OtpGagalTerkirimException;
 use App\Services\Otp\OtpService;
 use Illuminate\Http\RedirectResponse;
 
@@ -28,6 +29,12 @@ class OtpController extends Controller
             return redirect()->route('verifikasi.show')
                 ->withInput()
                 ->withErrors(['otp' => $e->getMessage()]);
+        } catch (OtpGagalTerkirimException $e) {
+            report($e); // alasan teknis masuk log, pengguna cukup diminta mencoba lagi
+
+            return redirect()->route('verifikasi.show')
+                ->withInput()
+                ->withErrors(['otp' => OtpGagalTerkirimException::PESAN_PENGGUNA]);
         }
 
         // Simpan nomor baku di session agar halaman menampilkan kolom kode, juga setelah di-refresh.

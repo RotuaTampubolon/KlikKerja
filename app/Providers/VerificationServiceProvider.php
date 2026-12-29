@@ -2,10 +2,11 @@
 
 namespace App\Providers;
 
+use App\Services\Otp\FonnteOtpSender;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\OtpSender;
-use App\Services\Verification\LogVerificationNotifier;
 use App\Services\Verification\VerificationNotifier;
+use App\Services\Verification\WebVerificationNotifier;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use RuntimeException;
@@ -31,15 +32,16 @@ class VerificationServiceProvider extends ServiceProvider
                 return new LogOtpSender();
             }
 
-            // Driver lain (mis. WhatsApp API sungguhan) belum ada. Nama yang salah ketik
-            // harus langsung ketahuan, bukan diam-diam dianggap 'log'.
+            // Driver 'fonnte' mengirim kode ke WhatsApp sungguhan (butuh FONNTE_TOKEN di .env).
+            if ($driver === 'fonnte') {
+                return new FonnteOtpSender((string) config('services.fonnte.token'));
+            }
+
+            // Nama yang salah ketik harus langsung ketahuan, bukan diam-diam dianggap 'log'.
             throw new InvalidArgumentException("Driver OTP '{$driver}' tidak dikenal.");
         });
 
-        // Pemberitahuan hasil verifikasi. Sementara memakai stub yang menulis ke log.
-        // Saat NotificationService milik Anggota 4 siap: buat kelas baru yang mengimplementasikan
-        // VerificationNotifier dan memanggil NotificationService::send(...), lalu ganti kelas di bawah.
-        // Baris ini HARUS berada di dalam register(), SETELAH blok OtpSender di atas selesai (setelah tanda "});").
-        $this->app->bind(VerificationNotifier::class, LogVerificationNotifier::class);
+        // Pemberitahuan hasil verifikasi masuk ke halaman Notifikasi pengguna.
+        $this->app->bind(VerificationNotifier::class, WebVerificationNotifier::class);
     }
 }

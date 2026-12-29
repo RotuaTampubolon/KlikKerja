@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\AdminTaskType;
 use App\Enums\SupportTicketStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateSupportTicketRequest;
 use App\Models\Admin;
 use App\Models\SupportTicket;
+use App\Services\AdminTaskQueue;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +54,10 @@ class AdminTicketController extends Controller
             'ditugaskan_dari' => $penugasLama,
             'ditugaskan_ke' => $ticket->assigned_to,
         ]);
+
+        if ($ticket->status === SupportTicketStatus::Resolved) {
+            AdminTaskQueue::complete(AdminTaskType::Ticket, 'support_ticket', $ticket->id, $request->user('admin'), 'tiket selesai');
+        }
 
         return back()->with('status', 'Tiket diperbarui.');
     }

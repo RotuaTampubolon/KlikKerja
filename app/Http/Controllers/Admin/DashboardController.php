@@ -12,6 +12,12 @@ class DashboardController extends Controller
     // Laravel menyuntikkan DashboardStatistik otomatis.
     public function __invoke(DashboardStatistik $statistik): View
     {
-        return view('admin.dashboard', ['kartu' => $statistik->kartu()]);
+        return view('admin.dashboard', [
+            'kartu' => $statistik->kartu(),
+            'harian' => $statistik->harian(),
+            'kategori' => $statistik->kategori(),
+            'perluDitangani' => $statistik->perluDitangani(),
+            'aktivitas' => $statistik->aktivitas(),
+        ]);
     }
 }

@@ -21,7 +21,7 @@ class EnsureRole
         }
 
         // Salah peran = 403, bukan redirect: pengguna sudah dikenal, hanya tidak berhak.
-        abort(403);
+        abort(403, 'Peran akun Anda tidak berhak membuka bagian ini.');
     }
 
     private function hasRole(Request $request, string $role): bool

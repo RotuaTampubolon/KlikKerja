@@ -3,47 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lamaran Saya</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1f2937; }
-        .wrap { max-width: 42rem; margin: 0 auto; padding: 1rem; }
-        h1 { font-size: 1.25rem; }
-        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; }
-        ul { list-style: none; margin: 0; padding: 0; }
-        li { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem; border-bottom: 1px solid #e5e7eb; }
-        li:last-child { border-bottom: 0; }
-        .meta { color: #6b7280; font-size: .8rem; margin: .2rem 0 0; }
-        .badge { font-size: .75rem; background: #e5e7eb; border-radius: 1rem; padding: .1rem .6rem; align-self: center; white-space: nowrap; }
-        .ok { background: #ecfdf5; color: #047857; padding: .5rem .75rem; border-radius: .4rem; font-size: .85rem; }
-        .empty { padding: 1.5rem; text-align: center; color: #6b7280; font-size: .9rem; }
-        a { color: #2563eb; }
-    </style>
+    <title>Lamaran Saya - KlikKerja</title>
+    <x-head-assets />
 </head>
-<body>
-<div class="wrap">
-    <h1>Lamaran Saya</h1>
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
 
-    @if (session('status'))
-        <p class="ok">{{ session('status') }}</p>
-    @endif
+    <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header title="Lamaran Saya" />
 
-    <div class="card">
-        <ul>
-            @forelse ($applications as $application)
-                <li>
-                    <div>
-                        <a href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
-                        <p class="meta">Dikirim {{ $application->created_at->diffForHumans() }}</p>
-                    </div>
-                    <span class="badge">{{ $application->status->label() }}</span>
-                </li>
-            @empty
-                <li class="empty">Anda belum melamar lowongan apa pun.</li>
-            @endforelse
-        </ul>
-    </div>
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
 
-    <div style="margin-top:1rem">{{ $applications->links() }}</div>
-</div>
+        @if ($applications->isNotEmpty())
+            <ul class="space-y-3">
+                @foreach ($applications as $application)
+                    <li class="relative flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-card bg-surface shadow-soft p-4 transition-shadow hover:shadow-lift sm:p-5">
+                        <x-category-cover :category="$application->job?->category" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
+                        <div class="min-w-0 flex-1">
+                            <a class="font-display text-[1.375rem] font-semibold leading-7 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand" href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
+                            @if ($application->job)
+                                <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}, {{ $application->job->region->name }}</p>
+                            @endif
+                            <x-application-status :status="$application->status" class="mt-2 sm:hidden" />
+                            <p class="mt-1 text-sm text-muted">Dikirim {{ $application->created_at->diffForHumans() }}</p>
+                        </div>
+                        <x-application-status :status="$application->status" class="max-sm:hidden" />
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <x-ui.empty-state title="Anda belum melamar lowongan apa pun." description="Lamaran yang Anda kirim dan perkembangannya akan tampil di sini.">
+                <x-ui.button href="{{ route('job-postings.public.index') }}">Cari lowongan</x-ui.button>
+            </x-ui.empty-state>
+        @endif
+
+        <x-ui.pagination :paginator="$applications" />
+    </main>
+
+    <x-site-footer />
 </body>
 </html>

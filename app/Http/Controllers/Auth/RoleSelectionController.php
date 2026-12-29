@@ -59,7 +59,7 @@ class RoleSelectionController extends Controller
             ]);
         });
 
-        // Sementara ke beranda. Nanti diarahkan ke pelengkapan profil.
-        return redirect('/');
+        // Pencari Kerja kembali ke lowongan yang tadi dibuka (jika ada). Selain itu ke beranda.
+        return $role === Role::Seeker ? redirect()->intended('/') : redirect('/');
     }
 }

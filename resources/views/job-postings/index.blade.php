@@ -1,170 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lowongan Saya - KlikKerja</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-head-assets />
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-800">
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+    <x-user-nav />
 
-    <header class="border-b border-gray-200 bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <a href="/" class="text-2xl font-bold text-green-700">
-                KlikKerja
-            </a>
+    <main class="w-full mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+        <x-ui.page-header
+            title="Lowongan Saya"
+            description="Kelola lowongan pekerjaan yang telah Anda buat."
+        >
+            <x-ui.button href="{{ route('job-postings.create') }}">Buat Lowongan</x-ui.button>
+        </x-ui.page-header>
 
-            <span class="text-sm text-gray-500">
-                Area Pemberi Kerja
-            </span>
-        </div>
-    </header>
+        @if (session('success'))
+            <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
+        @endif
 
-    <main class="mx-auto max-w-7xl px-6 py-10">
-
-        <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">
-                    Lowongan Saya
-                </h1>
-
-                <p class="mt-2 text-gray-600">
-                    Kelola lowongan pekerjaan yang telah Anda buat.
-                </p>
-            </div>
-
-            <a href="{{ route('job-postings.create') }}"
-               class="inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
-                + Buat Lowongan
-            </a>
-        </div>
+        @error('status')
+            <x-ui.alert variant="danger">{{ $message }}</x-ui.alert>
+        @enderror
 
         @if ($jobPostings->count() > 0)
-
-            <div class="space-y-4">
-
+            <ul class="space-y-4">
                 @foreach ($jobPostings as $job)
-                    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-
-                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-
-                            <div class="flex-1">
-                                <h2 class="text-xl font-semibold text-gray-900">
-                                    {{ $job->title }}
-                                </h2>
-
-                                <div class="mt-2 flex flex-wrap gap-2 text-sm text-gray-500">
-                                    <span>
-                                        {{ $job->category?->name ?? 'Kategori belum tersedia' }}
-                                    </span>
-
-                                    <span>•</span>
-
-                                    <span>
-                                        {{ $job->region?->name ?? 'Wilayah belum tersedia' }}
-                                    </span>
-                                </div>
-
-                                <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Jumlah Pekerja</p>
-                                        <p class="font-medium">
-                                            {{ $job->worker_count }} orang
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Jenis Pekerjaan</p>
-                                        <p class="font-medium">
-                                            {{ $job->job_type->label() }}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Tanggal Kerja</p>
-                                        <p class="font-medium">
-                                            {{ $job->work_date }}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Upah</p>
-                                        <p class="font-medium text-green-700">
-                                            Rp{{ number_format((float) $job->wage, 0, ',', '.') }}
-                                            /{{ $job->wage_unit->label() }}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Metode Pembayaran</p>
-                                        <p class="font-medium">
-                                            {{ $job->payment_method->label() }}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <p class="text-sm text-gray-500">Status</p>
-
-                                        @if ($job->status === \App\Enums\JobStatus::Active)
-                                            <span class="mt-1 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                                {{ $job->status->label() }}
-                                            </span>
-                                        @else
-                                            <span class="mt-1 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-                                                {{ $job->status->label() }}
-                                            </span>
+                    <li class="rounded-card bg-surface shadow-soft p-5">
+                        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex min-w-0 items-start gap-4">
+                                <x-category-cover :category="$job->category" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="text-2xl font-semibold leading-7">{{ $job->title }}</h2>
+                                        <x-ui.badge :variant="$job->status === \App\Enums\JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
+                                        @if ($job->is_hidden)
+                                            <x-ui.badge variant="warning">Disembunyikan Admin</x-ui.badge>
                                         @endif
                                     </div>
-
+                                    <p class="mt-2"><x-wage :job="$job" /></p>
+                                    <p class="mt-2 text-base text-muted">{{ $job->region?->name ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
                                 </div>
                             </div>
 
+                            <div class="grid shrink-0 gap-2 sm:grid-cols-2">
+                                <x-ui.button href="{{ route('applicants.index', $job) }}" :variant="$job->new_applications_count > 0 ? 'primary' : 'secondary'" class="gap-2">
+                                    <x-icon name="users" />{{ $job->applications_count }} pelamar
+                                    @if ($job->new_applications_count > 0)
+                                        <span class="rounded-full bg-wage px-2 text-sm font-bold text-ink">{{ $job->new_applications_count }} baru</span>
+                                    @endif
+                                </x-ui.button>
+                                <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" class="gap-2"><x-icon name="pencil" />Edit lowongan</x-ui.button>
+                                @if ($job->status === \App\Enums\JobStatus::Active)
+                                    <form method="POST" action="{{ route('job-postings.close', $job) }}" class="sm:col-span-2"
+                                          onsubmit="return confirm('Tutup lowongan ini? Lowongan tidak menerima lamaran lagi dan tidak dapat dibuka kembali.')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <x-ui.button type="submit" variant="secondary" class="w-full">Tutup lowongan</x-ui.button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
-
-                        <div class="mt-4">
-                            <a href="{{ route('job-postings.edit', $job) }}"
-                               class="inline-flex rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-50">
-                                Edit Lowongan
-                            </a>
-                        </div>
-                    </article>
+                    </li>
                 @endforeach
+            </ul>
 
-            </div>
-
-            <div class="mt-6">
-                {{ $jobPostings->links() }}
-            </div>
-
+            <x-ui.pagination :paginator="$jobPostings" />
         @else
-
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-
-                <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl">
-                    📋
-                </div>
-
-                <h2 class="text-xl font-semibold text-gray-900">
-                    Belum Ada Lowongan
-                </h2>
-
-                <p class="mx-auto mt-2 max-w-md text-gray-500">
-                    Anda belum membuat lowongan pekerjaan.
-                    Mulai buat lowongan untuk menemukan pekerja yang sesuai.
-                </p>
-
-                <a href="{{ route('job-postings.create') }}"
-                   class="mt-6 inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
-                    Buat Lowongan Pertama
-                </a>
-
-            </div>
-
+            <x-ui.empty-state
+                title="Belum Ada Lowongan"
+                description="Anda belum membuat lowongan pekerjaan. Mulai buat lowongan untuk menemukan pekerja yang sesuai."
+            >
+                <x-ui.button href="{{ route('job-postings.create') }}">Buat Lowongan Pertama</x-ui.button>
+            </x-ui.empty-state>
         @endif
-
     </main>
 
+    <x-site-footer />
 </body>
 </html>
