@@ -201,4 +201,66 @@ class JobPostingApiTest extends TestCase
     {
         $this->get('/api/v1/tidak-ada')->assertNotFound()->assertHeader('content-type', 'application/json');
     }
+
+    public function test_patch_hanya_mengubah_kolom_yang_dikirim(): void
+    {
+        $job = $this->buatLowongan(['user_id' => $this->pemberi()->id, 'requirements' => 'Bawa sepatu']);
+
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['title' => 'Judul Baru'])
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Judul Baru')
+            ->assertJsonPath('data.requirements', 'Bawa sepatu')
+            ->assertJsonPath('data.start_time', '08:00')
+            ->assertJsonPath('data.wage', 100000);
+
+        // null yang dikirim sengaja berarti "kosongkan", bukan "tidak dikirim".
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['requirements' => null])
+            ->assertOk()
+            ->assertJsonPath('data.requirements', null);
+    }
+
+    public function test_put_tetap_menuntut_isian_lengkap(): void
+    {
+        $job = $this->buatLowongan(['user_id' => $this->pemberi()->id]);
+
+        $this->putJson("/api/v1/my/jobs/{$job->id}", ['title' => 'Judul Baru'])
+            ->assertUnprocessable()->assertJsonValidationErrors('description');
+    }
+
+    public function test_patch_memakai_aturan_yang_sama_dengan_put(): void
+    {
+        $job = $this->buatLowongan(['user_id' => $this->pemberi()->id]);
+
+        // Jam selesai diperiksa terhadap jam mulai yang tersimpan (08:00).
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['end_time' => '07:00'])
+            ->assertUnprocessable()->assertJsonValidationErrors('end_time');
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['title' => ''])
+            ->assertUnprocessable()->assertJsonValidationErrors('title');
+
+        $this->lamar($job);
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['wage' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors('wage');
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['title' => 'Boleh Diganti'])->assertOk();
+    }
+
+    public function test_pemilik_menutup_lowongan_sekali_saja(): void
+    {
+        $job = $this->buatLowongan(['user_id' => $this->pemberi()->id]);
+
+        $this->postJson("/api/v1/my/jobs/{$job->id}/close")->assertOk()->assertJsonPath('data.status', 'closed');
+        $this->getJson("/api/v1/jobs/{$job->slug}")->assertNotFound();
+        $this->postJson("/api/v1/my/jobs/{$job->id}/close")->assertConflict();
+    }
+
+    public function test_lowongan_orang_lain_tidak_bisa_dipatch_atau_ditutup(): void
+    {
+        $job = $this->buatLowongan();
+
+        $this->postJson("/api/v1/my/jobs/{$job->id}/close")->assertUnauthorized();
+        $this->pemberi();
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['title' => 'Dibajak'])->assertForbidden();
+        $this->postJson("/api/v1/my/jobs/{$job->id}/close")->assertForbidden();
+
+        $this->assertSame(['Tukang Kebun', 'active'], [$job->fresh()->title, $job->fresh()->status->value]);
+    }
 }

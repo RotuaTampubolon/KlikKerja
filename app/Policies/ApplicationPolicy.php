@@ -15,7 +15,7 @@ class ApplicationPolicy
     public function create(User $user, JobPosting $job): bool
     {
         // status di-cast menjadi enum JobStatus, jadi harus dibandingkan dengan enum, bukan teks.
-        return $job->status === JobStatus::Active && ! $job->is_hidden;
+        return $job->status === JobStatus::Active && ! $job->is_hidden && ! $job->sudahLewat();
     }
 
     // Pencari Kerja hanya boleh melihat lamarannya sendiri.

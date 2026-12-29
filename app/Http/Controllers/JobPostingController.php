@@ -122,6 +122,16 @@ class JobPostingController extends Controller
             ->with('success', 'Lowongan berhasil diperbarui.');
     }
 
+    // Berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
+    public function close(Request $request, JobPosting $jobPosting): RedirectResponse
+    {
+        $this->authorizeOwnership($request, $jobPosting);
+
+        return $jobPosting->tutup()
+            ? redirect()->route('job-postings.index')->with('success', 'Lowongan ditutup.')
+            : redirect()->route('job-postings.index')->withErrors(['status' => 'Hanya lowongan aktif yang dapat ditutup.']);
+    }
+
     private function authorizeOwnership(
         Request $request,
         JobPosting $jobPosting

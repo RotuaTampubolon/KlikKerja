@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\JobType;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\JobPostingController;
@@ -14,6 +15,10 @@ Route::prefix('v1')->name('api.')->middleware('throttle:60,1,api')->group(functi
     Route::get('/jobs', [JobPostingController::class, 'index'])->name('jobs.index');
     Route::get('/jobs/{job:slug}', [JobPostingController::class, 'show'])->name('jobs.show');
     Route::get('/categories', fn () => ['data' => Category::orderBy('name')->get(['id', 'name', 'slug'])])->name('categories.index');
+    Route::get('/job-types', fn () => ['data' => array_map(
+        fn (JobType $jenis) => ['value' => $jenis->value, 'label' => $jenis->label()],
+        JobType::cases()
+    )])->name('job-types.index');
     Route::get('/regions/{parent?}', [RegionController::class, 'index'])->whereNumber('parent')->name('regions.index');
 
     // Perlu token
@@ -26,6 +31,8 @@ Route::prefix('v1')->name('api.')->middleware('throttle:60,1,api')->group(functi
             Route::get('/', [JobPostingController::class, 'mine'])->name('index');
             Route::post('/', [JobPostingController::class, 'store'])->name('store');
             Route::put('/{jobPosting}', [JobPostingController::class, 'update'])->name('update');
+            Route::patch('/{jobPosting}', [JobPostingController::class, 'update'])->name('patch');
+            Route::post('/{jobPosting}/close', [JobPostingController::class, 'close'])->name('close');
             Route::delete('/{jobPosting}', [JobPostingController::class, 'destroy'])->name('destroy');
         });
 

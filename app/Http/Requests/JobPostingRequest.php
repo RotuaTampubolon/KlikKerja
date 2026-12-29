@@ -8,6 +8,7 @@ use App\Enums\PaymentTime;
 use App\Enums\WageUnit;
 use App\Models\JobPosting;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -20,6 +21,21 @@ class JobPostingRequest extends FormRequest
         $job = $this->lowongan();
 
         return $job === null || (int) $job->user_id === (int) $this->user()->id;
+    }
+
+    // PATCH hanya mengirim kolom yang berubah. Sisanya diisi dari data tersimpan,
+    // supaya aturan di bawah tetap memeriksa lowongan secara utuh.
+    protected function prepareForValidation(): void
+    {
+        if (! $this->isMethod('PATCH')) {
+            return;
+        }
+
+        $lama = Arr::only($this->lowongan()->getAttributes(), array_keys($this->rules()));
+        $lama['start_time'] = substr($lama['start_time'], 0, 5);
+        $lama['end_time'] = substr($lama['end_time'], 0, 5);
+
+        $this->mergeIfMissing($lama);
     }
 
     public function rules(): array

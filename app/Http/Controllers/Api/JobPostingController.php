@@ -66,6 +66,14 @@ class JobPostingController extends Controller
         return new JobPostingResource($jobPosting->load(self::RELASI));
     }
 
+    public function close(Request $request, JobPosting $jobPosting): JobPostingResource
+    {
+        abort_unless((int) $jobPosting->user_id === (int) $request->user()->id, 403);
+        abort_unless($jobPosting->tutup(), 409, 'Hanya lowongan aktif yang dapat ditutup.');
+
+        return new JobPostingResource($jobPosting->refresh()->load(self::RELASI));
+    }
+
     // Lowongan yang sudah punya pelamar, laporan, atau riwayat moderasi tidak boleh hilang.
     public function destroy(Request $request, JobPosting $jobPosting): Response
     {

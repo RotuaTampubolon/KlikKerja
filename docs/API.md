@@ -16,11 +16,14 @@ Alamat dasar lokal: `http://127.0.0.1:8000/api/v1`
 | GET | `/categories` | Daftar kategori | Publik | 200 |
 | GET | `/regions` | Daftar provinsi | Publik | 200 |
 | GET | `/regions/{id}` | Wilayah di bawah `{id}` | Publik | 200 |
+| GET | `/job-types` | Daftar jenis pekerjaan | Publik | 200 |
 | GET | `/jobs` | Daftar lowongan aktif | Publik | 200 |
 | GET | `/jobs/{slug}` | Detail lowongan | Publik | 200 |
 | GET | `/my/jobs` | Lowongan milik sendiri | token, Pemberi Kerja | 200 |
 | POST | `/my/jobs` | Membuat lowongan | token, Pemberi Kerja | 201 |
-| PUT | `/my/jobs/{id}` | Mengubah lowongan | token, pemilik | 200 |
+| PUT | `/my/jobs/{id}` | Mengganti seluruh isi lowongan | token, pemilik | 200 |
+| PATCH | `/my/jobs/{id}` | Mengubah sebagian isi lowongan | token, pemilik | 200 |
+| POST | `/my/jobs/{id}/close` | Menutup lowongan | token, pemilik | 200 |
 | DELETE | `/my/jobs/{id}` | Menghapus lowongan | token, pemilik | 204 |
 | POST | `/jobs/{slug}/applications` | Melamar | token, Pencari Kerja | 201 |
 | GET | `/applications` | Lamaran milik sendiri | token, Pencari Kerja | 200 |
@@ -28,15 +31,74 @@ Alamat dasar lokal: `http://127.0.0.1:8000/api/v1`
 
 Pemberi Kerja dan Pencari Kerja harus sudah lolos verifikasi identitas.
 
+## Jenis resource
+
+Empat jenis resource REST dan contohnya di API ini:
+
+| Jenis | Arti | Contoh |
+|---|---|---|
+| Document | Satu data | `/jobs/{slug}`, `/applications/{id}` |
+| Collection | Kumpulan data yang alamat anggotanya dibuat server | `/jobs`, `/my/jobs`, `/applications` |
+| Store | Kumpulan yang isi dan alamatnya diatur klien | Tidak dipakai di API ini |
+| Controller | Tindakan yang tidak cocok dengan tambah, ubah, atau hapus biasa | `/my/jobs/{id}/close` |
+
 ## Mencari lowongan
 
 `GET /jobs?q=kebun&category=1&region=2&job_type=harian&page=1`
 
-Semua parameter boleh dikosongkan. Hasil dibagi 12 per halaman; keterangan halaman ada di `meta` dan `links`.
+Semua parameter boleh dikosongkan. Hasil dibagi 12 per halaman; keterangan halaman ada di `meta` dan `links`. Lowongan yang tanggal kerjanya sudah lewat tidak ikut tampil.
+
+Contoh jawaban (`meta` diringkas):
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "slug": "tukang-kebun",
+      "title": "Tukang Kebun",
+      "description": "Merawat taman.",
+      "requirements": null,
+      "category": { "id": 1, "name": "Kebersihan" },
+      "region": { "id": 1, "name": "Kabupaten Toba" },
+      "worker_count": 1,
+      "job_type": "harian",
+      "work_date": "2026-12-30",
+      "start_time": "08:00",
+      "end_time": "16:00",
+      "wage": 100000,
+      "wage_unit": "per_hari",
+      "payment_method": "tunai",
+      "payment_time": "setelah_pekerjaan",
+      "created_at": "2026-12-29T13:42:35+07:00"
+    }
+  ],
+  "links": {
+    "first": "http://127.0.0.1:8000/api/v1/jobs?page=1",
+    "last": "http://127.0.0.1:8000/api/v1/jobs?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 12, "total": 1 }
+}
+```
+
+`GET /job-types` memberi nilai yang boleh dipakai untuk `job_type`:
+
+```json
+{
+  "data": [
+    { "value": "harian", "label": "Harian" },
+    { "value": "paruh_waktu", "label": "Paruh Waktu" },
+    { "value": "penuh_waktu", "label": "Penuh Waktu" },
+    { "value": "kontrak", "label": "Kontrak" }
+  ]
+}
+```
 
 ## Isian lowongan
 
-Dipakai oleh `POST /my/jobs` dan `PUT /my/jobs/{id}`. PUT mengganti seluruh isi, jadi semua kolom wajib dikirim.
+Dipakai oleh `POST`, `PUT`, dan `PATCH`. `PUT` mengganti seluruh isi, jadi semua kolom wajib dikirim. `PATCH` cukup mengirim kolom yang berubah.
 
 | Kolom | Isi |
 |---|---|
@@ -44,7 +106,7 @@ Dipakai oleh `POST /my/jobs` dan `PUT /my/jobs/{id}`. PUT mengganti seluruh isi,
 | `requirements` | Teks, boleh kosong |
 | `category_id`, `region_id` | ID dari `/categories` dan `/regions` |
 | `worker_count` | Angka, minimal 1 |
-| `job_type` | `harian`, `paruh_waktu`, `penuh_waktu`, `kontrak` |
+| `job_type` | Nilai dari `/job-types` |
 | `work_date` | `YYYY-MM-DD`, tidak boleh sebelum hari ini |
 | `start_time`, `end_time` | `HH:MM`, jam selesai setelah jam mulai |
 | `wage` | Angka, minimal 1 |
@@ -57,6 +119,41 @@ Aturan tambahan:
 - Kategori dan upah tidak bisa diubah setelah ada pelamar (422).
 - Lowongan yang sudah memiliki pelamar, laporan, atau riwayat moderasi tidak bisa dihapus (409).
 - `location_detail`, `status`, dan `is_hidden` hanya tampil untuk pemilik lowongan.
+- `slug` ikut berganti kalau `title` diubah.
+
+### Mengubah sebagian
+
+`PATCH /my/jobs/1`
+
+```json
+{ "title": "Tukang Kebun Harian" }
+```
+
+Jawabannya lowongan lengkap setelah diubah (diringkas):
+
+```json
+{
+  "data": {
+    "id": 1,
+    "slug": "tukang-kebun-harian",
+    "title": "Tukang Kebun Harian",
+    "wage": 100000,
+    "location_detail": "Jalan Rahasia No. 7",
+    "status": "active",
+    "is_hidden": false
+  }
+}
+```
+
+### Menutup lowongan
+
+`POST /my/jobs/1/close`, tanpa isi. Jawabannya lowongan lengkap dengan `"status": "closed"`.
+
+Lowongan yang ditutup tidak menerima lamaran lagi dan tidak dapat dibuka kembali. Pelamar yang sudah masuk tetap ada. Menutup lowongan yang sudah tidak aktif dijawab 409:
+
+```json
+{ "message": "Hanya lowongan aktif yang dapat ditutup." }
+```
 
 ## Kode kesalahan
 
@@ -65,7 +162,7 @@ Aturan tambahan:
 | 401 | Token tidak ada atau salah, atau kata sandi salah |
 | 403 | Tidak berhak: peran salah, belum terverifikasi, akun diblokir, atau bukan pemilik |
 | 404 | Data tidak ditemukan |
-| 409 | Bentrok: sudah pernah melamar, atau lowongan tidak bisa dihapus |
+| 409 | Bentrok: sudah pernah melamar, lowongan tidak bisa dihapus, atau lowongan sudah tidak aktif |
 | 422 | Isian salah; rinciannya ada di `errors` |
 | 429 | Terlalu banyak permintaan |
 
