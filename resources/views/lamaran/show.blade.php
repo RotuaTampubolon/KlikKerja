@@ -26,6 +26,20 @@
                 <x-application-status :status="$application->status" />
             </div>
 
+            @if ($application->job?->is_hidden && $application->status !== \App\Enums\ApplicationStatus::Rejected)
+                <x-ui.alert class="mt-6" variant="warning" title="Lowongan ini diturunkan Admin">
+                    Berhati-hatilah sebelum datang atau menghubungi pemberi kerja, dan jangan membayar apa pun. <a href="{{ route('help.index') }}" class="font-semibold underline underline-offset-2">Tanya lewat Pusat Bantuan</a> kalau ragu.
+                </x-ui.alert>
+            @elseif ($application->job && ! $application->status->isFinal() && $application->job->status === \App\Enums\JobStatus::Closed)
+                <x-ui.alert class="mt-6" variant="info" title="Lowongan sudah ditutup">
+                    Lamaran baru tidak diterima lagi, tetapi pemberi kerja masih bisa memutuskan lamaran Anda.
+                </x-ui.alert>
+            @elseif ($application->job && ! $application->status->isFinal() && $application->job->sudahLewat())
+                <x-ui.alert class="mt-6" variant="info" title="Tanggal kerja sudah lewat">
+                    Lamaran ini belum diputuskan. Sebaiknya cari lowongan lain yang masih aktif.
+                </x-ui.alert>
+            @endif
+
             <h2 class="mt-7 border-t border-line pt-5 text-lg font-semibold">Perjalanan lamaran</h2>
             <ol class="mt-4 space-y-5">
                 @foreach ([['Terkirim', $application->created_at], ...$application->statusLogs->map(fn ($log) => [$log->to_status->label(), $log->created_at])] as [$tahap, $waktu])

@@ -112,7 +112,12 @@
                                     <p class="text-sm font-semibold text-brand">{{ $job->startsInLabel() }}</p>
                                     <h3 class="mt-1 text-lg font-bold leading-6"><a href="{{ route('job-postings.public.show', $job) }}" class="outline-none decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $job->title }}</a></h3>
                                     <p class="mt-1 text-base text-muted">{{ $job->region->label() }}, {{ $job->workTimeLabel() }}</p>
-                                    <x-wage :job="$job" class="mt-3" />
+                                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                                        <x-wage :job="$job" />
+                                        @if (in_array($job->id, $appliedJobIds))
+                                            <span class="flex items-center gap-1 text-sm font-bold text-success"><x-icon name="check" class="size-4" />Dilamar</span>
+                                        @endif
+                                    </div>
                                 </div>
                                 <x-category-cover :category="$job->category" class="size-20 rounded-control sm:size-28" />
                             </li>

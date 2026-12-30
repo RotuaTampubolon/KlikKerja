@@ -56,6 +56,9 @@
                                     @if ($experience->started_at)
                                         ({{ $experience->started_at->translatedFormat('M Y') }} - {{ $experience->ended_at?->translatedFormat('M Y') ?? 'sekarang' }})
                                     @endif
+                                    @if ($experience->description)
+                                        <p class="max-w-prose whitespace-pre-line wrap-anywhere text-sm leading-6">{{ $experience->description }}</p>
+                                    @endif
                                 </li>
                             @empty
                                 <li>Belum ada pengalaman yang diisi.</li>

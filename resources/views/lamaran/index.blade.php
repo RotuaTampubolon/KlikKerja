@@ -25,8 +25,18 @@
                             <a class="font-display text-[1.375rem] font-semibold leading-7 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand" href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
                             @if ($application->job)
                                 <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}, {{ $application->job->region->label() }}</p>
+                                <p class="mt-1 text-sm text-muted">{{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
                             @endif
                             <x-application-status :status="$application->status" class="mt-2 sm:hidden" />
+                            @if ($application->job && $keterangan = match (true) {
+                                $application->job->is_hidden && $application->status !== \App\Enums\ApplicationStatus::Rejected => 'Lowongan diturunkan Admin',
+                                $application->status->isFinal() => null,
+                                $application->job->status === \App\Enums\JobStatus::Closed => 'Lowongan sudah ditutup',
+                                $application->job->sudahLewat() => 'Tanggal kerja sudah lewat',
+                                default => null,
+                            })
+                                <p class="mt-1 text-sm font-semibold text-warning">{{ $keterangan }}</p>
+                            @endif
                             <p class="mt-1 text-sm text-muted">Dikirim {{ $application->created_at->diffForHumans() }}</p>
                         </div>
                         <x-application-status :status="$application->status" class="max-sm:hidden" />

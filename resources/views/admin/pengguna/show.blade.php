@@ -60,6 +60,9 @@
                         @if ($pengalaman->started_at)
                             <span class="block text-sm text-muted">{{ $pengalaman->started_at?->translatedFormat('M Y') }} sampai {{ $pengalaman->ended_at?->translatedFormat('M Y') ?? 'sekarang' }}</span>
                         @endif
+                        @if ($pengalaman->description)
+                            <span class="block max-w-prose whitespace-pre-line wrap-anywhere text-sm leading-6">{{ $pengalaman->description }}</span>
+                        @endif
                     </li>
                 @empty
                     <li class="py-2 text-base text-muted">Belum ada pengalaman kerja.</li>

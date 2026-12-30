@@ -73,16 +73,14 @@
                         @if ($experience->workplace)
                             <p class="mt-1 text-base text-muted">{{ $experience->workplace }}</p>
                         @endif
-                        <p class="mt-1 text-sm text-muted">
-                            {{ $experience->started_at?->translatedFormat('M Y') ?? '?' }}
-                            -
-                            {{ $experience->ended_at?->translatedFormat('M Y') ?? 'sekarang' }}
-                        </p>
+                        @if ($experience->started_at)
+                            <p class="mt-1 text-sm text-muted">{{ $experience->started_at->translatedFormat('M Y') }} - {{ $experience->ended_at?->translatedFormat('M Y') ?? 'sekarang' }}</p>
+                        @endif
                         @if ($experience->description)
                             <p class="mt-2 max-w-prose text-base leading-6">{{ $experience->description }}</p>
                         @endif
 
-                        <details class="mt-3 border-t border-line pt-3">
+                        <details data-form="{{ $experience->id }}" @if ($experienceErrors->isNotEmpty() && old('form_pengalaman') === (string) $experience->id) open @endif class="mt-3 border-t border-line pt-3">
                             <summary class="flex min-h-11 cursor-pointer items-center text-base font-medium text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Ubah</summary>
                             <form method="POST" action="{{ route('experience.update', $experience) }}" class="mt-3 grid gap-3">
                                 @csrf
@@ -107,11 +105,11 @@
             </ul>
 
             @if ($experiences->count() < \App\Models\WorkExperience::MAX_PER_PROFILE)
-                <details class="mt-5 border-t border-line pt-4">
+                <details data-form="baru" @if ($experienceErrors->isNotEmpty() && old('form_pengalaman') === 'baru') open @endif class="mt-5 border-t border-line pt-4">
                     <summary class="flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-2 rounded-control border border-brand/35 bg-surface px-5 text-base font-medium text-brand-strong transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-fit [&::-webkit-details-marker]:hidden"><x-icon name="plus" />Tambah pengalaman</summary>
                     <form method="POST" action="{{ route('experience.store') }}" class="mt-3 grid gap-3">
                         @csrf
-                        @include('profil.form-pengalaman')
+                        @include('profil.form-pengalaman', ['experience' => null])
                         <x-ui.button type="submit" class="w-full sm:w-fit">Tambah</x-ui.button>
                     </form>
                 </details>

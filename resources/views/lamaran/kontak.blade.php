@@ -21,6 +21,12 @@
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <a href="{{ $viewer === 'seeker' ? route('applications.show', $application) : route('applicants.index', $application->job) }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali</a>
 
+        @if ($viewer === 'seeker' && $application->job->is_hidden)
+            <x-ui.alert variant="danger" title="Lowongan ini diturunkan Admin">
+                Berhati-hatilah sebelum datang atau menghubungi pemberi kerja, dan jangan membayar apa pun. <a href="{{ route('help.index') }}" class="font-semibold underline underline-offset-2">Tanya lewat Pusat Bantuan</a> kalau ragu.
+            </x-ui.alert>
+        @endif
+
         <x-ui.alert variant="warning" title="Sebelum menghubungi">
             <ul class="list-disc space-y-1 pl-5">
                 <li>Jangan pernah membayar biaya apa pun untuk mendapatkan pekerjaan.</li>
@@ -38,6 +44,10 @@
                 <div class="py-3">
                     <dt class="text-sm text-muted">Nomor WhatsApp</dt>
                     <dd class="mt-1 text-base font-medium">{{ $contact->whatsapp_number ? '+'.$contact->whatsapp_number : 'Belum tersedia' }}</dd>
+                </div>
+                <div class="py-3">
+                    <dt class="text-sm text-muted">Jadwal kerja</dt>
+                    <dd class="mt-1 text-base font-medium">{{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</dd>
                 </div>
                 @if ($viewer === 'seeker')
                     <div class="py-3">

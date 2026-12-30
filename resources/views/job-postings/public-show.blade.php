@@ -63,6 +63,9 @@
                         <x-ui.button href="{{ route('role.show') }}" class="w-full">Pilih peran untuk melamar</x-ui.button>
                     @elseif (auth()->user()->role === \App\Enums\Role::Seeker)
                         @if (auth()->user()->verification_status === \App\Enums\VerificationStatus::Verified)
+                            @if (! auth()->user()->seekerProfile?->summary && ! auth()->user()->seekerProfile?->workExperiences()->exists())
+                                <p class="mb-3 text-base text-muted">Profil Anda masih kosong. <a href="{{ route('profile.show') }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Isi profil</a> supaya pemberi kerja mengenal Anda.</p>
+                            @endif
                             {{-- Di HP menempel di bawah layar, supaya tidak perlu menggulir untuk melamar. --}}
                             <form method="POST" action="{{ route('applications.store', $job) }}" class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:p-3">
                                 @csrf
