@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MembuatLowongan;
 use Tests\TestCase;
 use App\Enums\AccountType;
 
 class ProfileTest extends TestCase
 {
+    use MembuatLowongan;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -126,5 +129,73 @@ class ProfileTest extends TestCase
         $this->actingAs($user, 'web')
             ->post('/profil/pengalaman', ['title' => 'x', 'workplace' => 'y', 'started_at' => '2024-01-01'])
             ->assertForbidden();
+    }
+
+    public function test_profil_pencari_menampilkan_data_akun_dan_jumlah_lamaran(): void
+    {
+        $user = User::factory()->seeker()->identityVerified()->create();
+        $user->forceFill(['whatsapp_number' => '6281200001111'])->save();
+        $profil = $user->seekerProfile()->create();
+
+        foreach (['sent', 'rejected', 'accepted'] as $status) {
+            Application::create(['job_id' => $this->buatLowongan()->id, 'seeker_profile_id' => $profil->id])
+                ->forceFill(['status' => $status])->save();
+        }
+
+        // Lamaran orang lain tidak ikut dihitung.
+        Application::create([
+            'job_id' => $this->buatLowongan()->id,
+            'seeker_profile_id' => User::factory()->seeker()->create()->seekerProfile()->create()->id,
+        ]);
+
+        $this->actingAs($user)->get('/profil')
+            ->assertSee($user->email)
+            ->assertSee('+6281200001111')
+            ->assertSee('Bergabung sejak')
+            ->assertSeeInOrder(['Lamaran dikirim', '3', 'Diterima', '1'])
+            ->assertDontSee('Verifikasi identitas');
+    }
+
+    public function test_tombol_verifikasi_mengikuti_status(): void
+    {
+        $user = User::factory()->seeker()->create();
+        $this->actingAs($user)->get('/profil')->assertSee('Verifikasi identitas');
+
+        $user->forceFill(['verification_status' => 'rejected'])->save();
+        $this->actingAs($user->fresh())->get('/profil')->assertSee('Ajukan verifikasi ulang');
+
+        $user->forceFill(['verification_status' => 'pending'])->save();
+        $this->actingAs($user->fresh())->get('/profil')
+            ->assertDontSee('Verifikasi identitas')
+            ->assertDontSee('Ajukan verifikasi ulang');
+    }
+
+    public function test_ringkasan_yang_sudah_diisi_tampil_sebagai_tulisan(): void
+    {
+        $user = User::factory()->seeker()->create();
+        $this->actingAs($user)->get('/profil')->assertDontSee('data-ringkasan', false);
+
+        $user->seekerProfile()->update(['summary' => 'Terbiasa kerja <b>kebun</b>']);
+        $this->actingAs($user->fresh())->get('/profil')
+            ->assertSee('data-ringkasan', false)
+            ->assertSee('Terbiasa kerja <b>kebun</b>')
+            ->assertDontSee('<b>kebun</b>', false);
+    }
+
+    public function test_profil_pemberi_menampilkan_jumlah_lowongan_dan_label_indonesia(): void
+    {
+        $user = User::factory()->employer()->identityVerified()->create();
+        $this->buatLowongan(['user_id' => $user->id]);
+        $this->buatLowongan(['user_id' => $user->id])->forceFill(['status' => 'closed'])->save();
+        $this->buatLowongan(['user_id' => $user->id, 'work_date' => now()->subDay()->toDateString()]); // sudah lewat
+        $this->buatLowongan();
+
+        $this->actingAs($user)->get('/profil')
+            ->assertSee($user->email)
+            ->assertViewHas('angka', ['Lowongan dibuat' => 3, 'Masih aktif' => 1])
+            ->assertSee('Perorangan')
+            ->assertSee('Usaha')
+            ->assertDontSee('Individual')
+            ->assertDontSee('Business');
     }
 }
