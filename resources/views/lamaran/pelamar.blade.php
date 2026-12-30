@@ -10,12 +10,11 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('job-postings.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Lowongan Saya</a>
         <x-ui.page-header
             title="Daftar Pelamar"
             :description="$job->title"
-        >
-            <a href="{{ route('job-postings.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke Lowongan Saya</a>
-        </x-ui.page-header>
+        />
 
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted">
             <p><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, <strong class="text-ink">{{ $diterima }}</strong> dari {{ $job->worker_count }} orang diterima</p>

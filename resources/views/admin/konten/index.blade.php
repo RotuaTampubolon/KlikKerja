@@ -21,7 +21,7 @@
                         <p class="text-sm text-muted">{{ $content->type->label() }}</p>
                         <h2 class="break-words text-base font-semibold">{{ $content->title }}</h2>
                         <p class="text-sm text-muted">Urutan {{ $content->sort_order }}</p>
-                        <x-ui.badge :variant="$content->is_published ? 'success' : 'neutral'">{{ $content->is_published ? 'Terbit' : 'Draf' }}</x-ui.badge>
+                        <x-ui.badge class="w-fit" :variant="$content->is_published ? 'success' : 'neutral'">{{ $content->is_published ? 'Terbit' : 'Draf' }}</x-ui.badge>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <x-ui.button href="{{ route('admin.contents.edit', $content) }}" variant="secondary">Ubah</x-ui.button>

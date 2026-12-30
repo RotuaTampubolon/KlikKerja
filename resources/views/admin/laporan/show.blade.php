@@ -1,9 +1,8 @@
 <x-admin-layout title="Detail Laporan">
     <section>
+        <a href="{{ route('admin.reports.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Laporan</a>
         <p class="text-sm font-semibold text-brand">Laporan #{{ $report->id }}</p>
-        <x-ui.page-header title="Detail Laporan">
-            <a href="{{ route('admin.reports.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke laporan</a>
-        </x-ui.page-header>
+        <x-ui.page-header title="Detail Laporan" />
     </section>
 
     @if (session('success'))

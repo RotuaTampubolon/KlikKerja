@@ -15,12 +15,12 @@
         <article class="overflow-hidden rounded-card bg-surface shadow-soft">
             <x-category-cover :category="$application->job?->category" class="aspect-[4/1] w-full" />
             <div class="p-5 sm:p-8">
-            <div class="flex items-start gap-4">
+            <div class="flex flex-col items-start gap-3 sm:flex-row sm:gap-4">
                 <div class="min-w-0 flex-1">
                     <h1 class="text-3xl font-semibold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
                     @if ($application->job)
                         <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}</p>
-                        <p class="mt-1 text-base text-muted">{{ $application->job->region->label() }}. {{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
+                        <p class="mt-1 text-base text-muted">{{ $application->job->region->label() }}. {{ $application->job->workDateLabel() }}, <span class="whitespace-nowrap">{{ $application->job->workTimeLabel() }}</span></p>
                     @endif
                 </div>
                 <x-application-status :status="$application->status" />
@@ -76,7 +76,7 @@
                 <h2 class="text-xl font-semibold">Rincian pekerjaan</h2>
                 <dl class="mt-4 grid gap-4 sm:grid-cols-3">
                     @foreach ([
-                        'Jenis pekerjaan' => $job->job_type->label(),
+                        'Jenis pekerjaan' => str($job->job_type->label())->lower()->ucfirst(),
                         'Dibutuhkan' => $job->worker_count.' orang',
                         'Pembayaran' => $job->payment_method->label().', '.mb_strtolower($job->payment_time->label()),
                     ] as $label => $nilai)

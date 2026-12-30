@@ -142,7 +142,7 @@ class AdminVerificationReviewTest extends TestCase
         $this->actingAs($this->admin(), 'admin')->get(route('admin.verifikasi.show', $v))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertSee('6281234567890')
+            ->assertSee('+6281234567890')
             ->assertSee(route('verifikasi.dokumen.show', ['verification' => $v->id, 'type' => 'ktp']))
             ->assertSee(route('verifikasi.dokumen.show', ['verification' => $v->id, 'type' => 'selfie']))
             ->assertSee('Setujui verifikasi')

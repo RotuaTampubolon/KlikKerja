@@ -49,7 +49,7 @@
 
         <x-ui.card>
             <div class="flex flex-wrap items-end justify-between gap-2">
-                <h2 class="text-xl font-semibold">Pengalaman Kerja</h2>
+                <h2 class="text-xl font-semibold">Pengalaman kerja</h2>
                 <p class="text-sm text-muted">
                     {{ $experiences->count() }} dari {{ \App\Models\WorkExperience::MAX_PER_PROFILE }} entri
                 </p>

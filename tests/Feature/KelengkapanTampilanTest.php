@@ -246,4 +246,13 @@ class KelengkapanTampilanTest extends TestCase
             ->assertDontSee($job->work_date)
             ->assertSee('Medan, Sumatera Utara');
     }
+
+    public function test_filter_pencarian_di_hp_terbuka_hanya_saat_ada_filter_terpilih(): void
+    {
+        $this->get(route('job-postings.public.index', ['q' => 'kebun']))
+            ->assertOk()->assertSee('data-filter', false)->assertDontSee('data-filter open', false);
+
+        $this->get(route('job-postings.public.index', ['job_type' => 'harian']))
+            ->assertOk()->assertSee('data-filter open', false)->assertSee('Filter (1)');
+    }
 }

@@ -1,6 +1,6 @@
 <x-admin-layout :title="$user->name">
     <section class="rounded-card border border-line bg-surface p-5 shadow-soft">
-        <a href="{{ route('admin.users.index') }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali</a>
+        <a href="{{ route('admin.users.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Pengguna</a>
         <h1 class="mt-2 text-2xl font-semibold">{{ $user->name }}</h1>
         <p class="mt-1 break-all text-base text-muted">{{ $user->email }}</p>
 

@@ -14,7 +14,7 @@
             title="Lowongan Saya"
             description="Kelola lowongan pekerjaan yang telah Anda buat."
         >
-            <x-ui.button href="{{ route('job-postings.create') }}">Buat Lowongan</x-ui.button>
+            <x-ui.button href="{{ route('job-postings.create') }}">Buat lowongan</x-ui.button>
         </x-ui.page-header>
 
         @if (session('success'))
@@ -75,27 +75,27 @@
                                         @endif
                                     </div>
                                     <p class="mt-2"><x-wage :job="$job" /></p>
-                                    <p class="mt-2 text-base text-muted">{{ $job->region?->label() ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
+                                    <p class="mt-2 text-base text-muted">{{ $job->region?->label() ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, <span class="whitespace-nowrap">{{ $job->workTimeLabel() }}</span>. Butuh {{ $job->worker_count }} orang.</p>
                                     @if ($job->is_hidden && $job->moderasiTerakhir)
                                         <p class="mt-2 whitespace-pre-line wrap-anywhere text-base text-warning">Alasan Admin: {{ $job->moderasiTerakhir->reason }}</p>
                                     @endif
                                 </div>
                             </div>
 
-                            <div class="grid shrink-0 gap-2 sm:grid-cols-2">
-                                <x-ui.button href="{{ route('applicants.index', $job) }}" :variant="$job->new_applications_count > 0 ? 'primary' : 'secondary'" class="gap-2">
+                            <div class="grid shrink-0 grid-cols-2 gap-2 lg:w-72">
+                                <x-ui.button href="{{ route('applicants.index', $job) }}" :variant="$job->new_applications_count > 0 ? 'primary' : 'secondary'" class="col-span-2 gap-2">
                                     <x-icon name="users" />{{ $job->applications_count }} pelamar
                                     @if ($job->new_applications_count > 0)
                                         <span class="rounded-full bg-wage px-2 text-sm font-bold text-ink">{{ $job->new_applications_count }} baru</span>
                                     @endif
                                 </x-ui.button>
-                                <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" class="gap-2"><x-icon name="pencil" />Edit lowongan</x-ui.button>
+                                <x-ui.button href="{{ route('job-postings.edit', $job) }}" variant="secondary" :class="$job->status === \App\Enums\JobStatus::Active ? 'gap-2' : 'col-span-2 gap-2'"><x-icon name="pencil" />Ubah</x-ui.button>
                                 @if ($job->status === \App\Enums\JobStatus::Active)
-                                    <form method="POST" action="{{ route('job-postings.close', $job) }}" class="sm:col-span-2"
+                                    <form method="POST" action="{{ route('job-postings.close', $job) }}"
                                           onsubmit="return confirm('Tutup lowongan ini? Lowongan tidak menerima lamaran lagi dan tidak dapat dibuka kembali.')">
                                         @csrf
                                         @method('PATCH')
-                                        <x-ui.button type="submit" variant="secondary" class="w-full">Tutup lowongan</x-ui.button>
+                                        <x-ui.button type="submit" variant="secondary" class="w-full">Tutup</x-ui.button>
                                     </form>
                                 @endif
                             </div>
@@ -107,10 +107,10 @@
             <x-ui.pagination :paginator="$jobPostings" />
         @else
             <x-ui.empty-state
-                title="Belum Ada Lowongan"
+                title="Belum ada lowongan"
                 description="Anda belum membuat lowongan pekerjaan. Mulai buat lowongan untuk menemukan pekerja yang sesuai."
             >
-                <x-ui.button href="{{ route('job-postings.create') }}">Buat Lowongan Pertama</x-ui.button>
+                <x-ui.button href="{{ route('job-postings.create') }}">Buat lowongan pertama</x-ui.button>
             </x-ui.empty-state>
         @endif
     </main>

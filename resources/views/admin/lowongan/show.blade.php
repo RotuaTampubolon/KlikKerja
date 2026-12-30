@@ -1,5 +1,5 @@
 <x-admin-layout :title="$job->title">
-    <a href="{{ route('admin.job-postings.index') }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Semua lowongan</a>
+    <a href="{{ route('admin.job-postings.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Semua lowongan</a>
 
     @if (session('success'))
         <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>

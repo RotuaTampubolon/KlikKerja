@@ -10,6 +10,7 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+        <a href="{{ route('profile.show') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Profil</a>
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
@@ -103,7 +104,6 @@
             @endif
         </section>
 
-        <a href="{{ route('profile.show') }}" class="inline-flex min-h-11 items-center rounded-control px-3 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali ke profil</a>
     </main>
 
     <x-site-footer />

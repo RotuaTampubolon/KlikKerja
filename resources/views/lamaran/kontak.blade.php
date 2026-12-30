@@ -19,7 +19,7 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <a href="{{ $viewer === 'seeker' ? route('applications.show', $application) : route('applicants.index', $application->job) }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali</a>
+        <a href="{{ $viewer === 'seeker' ? route('applications.show', $application) : route('applicants.index', $application->job) }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />{{ $viewer === 'seeker' ? 'Detail lamaran' : 'Daftar Pelamar' }}</a>
 
         @if ($viewer === 'seeker' && ($application->job->is_hidden || $contact->currentRestriction()))
             <x-ui.alert variant="danger" :title="$application->job->is_hidden ? 'Lowongan ini diturunkan Admin' : 'Akun pemberi kerja dibatasi Admin'">

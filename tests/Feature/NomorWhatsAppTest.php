@@ -36,7 +36,7 @@ class NomorWhatsAppTest extends TestCase
 
         $this->followingRedirects()->isiNomor('0812-3456-7890')
             ->assertSee('Unggah dokumen identitas')
-            ->assertSee('6281234567890');
+            ->assertSee('+6281234567890');
 
         // Belum resmi: kolom whatsapp_number baru diisi setelah Admin menyetujui.
         $this->assertSame('6281234567890', $user->fresh()->pending_whatsapp_number);

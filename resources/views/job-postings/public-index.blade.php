@@ -17,6 +17,13 @@
         <form method="GET" role="search" class="grid gap-4 rounded-card bg-surface p-5 shadow-soft sm:grid-cols-2 sm:[&>:first-child]:col-span-2 lg:[&>:first-child]:col-span-1 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
             <x-ui.input id="q" name="q" type="text" label="Kata kunci" :value="request('q')" placeholder="Contoh: pegawai warung" />
 
+            {{-- Di HP kolom lain disembunyikan di balik "Filter" supaya lowongannya langsung terlihat. --}}
+            @php($jumlahFilter = collect(request()->only(['category', 'region', 'job_type']))->filter()->count())
+            <details data-filter {{ $jumlahFilter ? 'open' : '' }} class="peer sm:hidden">
+                <summary class="flex min-h-11 items-center gap-2 rounded-control text-base font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Filter{{ $jumlahFilter ? " ({$jumlahFilter})" : '' }}<x-icon name="right" class="size-4 rotate-90 text-muted" /></summary>
+            </details>
+
+            <div class="hidden gap-4 peer-open:grid sm:contents">
             <x-ui.select id="category" name="category" label="Kategori">
                 <option value="">Semua kategori</option>
                 @foreach ($categories as $category)
@@ -39,9 +46,11 @@
             <x-ui.select id="job_type" name="job_type" label="Jenis pekerjaan">
                 <option value="">Semua jenis</option>
                 @foreach ($jobTypes as $type)
-                    <option value="{{ $type->value }}" @selected(request('job_type') == $type->value)>{{ $type->label() }}</option>
+                    <option value="{{ $type->value }}" @selected(request('job_type') == $type->value)>{{ str($type->label())->lower()->ucfirst() }}</option>
                 @endforeach
             </x-ui.select>
+
+            </div>
 
             <x-ui.button type="submit" class="min-h-12 gap-2 max-lg:self-end lg:col-span-1"><x-icon name="search" />Cari</x-ui.button>
         </form>

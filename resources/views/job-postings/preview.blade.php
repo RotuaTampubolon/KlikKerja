@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pratinjau Lowongan - KlikKerja</title>
+    <title>Pratinjau lowongan - KlikKerja</title>
     <x-head-assets />
 </head>
 <body class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
@@ -11,7 +11,7 @@
 
     <main class="w-full mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <x-ui.page-header
-            title="Pratinjau Lowongan"
+            title="Pratinjau lowongan"
             description="Pastikan rincian pekerjaan sudah sesuai sebelum dipasang."
         />
 
@@ -26,7 +26,7 @@
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endif
             @endforeach
-            <x-ui.button href="{{ route('job-postings.create') }}" variant="secondary" class="w-full sm:w-fit">Kembali Mengedit</x-ui.button>
+            <x-ui.button href="{{ route('job-postings.create') }}" variant="secondary" class="w-full sm:w-fit">Ubah lagi</x-ui.button>
             <x-ui.button type="submit" class="w-full sm:w-fit">Pasang lowongan</x-ui.button>
         </form>
     </main>

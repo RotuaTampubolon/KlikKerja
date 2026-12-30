@@ -37,7 +37,7 @@
 
             @elseif ($nomorTersimpan)
                 <p class="mt-4 flex flex-wrap items-center gap-x-3 text-base leading-6 text-muted">
-                    <span>Nomor WhatsApp: <strong class="text-ink">{{ $nomorTersimpan }}</strong></span>
+                    <span>Nomor WhatsApp: <strong class="text-ink">+{{ $nomorTersimpan }}</strong></span>
                     <a href="{{ route('verifikasi.show', ['ganti' => 1]) }}" class="inline-flex min-h-11 items-center rounded-control font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Ganti nomor</a>
                 </p>
 
