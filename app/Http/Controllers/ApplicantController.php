@@ -20,10 +20,9 @@ class ApplicantController extends Controller
     {
         abort_unless((int) $job->user_id === (int) $request->user()->id, 403);
 
-        // Saat daftar dibuka, semua lamaran berstatus Terkirim menjadi Dilihat.
+        // Saat daftar dibuka, semua lamaran berstatus Terkirim menjadi Dilihat. Pelamar melihatnya di detail lamaran, tanpa notifikasi.
         $newlySeen = Application::where('job_id', $job->id)
             ->where('status', ApplicationStatus::Sent->value)
-            ->with('seekerProfile.user')
             ->get();
 
         DB::transaction(function () use ($newlySeen, $request) {
@@ -31,16 +30,6 @@ class ApplicantController extends Controller
                 $this->changeStatus($application, ApplicationStatus::Seen, $request->user()->id);
             }
         });
-
-        foreach ($newlySeen as $application) {
-            NotificationService::send(
-                $application->seekerProfile->user,
-                NotificationType::ApplicationSeen,
-                'Lamaran Anda untuk "'.$job->title.'" telah dilihat.',
-                'application',
-                $application->id,
-            );
-        }
 
         $applicants = Application::where('job_id', $job->id)
             ->with(['seekerProfile.user', 'seekerProfile.workExperiences'])

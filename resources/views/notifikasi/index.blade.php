@@ -10,14 +10,7 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <x-ui.page-header title="Notifikasi">
-            @if ($notifications->contains(fn ($n) => $n->read_at === null))
-                <form method="POST" action="{{ route('notifications.read-all') }}">
-                    @csrf
-                    <x-ui.button type="submit" variant="secondary">Tandai semua dibaca</x-ui.button>
-                </form>
-            @endif
-        </x-ui.page-header>
+        <x-ui.page-header title="Notifikasi" />
 
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
@@ -27,9 +20,7 @@
             <ul class="space-y-3">
                 @foreach ($notifications as $notification)
                     @php
-                        $url = $notification->ref_type === 'support_ticket'
-                            ? route('support-tickets.show', $notification->ref_id)
-                            : $notification->url();
+                        $url = $notification->url();
                         [$ikon, $warna] = match ($notification->type) {
                             \App\Enums\NotificationType::NewApplication => ['users', 'bg-info-soft text-info'],
                             \App\Enums\NotificationType::ApplicationAccepted => ['check', 'bg-success-soft text-success'],
@@ -39,22 +30,16 @@
                             default => ['briefcase', 'bg-paper text-muted'],
                         };
                     @endphp
-                    <li class="flex gap-4 rounded-card border bg-surface p-4 {{ $notification->read_at ? 'border-line' : 'border-brand' }}">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-full {{ $warna }}"><x-icon :name="$ikon" /></span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-base leading-6 {{ $notification->read_at ? '' : 'font-semibold' }}">{{ $notification->message }}</p>
-                            <p class="mt-1 text-sm text-muted">{{ $notification->created_at->diffForHumans() }}@if ($notification->read_at === null). <span class="font-semibold text-brand">Belum dibaca</span>@endif</p>
-                            <div class="mt-1 flex flex-wrap gap-x-5">
-                                @if ($url)
-                                    <a href="{{ $url }}" class="inline-flex min-h-11 items-center font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat detail</a>
-                                @endif
-                                @if ($notification->read_at === null)
-                                    <form method="POST" action="{{ route('notifications.read', $notification) }}">
-                                        @csrf
-                                        <button type="submit" class="min-h-11 font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Tandai dibaca</button>
-                                    </form>
-                                @endif
+                    <li class="flex items-start gap-3 rounded-card border bg-surface px-4 py-3 sm:items-center {{ $notification->read_at ? 'border-line' : 'border-brand' }}">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full {{ $warna }}"><x-icon :name="$ikon" /></span>
+                        <div class="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                            <div class="min-w-0">
+                                <p class="wrap-anywhere text-base leading-6 {{ $notification->read_at ? '' : 'font-semibold' }}">{{ $notification->message }}</p>
+                                <p class="text-sm text-muted">{{ $notification->created_at->diffForHumans() }}@if ($notification->read_at === null)<span class="ml-2 font-semibold text-brand">Baru</span>@endif</p>
                             </div>
+                            @if ($url)
+                                <a href="{{ $url }}" class="inline-flex min-h-11 shrink-0 items-center font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat detail</a>
+                            @endif
                         </div>
                     </li>
                 @endforeach

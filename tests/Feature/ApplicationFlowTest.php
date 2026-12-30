@@ -70,6 +70,7 @@ class ApplicationFlowTest extends TestCase
         $this->actingAs($pemberi)->get(route('applicants.index', $job))
             ->assertOk()->assertSee('Teliti dan rajin')->assertSee('Dilihat');
         $this->assertSame(ApplicationStatus::Seen, $lamaran->fresh()->status);
+        $this->assertDatabaseMissing('notifications', ['user_id' => $pencari->id]); // dilihat bukan kabar penting
 
         $this->patch(route('applicants.update', [$job, $lamaran]), ['status' => 'accepted'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('notifications', ['user_id' => $pencari->id, 'type' => 'application_accepted']);

@@ -44,52 +44,21 @@ class NotificationControllerTest extends TestCase
             ->assertDontSee('Milik orang lain');
     }
 
-    public function test_unread_count_goes_down_after_reading(): void
-    {
-        $user = $this->makeUser();
-        $first = $this->notify($user);
-        $this->notify($user);
-
-        $this->actingAs($user)->getJson(route('notifications.count'))
-            ->assertOk()->assertJson(['unread' => 2]);
-
-        $this->actingAs($user)->post(route('notifications.read', $first));
-
-        $this->actingAs($user)->getJson(route('notifications.count'))
-            ->assertJson(['unread' => 1]);
-    }
-
-    public function test_mark_as_read_sets_read_at(): void
-    {
-        $user = $this->makeUser();
-        $notification = $this->notify($user);
-
-        $this->actingAs($user)->post(route('notifications.read', $notification))
-            ->assertRedirect();
-
-        $this->assertNotNull($notification->fresh()->read_at);
-    }
-
-    public function test_cannot_mark_someone_elses_notification(): void
-    {
-        $owner = $this->makeUser();
-        $intruder = $this->makeUser();
-        $notification = $this->notify($owner);
-
-        $this->actingAs($intruder)->post(route('notifications.read', $notification))
-            ->assertForbidden();
-
-        $this->assertNull($notification->fresh()->read_at);
-    }
-
-    public function test_read_all_only_affects_own_notifications(): void
+    public function test_membuka_halaman_menandai_semua_notifikasi_sendiri_sudah_dibaca(): void
     {
         $me = $this->makeUser();
-        $other = $this->makeUser();
         $mine = $this->notify($me);
-        $theirs = $this->notify($other);
+        $theirs = $this->notify($this->makeUser());
 
-        $this->actingAs($me)->post(route('notifications.read-all'))->assertRedirect();
+        $this->actingAs($me)->getJson(route('notifications.count'))->assertOk()->assertJson(['unread' => 1]);
+
+        // Kunjungan pertama masih menandai mana yang baru, kunjungan berikutnya tidak.
+        $this->get(route('notifications.index'))
+            ->assertSee('>Baru<', false)
+            ->assertDontSee('Tandai')
+            ->assertDontSee('belum dibaca');
+        $this->getJson(route('notifications.count'))->assertJson(['unread' => 0]);
+        $this->get(route('notifications.index'))->assertDontSee('>Baru<', false);
 
         $this->assertNotNull($mine->fresh()->read_at);
         $this->assertNull($theirs->fresh()->read_at);

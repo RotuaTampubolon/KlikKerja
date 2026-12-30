@@ -37,6 +37,10 @@ class Notification extends Model
             return route('job-postings.index');
         }
 
+        if ($this->type === NotificationType::TicketUpdated) {
+            return route('support-tickets.show', $this->ref_id);
+        }
+
         if ($this->ref_type !== 'application' || $this->ref_id === null) {
             return null;
         }
