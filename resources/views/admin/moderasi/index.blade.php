@@ -34,7 +34,7 @@
                                         {{ $moderation->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H.i') }} WIB
                                     </td>
                                     <td class="break-words py-3 pr-3 font-medium">{{ $moderation->action->label() }}</td>
-                                    <td class="break-words py-3 pr-3">{{ $moderation->jobPosting?->title ?? 'Lowongan tidak tersedia' }}</td>
+                                    <td class="break-words py-3 pr-3">@if ($moderation->jobPosting)<a href="{{ route('admin.job-postings.show', $moderation->jobPosting) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $moderation->jobPosting->title }}</a>@else Lowongan tidak tersedia @endif</td>
                                     <td class="break-words py-3 pr-3 text-muted">{{ $moderation->reason }}</td>
                                     <td class="break-words py-3">{{ $moderation->admin?->name ?? 'Admin tidak tersedia' }}</td>
                                 </tr>
@@ -48,7 +48,7 @@
                             <li class="grid gap-2 py-4">
                                 <p class="text-sm text-muted">{{ $moderation->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H.i') }} WIB</p>
                                 <p class="text-base font-semibold">{{ $moderation->action->label() }}</p>
-                                <p class="text-base">{{ $moderation->jobPosting?->title ?? 'Lowongan tidak tersedia' }}</p>
+                                <p class="text-base">@if ($moderation->jobPosting)<a href="{{ route('admin.job-postings.show', $moderation->jobPosting) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $moderation->jobPosting->title }}</a>@else Lowongan tidak tersedia @endif</p>
                                 <p class="text-base leading-6 text-muted">{{ $moderation->reason }}</p>
                                 <p class="text-sm text-muted">{{ $moderation->admin?->name ?? 'Admin tidak tersedia' }}</p>
                             </li>

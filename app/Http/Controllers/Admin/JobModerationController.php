@@ -190,6 +190,12 @@ class JobModerationController extends Controller
             report($e);
         }
 
-        return back()->with('success', 'Tindakan moderasi berhasil disimpan.');
+        // Menurunkan lowongan tidak menutup laporannya: Admin tetap menulis alasan penutupan sendiri.
+        $terbuka = $action === ModerationAction::Restored ? 0 : $jobPosting->reports()
+            ->whereIn('status', [ReportStatus::Pending->value, ReportStatus::UnderReview->value])
+            ->count();
+
+        return back()->with('success', 'Tindakan moderasi berhasil disimpan.'
+            .($terbuka > 0 ? " Jangan lupa tutup laporannya, masih ada {$terbuka} yang terbuka." : ''));
     }
 }

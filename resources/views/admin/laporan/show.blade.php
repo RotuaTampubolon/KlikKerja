@@ -15,7 +15,7 @@
         <dl class="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
                 <dt class="text-sm text-muted">Pelapor</dt>
-                <dd class="mt-1 text-base font-medium">{{ $report->user->name }}</dd>
+                <dd class="mt-1"><a href="{{ route('admin.users.show', $report->user) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $report->user->name }}</a></dd>
                 <dd class="text-sm text-muted">ID pengguna #{{ $report->user_id }}</dd>
             </div>
             <div>
@@ -61,7 +61,12 @@
             <dl class="mt-5 grid gap-5 border-b border-line pb-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <dt class="text-sm text-muted">Judul lowongan</dt>
-                    <dd class="mt-1 text-xl font-semibold">{{ $job->title }}</dd>
+                    <dd class="mt-1"><a href="{{ route('admin.job-postings.show', $job) }}" class="text-xl font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->title }}</a></dd>
+                </div>
+                <div class="sm:col-span-2">
+                    <dt class="text-sm text-muted">Pemilik lowongan</dt>
+                    <dd class="mt-1"><a href="{{ route('admin.users.show', $job->user) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->user->name }}</a></dd>
+                    <dd class="text-sm text-muted">Peringatan dan sanksi diberikan dari halaman pemiliknya.</dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Kategori</dt>

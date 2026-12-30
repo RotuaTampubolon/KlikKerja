@@ -87,65 +87,76 @@
         </section>
     @endif
 
-    <section class="mt-5 grid gap-4 md:grid-cols-2">
-        <form method="POST" action="{{ route('admin.users.warn', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-            @csrf
-            <input type="hidden" name="form" value="warn">
-            <h2 class="text-lg font-semibold">Beri peringatan</h2>
-            <x-ui.textarea id="warn-reason" name="reason" :pakai-isian-lama="old('form') === 'warn'" label="Alasan" rows="2" maxlength="500" required />
-            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Kirim peringatan</x-ui.button>
-        </form>
+    {{-- Terlipat supaya ringkas. Terbuka sendiri kalau isiannya ditolak, supaya pesannya terlihat. --}}
+    <section class="mt-5 divide-y divide-line rounded-card border border-line bg-surface px-5 shadow-soft">
+        <details name="tindakan" @if (old('form') === 'warn') open @endif>
+            <summary class="min-h-14 cursor-pointer content-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><h2 class="inline">Beri peringatan</h2></summary>
+            <form method="POST" action="{{ route('admin.users.warn', $user) }}" class="grid max-w-xl content-start gap-3 pb-5">
+                @csrf
+                <input type="hidden" name="form" value="warn">
+                <x-ui.textarea id="warn-reason" name="reason" :pakai-isian-lama="old('form') === 'warn'" label="Alasan" rows="2" maxlength="500" required />
+                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Kirim peringatan</x-ui.button>
+            </form>
+        </details>
 
         @if (! $restriction)
-            <form method="POST" action="{{ route('admin.users.suspend', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-                @csrf
-                <input type="hidden" name="form" value="suspend">
-                <h2 class="text-lg font-semibold">Tangguhkan akun</h2>
-                <x-ui.textarea id="suspend-reason" name="reason" :pakai-isian-lama="old('form') === 'suspend'" label="Alasan" rows="2" maxlength="500" required />
-                <x-ui.input id="days" name="days" type="number" label="Lama (hari)" min="1" max="365" required />
-                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Tangguhkan</x-ui.button>
-            </form>
+            <details name="tindakan" @if (old('form') === 'suspend') open @endif>
+                <summary class="min-h-14 cursor-pointer content-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><h2 class="inline">Tangguhkan akun</h2></summary>
+                <form method="POST" action="{{ route('admin.users.suspend', $user) }}" class="grid max-w-xl content-start gap-3 pb-5">
+                    @csrf
+                    <input type="hidden" name="form" value="suspend">
+                    <x-ui.textarea id="suspend-reason" name="reason" :pakai-isian-lama="old('form') === 'suspend'" label="Alasan" rows="2" maxlength="500" required />
+                    <x-ui.input id="days" name="days" type="number" label="Lama (hari)" min="1" max="365" required />
+                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Tangguhkan</x-ui.button>
+                </form>
+            </details>
         @endif
 
         @if ($restriction?->type !== \App\Enums\SanctionType::Ban)
-            <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft"
-                  onsubmit="return confirm('Blokir akun ini?')">
-                @csrf
-                <input type="hidden" name="form" value="ban">
-                <h2 class="text-lg font-semibold">Blokir akun</h2>
-                <x-ui.textarea id="ban-reason" name="reason" :pakai-isian-lama="old('form') === 'ban'" label="Alasan" rows="2" maxlength="500" required />
-                <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Blokir</x-ui.button>
-            </form>
+            <details name="tindakan" @if (old('form') === 'ban') open @endif>
+                <summary class="min-h-14 cursor-pointer content-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><h2 class="inline">Blokir akun</h2></summary>
+                <form method="POST" action="{{ route('admin.users.ban', $user) }}" class="grid max-w-xl content-start gap-3 pb-5"
+                      onsubmit="return confirm('Blokir akun ini?')">
+                    @csrf
+                    <input type="hidden" name="form" value="ban">
+                    <x-ui.textarea id="ban-reason" name="reason" :pakai-isian-lama="old('form') === 'ban'" label="Alasan" rows="2" maxlength="500" required />
+                    <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Blokir</x-ui.button>
+                </form>
+            </details>
         @endif
 
         @if ($restriction)
-            <form method="POST" action="{{ route('admin.users.restore', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-                @csrf
-                <input type="hidden" name="form" value="restore">
-                <h2 class="text-lg font-semibold">Pulihkan akun</h2>
-                <x-ui.textarea id="restore-reason" name="reason" :pakai-isian-lama="old('form') === 'restore'" label="Alasan pemulihan" rows="2" maxlength="500" required />
-                <x-ui.button type="submit" class="w-full sm:w-fit">Pulihkan</x-ui.button>
-            </form>
+            <details name="tindakan" @if (old('form') === 'restore') open @endif>
+                <summary class="min-h-14 cursor-pointer content-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><h2 class="inline">Pulihkan akun</h2></summary>
+                <form method="POST" action="{{ route('admin.users.restore', $user) }}" class="grid max-w-xl content-start gap-3 pb-5">
+                    @csrf
+                    <input type="hidden" name="form" value="restore">
+                    <x-ui.textarea id="restore-reason" name="reason" :pakai-isian-lama="old('form') === 'restore'" label="Alasan pemulihan" rows="2" maxlength="500" required />
+                    <x-ui.button type="submit" class="w-full sm:w-fit">Pulihkan</x-ui.button>
+                </form>
+            </details>
         @endif
 
-        <form method="POST" action="{{ route('admin.users.contact-restriction', $user) }}" class="grid content-start gap-3 rounded-card border border-line bg-surface p-5 shadow-soft">
-            @csrf
-            <input type="hidden" name="form" value="contact">
-            <h2 class="text-lg font-semibold">{{ $user->contact_restricted_at ? 'Pulihkan akses kontak' : 'Batasi akses kontak' }}</h2>
-            <p class="text-base text-muted">
-                {{ $user->contact_restricted_at
-                    ? 'Pengguna ini sedang tidak dapat membuka kontak pihak lain.'
-                    : 'Pengguna tidak dapat membuka kontak pihak lain, walau lamarannya diterima.' }}
-            </p>
-            @if ($pembatasanKontak)
-                <p class="text-base">
-                    Alasan: {{ $pembatasanKontak->meta['reason'] ?? '-' }}
-                    <span class="block text-sm text-muted">{{ $pembatasanKontak->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB oleh {{ $pembatasanKontak->actor?->name ?? '(Admin dihapus)' }}</span>
+        <details name="tindakan" @if (old('form') === 'contact') open @endif>
+            <summary class="min-h-14 cursor-pointer content-center text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><h2 class="inline">{{ $user->contact_restricted_at ? 'Pulihkan akses kontak' : 'Batasi akses kontak' }}</h2></summary>
+            <form method="POST" action="{{ route('admin.users.contact-restriction', $user) }}" class="grid max-w-xl content-start gap-3 pb-5">
+                @csrf
+                <input type="hidden" name="form" value="contact">
+                <p class="text-base text-muted">
+                    {{ $user->contact_restricted_at
+                        ? 'Pengguna ini sedang tidak dapat membuka kontak pihak lain.'
+                        : 'Pengguna tidak dapat membuka kontak pihak lain, walau lamarannya diterima.' }}
                 </p>
-            @endif
-            <x-ui.textarea id="contact-reason" name="reason" :pakai-isian-lama="old('form') === 'contact'" label="Alasan" rows="2" maxlength="500" required />
-            <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ $user->contact_restricted_at ? 'Pulihkan akses' : 'Batasi akses' }}</x-ui.button>
-        </form>
+                @if ($pembatasanKontak)
+                    <p class="text-base">
+                        Alasan: {{ $pembatasanKontak->meta['reason'] ?? '-' }}
+                        <span class="block text-sm text-muted">{{ $pembatasanKontak->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') }} WIB oleh {{ $pembatasanKontak->actor?->name ?? '(Admin dihapus)' }}</span>
+                    </p>
+                @endif
+                <x-ui.textarea id="contact-reason" name="reason" :pakai-isian-lama="old('form') === 'contact'" label="Alasan" rows="2" maxlength="500" required />
+                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ $user->contact_restricted_at ? 'Pulihkan akses' : 'Batasi akses' }}</x-ui.button>
+            </form>
+        </details>
     </section>
 
     <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft">

@@ -290,4 +290,58 @@ class PengelolaanAdminTest extends TestCase
 
         $this->get($url)->assertOk();
     }
+
+    public function test_detail_laporan_menautkan_pemilik_pelapor_dan_lowongan(): void
+    {
+        $job = $this->buatLowongan();
+        $laporan = $this->laporkan($job);
+
+        $this->sebagaiAdmin()->get(route('admin.reports.show', $laporan))
+            ->assertSee('Pemilik lowongan')
+            ->assertSee('href="'.route('admin.users.show', $job->user).'"', false)
+            ->assertSee('href="'.route('admin.users.show', $laporan->user).'"', false)
+            ->assertSee('href="'.route('admin.job-postings.show', $job).'"', false);
+    }
+
+    public function test_menurunkan_lowongan_mengingatkan_laporan_yang_belum_ditutup(): void
+    {
+        $job = $this->buatLowongan();
+        $laporan = $this->laporkan($job);
+        $ingat = 'Tindakan moderasi berhasil disimpan. Jangan lupa tutup laporannya, masih ada 1 yang terbuka.';
+        $biasa = 'Tindakan moderasi berhasil disimpan.';
+
+        $this->sebagaiAdmin();
+        $this->post(route('admin.job-postings.hide', $job), ['reason' => 'Dicek dulu'])->assertSessionHas('success', $ingat);
+        $this->post(route('admin.job-postings.restore', $job), ['reason' => 'Ternyata aman'])->assertSessionHas('success', $biasa);
+
+        $this->post(route('admin.reports.close', $laporan), ['reason' => 'Sudah selesai']);
+        $this->post(route('admin.job-postings.unpublish', $job), ['reason' => 'Penipuan'])->assertSessionHas('success', $biasa);
+    }
+
+    public function test_formulir_sanksi_terlipat_dan_terbuka_kalau_isiannya_ditolak(): void
+    {
+        $alamat = route('admin.users.show', $this->pencari());
+        $terbuka = fn (string $isi) => preg_match_all('~<details[^>]*\sopen~', $isi);
+
+        $isi = $this->sebagaiAdmin()->get($alamat)->assertOk()->getContent();
+        $this->assertSame(4, substr_count($isi, '<details'));
+        $this->assertSame(0, $terbuka($isi));
+
+        $isi = $this->from($alamat)->followingRedirects()->post("{$alamat}/blokir", ['form' => 'ban', 'reason' => ''])->assertOk()->getContent();
+        $this->assertSame(1, $terbuka($isi));
+        $this->assertStringContainsString('ban-reason-error', $isi);
+    }
+
+    public function test_riwayat_moderasi_menautkan_lowongannya(): void
+    {
+        $job = $this->buatLowongan();
+        $this->sebagaiAdmin()->post(route('admin.job-postings.hide', $job), ['reason' => 'Dicek dulu']);
+
+        $this->get(route('admin.moderations.index'))->assertSee('href="'.route('admin.job-postings.show', $job).'"', false);
+    }
+
+    private function laporkan(JobPosting $job): Report
+    {
+        return $job->reports()->create(['user_id' => $this->pencari()->id, 'reason' => 'fraud', 'priority' => 'normal', 'status' => 'pending']);
+    }
 }
