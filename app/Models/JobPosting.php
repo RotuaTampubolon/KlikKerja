@@ -125,7 +125,7 @@ class JobPosting extends Model
         return match (true) {
             $this->is_hidden || $this->status === JobStatus::Unpublished => 'Lowongan ini diturunkan Admin, jadi pelamar tidak bisa diterima.',
             $this->sudahLewat() => 'Tanggal kerja sudah lewat, jadi pelamar tidak bisa diterima.',
-            $this->jumlahDiterima() >= $this->worker_count => 'Jumlah pekerja sudah terpenuhi. Kalau butuh orang lagi, naikkan jumlah pekerja lewat Edit lowongan.',
+            $this->jumlahDiterima() >= $this->worker_count => 'Jumlah pekerja sudah terpenuhi. Kalau butuh orang lagi, naikkan jumlah pekerja lewat tombol Ubah.',
             default => null,
         };
     }
