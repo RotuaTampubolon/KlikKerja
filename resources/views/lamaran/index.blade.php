@@ -24,7 +24,7 @@
                         <div class="min-w-0 flex-1">
                             <a class="font-display text-[1.375rem] font-semibold leading-7 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-brand" href="{{ route('applications.show', $application) }}">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
                             @if ($application->job)
-                                <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}, {{ $application->job->region->name }}</p>
+                                <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}, {{ $application->job->region->label() }}</p>
                             @endif
                             <x-application-status :status="$application->status" class="mt-2 sm:hidden" />
                             <p class="mt-1 text-sm text-muted">Dikirim {{ $application->created_at->diffForHumans() }}</p>

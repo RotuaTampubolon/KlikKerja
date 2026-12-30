@@ -10,6 +10,7 @@ use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\JobModeration;
 use App\Models\JobPosting;
+use App\Models\Region;
 use App\Models\Report;
 use App\Services\AdminTaskQueue;
 use App\Services\AuditLogger;
@@ -29,7 +30,7 @@ class JobModerationController extends Controller
         $filter = (string) $request->query('tampilan', '');
 
         $jobPostings = JobPosting::query()
-            ->with(['user', 'category', 'region'])
+            ->with(['user', 'category', Region::DENGAN_INDUK])
             ->withCount(['applications', 'reports as open_reports_count' => fn ($query) => $query->open()])
             ->when($q !== '', fn ($query) => $query->where('title', 'like', "%{$q}%"))
             ->when($filter === 'tampil', fn ($query) => $query->publiclyVisible())

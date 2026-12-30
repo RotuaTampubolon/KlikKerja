@@ -43,7 +43,7 @@
                     <div class="py-3">
                         <dt class="text-sm text-muted">Alamat kerja</dt>
                         <dd class="mt-1 whitespace-pre-line text-base font-medium">{{ $application->job->location_detail }}</dd>
-                        <dd class="mt-1 text-base text-muted">{{ $application->job->region?->name }}</dd>
+                        <dd class="mt-1 text-base text-muted">{{ $application->job->region?->label() }}</dd>
                     </div>
                 @endif
             </dl>

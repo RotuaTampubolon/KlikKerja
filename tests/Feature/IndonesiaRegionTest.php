@@ -99,7 +99,7 @@ class IndonesiaRegionTest extends TestCase
         $job = $this->buatLowongan(['user_id' => $pemberi->id, 'region_id' => $kecamatan->id]);
 
         $this->actingAs($pemberi)->get(route('job-postings.edit', $job))
-            ->assertSee('<option value="'.$kecamatan->id.'" selected', false)
-            ->assertSee('<option value="'.$kota->id.'"', false);
+            ->assertSee('name="region_id" value="'.$kecamatan->id.'"', false)
+            ->assertSee('data-jalur="['.$kota->parent_id.','.$kota->id.','.$kecamatan->id.']"', false);
     }
 }

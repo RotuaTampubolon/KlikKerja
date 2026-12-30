@@ -35,13 +35,17 @@
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="text-2xl font-semibold leading-7">{{ $job->title }}</h2>
-                                        <x-ui.badge :variant="$job->status === \App\Enums\JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
+                                        @if ($job->status === \App\Enums\JobStatus::Active && $job->sudahLewat())
+                                            <x-ui.badge>Sudah lewat</x-ui.badge>
+                                        @else
+                                            <x-ui.badge :variant="$job->status === \App\Enums\JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
+                                        @endif
                                         @if ($job->is_hidden)
                                             <x-ui.badge variant="warning">Disembunyikan Admin</x-ui.badge>
                                         @endif
                                     </div>
                                     <p class="mt-2"><x-wage :job="$job" /></p>
-                                    <p class="mt-2 text-base text-muted">{{ $job->region?->name ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
+                                    <p class="mt-2 text-base text-muted">{{ $job->region?->label() ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
                                 </div>
                             </div>
 

@@ -20,7 +20,53 @@
                 @endif
             </span>
         </div>
+
+        <dl class="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ([
+                'Nomor WhatsApp' => $user->whatsapp_number ? '+'.$user->whatsapp_number : 'Belum ada',
+                'Bergabung' => $user->created_at->translatedFormat('j F Y'),
+                ...match ($user->role) {
+                    \App\Enums\Role::Employer => ['Lowongan dibuat' => $jumlahLowongan, 'Lamaran masuk' => $jumlahLamaran],
+                    \App\Enums\Role::Seeker => ['Lamaran dikirim' => $jumlahLamaran],
+                    default => [],
+                },
+            ] as $label => $nilai)
+                <div>
+                    <dt class="text-sm text-muted">{{ $label }}</dt>
+                    <dd class="mt-0.5 text-base font-medium">{{ $nilai }}</dd>
+                </div>
+            @endforeach
+        </dl>
     </section>
+
+    @if ($profil = $user->employerProfile)
+        <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft">
+            <h2 class="text-xl font-semibold">Profil pemberi kerja</h2>
+            <p class="mt-3 text-base font-medium">{{ $profil->display_name }}</p>
+            <p class="text-base text-muted">{{ collect([$profil->account_type?->label(), $wilayah?->label()])->filter()->join(' di ') }}</p>
+            @if ($profil->additional_info)
+                <p class="mt-2 max-w-prose whitespace-pre-line wrap-anywhere text-base leading-6">{{ $profil->additional_info }}</p>
+            @endif
+        </section>
+    @elseif ($profil = $user->seekerProfile)
+        <section class="mt-5 rounded-card border border-line bg-surface p-5 shadow-soft">
+            <h2 class="text-xl font-semibold">Profil pencari kerja</h2>
+            <p class="mt-3 max-w-prose whitespace-pre-line wrap-anywhere text-base leading-6">{{ $profil->summary ?: 'Belum menulis tentang diri.' }}</p>
+            <h3 class="mt-4 text-base font-semibold">Pengalaman kerja</h3>
+            <ul class="mt-1 divide-y divide-line">
+                @forelse ($profil->workExperiences as $pengalaman)
+                    <li class="py-2 text-base">
+                        {{ $pengalaman->title }}{{ $pengalaman->workplace ? ', '.$pengalaman->workplace : '' }}
+                        @if ($pengalaman->started_at)
+                            <span class="block text-sm text-muted">{{ $pengalaman->started_at?->translatedFormat('M Y') }} sampai {{ $pengalaman->ended_at?->translatedFormat('M Y') ?? 'sekarang' }}</span>
+                        @endif
+                    </li>
+                @empty
+                    <li class="py-2 text-base text-muted">Belum ada pengalaman kerja.</li>
+                @endforelse
+            </ul>
+        </section>
+    @endif
 
     @if ($user->deletion_requested_at)
         <section class="mt-5 rounded-card border border-danger/30 bg-surface p-5 shadow-soft">

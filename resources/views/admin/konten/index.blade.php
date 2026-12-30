@@ -12,7 +12,7 @@
             <x-ui.select id="type" name="type" label="Jenis konten">
                 <option value="">Semua jenis</option>
                 @foreach ($types as $type)
-                    <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->name }}</option>
+                    <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
                 @endforeach
             </x-ui.select>
             <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Filter</x-ui.button>
@@ -22,7 +22,7 @@
             @forelse ($contents as $content)
                 <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="grid min-w-0 gap-1 sm:grid-cols-[minmax(8rem,0.5fr)_minmax(0,1.5fr)_5rem_5rem] sm:items-center sm:gap-4">
-                        <p class="text-sm text-muted">{{ $content->type->name }}</p>
+                        <p class="text-sm text-muted">{{ $content->type->label() }}</p>
                         <h2 class="break-words text-base font-semibold">{{ $content->title }}</h2>
                         <p class="text-sm text-muted">Urutan {{ $content->sort_order }}</p>
                         <x-ui.badge :variant="$content->is_published ? 'success' : 'neutral'">{{ $content->is_published ? 'Terbit' : 'Draf' }}</x-ui.badge>

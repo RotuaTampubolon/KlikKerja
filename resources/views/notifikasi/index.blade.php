@@ -27,12 +27,15 @@
             <ul class="space-y-3">
                 @foreach ($notifications as $notification)
                     @php
-                        $url = $notification->url();
+                        $url = $notification->ref_type === 'support_ticket'
+                            ? route('support-tickets.show', $notification->ref_id)
+                            : $notification->url();
                         [$ikon, $warna] = match ($notification->type) {
                             \App\Enums\NotificationType::NewApplication => ['users', 'bg-info-soft text-info'],
                             \App\Enums\NotificationType::ApplicationAccepted => ['check', 'bg-success-soft text-success'],
                             \App\Enums\NotificationType::VerificationResult => ['shield', 'bg-info-soft text-info'],
                             \App\Enums\NotificationType::Warning, \App\Enums\NotificationType::Sanction, \App\Enums\NotificationType::ModerationAction => ['flag', 'bg-warning-soft text-warning'],
+                            \App\Enums\NotificationType::TicketUpdated => ['help', 'bg-info-soft text-info'],
                             default => ['briefcase', 'bg-paper text-muted'],
                         };
                     @endphp

@@ -72,7 +72,7 @@
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Wilayah</dt>
-                    <dd class="mt-1 text-base">{{ $job->region->name }}</dd>
+                    <dd class="mt-1 text-base">{{ $job->region->label() }}</dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Status lowongan</dt>
@@ -80,7 +80,7 @@
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Tanggal kerja</dt>
-                    <dd class="mt-1 text-base">{{ $job->work_date }}</dd>
+                    <dd class="mt-1 text-base">{{ $job->workDateLabel() }}</dd>
                 </div>
                 <div class="sm:col-span-2">
                     <dt class="text-sm text-muted">Deskripsi lowongan</dt>

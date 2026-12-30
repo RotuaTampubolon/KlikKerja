@@ -17,7 +17,7 @@
             <li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between">
                 <div class="min-w-0">
                     <a href="{{ route('admin.job-postings.show', $job) }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->title }}</a>
-                    <p class="mt-1 text-base text-muted">{{ $job->user->name }} · {{ $job->category->name }} · {{ $job->region->name }}</p>
+                    <p class="mt-1 text-base text-muted">{{ $job->user->name }} · {{ $job->category->name }} · {{ $job->region->label() }}</p>
                     <p class="text-sm text-muted">{{ $job->applications_count }} pelamar</p>
                 </div>
                 <div class="flex flex-wrap gap-2">

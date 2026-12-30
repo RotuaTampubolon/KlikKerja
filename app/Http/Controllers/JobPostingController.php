@@ -18,7 +18,7 @@ class JobPostingController extends Controller
     {
         $jobPostings = JobPosting::query()
             ->where('user_id', $request->user()->id)
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK])
             ->withApplicantCounts()
             ->latest()
             ->paginate(10);
@@ -51,7 +51,7 @@ class JobPostingController extends Controller
     {
         $jobPostings = JobPosting::query()
             ->publiclyVisible()
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK])
             ->saring($request->only(['q', 'category', 'region', 'job_type']))
             ->latest()
             ->paginate(12)
@@ -85,6 +85,7 @@ class JobPostingController extends Controller
 
         return view('job-postings.public-show', [
             'job' => $job,
+            'wilayahPemberi' => Region::find($job->user->employerProfile?->region_id),
             'myApplication' => $profile
                 ? $job->applications()->where('seeker_profile_id', $profile->id)->first()
                 : null,
@@ -105,11 +106,10 @@ class JobPostingController extends Controller
         $this->authorizeOwnership($request, $jobPosting);
 
         $categories = Category::orderBy('name')->get();
-        $provinces = Region::perProvinsi();
 
         return view(
             'job-postings.edit',
-            compact('jobPosting', 'categories', 'provinces')
+            compact('jobPosting', 'categories')
         );
     }
 

@@ -42,6 +42,12 @@
                         @endif
                     </div>
                 </div>
+                @if ($profil = $job->user->employerProfile)
+                    <p class="mt-3 text-base text-muted">{{ collect([$profil->account_type?->label(), $wilayahPemberi?->labelKota()])->filter()->join(' di ') }}</p>
+                    @if ($profil->additional_info)
+                        <p class="mt-2 whitespace-pre-line wrap-anywhere text-base leading-6">{{ $profil->additional_info }}</p>
+                    @endif
+                @endif
 
                 {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
                 <div class="mt-5 border-t border-line pt-5">

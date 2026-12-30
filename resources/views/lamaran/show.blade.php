@@ -20,7 +20,7 @@
                     <h1 class="text-3xl font-semibold leading-tight tracking-tight">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</h1>
                     @if ($application->job)
                         <p class="mt-1 text-base"><strong>{{ $application->job->wageLabel() }}</strong> {{ mb_strtolower($application->job->wage_unit->label()) }}</p>
-                        <p class="mt-1 text-base text-muted">{{ $application->job->region->name }}. {{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
+                        <p class="mt-1 text-base text-muted">{{ $application->job->region->label() }}. {{ $application->job->workDateLabel() }}, {{ $application->job->workTimeLabel() }}</p>
                     @endif
                 </div>
                 <x-application-status :status="$application->status" />
@@ -55,6 +55,31 @@
             @endif
             </div>
         </article>
+
+        {{-- Tetap terbaca walau lowongannya sudah tutup. Alamat lengkap ada di halaman kontak. --}}
+        @if ($job = $application->job)
+            <section class="rounded-card bg-surface p-5 shadow-soft sm:p-8">
+                <h2 class="text-xl font-semibold">Rincian pekerjaan</h2>
+                <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+                    @foreach ([
+                        'Jenis pekerjaan' => $job->job_type->label(),
+                        'Dibutuhkan' => $job->worker_count.' orang',
+                        'Pembayaran' => $job->payment_method->label().', '.mb_strtolower($job->payment_time->label()),
+                    ] as $label => $nilai)
+                        <div>
+                            <dt class="text-sm text-muted">{{ $label }}</dt>
+                            <dd class="mt-0.5 text-base font-semibold">{{ $nilai }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <h3 class="mt-6 text-lg font-semibold">Tentang pekerjaan</h3>
+                <p class="mt-1 max-w-prose whitespace-pre-line wrap-anywhere text-base leading-7">{{ $job->description }}</p>
+                @if ($job->requirements)
+                    <h3 class="mt-6 text-lg font-semibold">Persyaratan</h3>
+                    <p class="mt-1 max-w-prose whitespace-pre-line wrap-anywhere text-base leading-7">{{ $job->requirements }}</p>
+                @endif
+            </section>
+        @endif
     </main>
 
     <x-site-footer />

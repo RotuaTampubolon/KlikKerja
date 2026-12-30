@@ -12,4 +12,5 @@ enum NotificationType: string
     case Warning = 'warning';
     case Sanction = 'sanction';
     case ModerationAction = 'moderation_action';
+    case TicketUpdated = 'ticket_updated';
 }

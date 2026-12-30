@@ -41,28 +41,13 @@
                 required
             />
 
-            <div class="grid gap-5 sm:grid-cols-2">
-                <x-ui.select id="category_id" name="category_id" label="Kategori" required>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected(old('category_id', $jobPosting->category_id) == $category->id)>{{ $category->name }}</option>
-                    @endforeach
-                </x-ui.select>
+            <x-ui.select id="category_id" name="category_id" label="Kategori" required>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected(old('category_id', $jobPosting->category_id) == $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </x-ui.select>
 
-                <x-ui.select id="region_id" name="region_id" label="Wilayah" required>
-                    {{-- Kecamatan/kelurahan yang sudah tersimpan tetap ada; pilihan lainnya sampai kabupaten/kota. --}}
-                    @if (in_array($jobPosting->region?->type, [\App\Enums\RegionType::District, \App\Enums\RegionType::Village], true))
-                        <option value="{{ $jobPosting->region_id }}" @selected(old('region_id', $jobPosting->region_id) == $jobPosting->region_id)>{{ $jobPosting->region->name }}</option>
-                    @endif
-                    @foreach ($provinces as $province)
-                        <optgroup label="{{ $province->name }}">
-                            <option value="{{ $province->id }}" @selected(old('region_id', $jobPosting->region_id) == $province->id)>{{ $province->name }}</option>
-                            @foreach ($province->children as $region)
-                                <option value="{{ $region->id }}" @selected(old('region_id', $jobPosting->region_id) == $region->id)>{{ $region->name }}</option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
-                </x-ui.select>
-            </div>
+            <x-pilih-wilayah label="Wilayah Pekerjaan" :nilai="$jobPosting->region_id" required />
 
             <x-ui.textarea
                 id="description"

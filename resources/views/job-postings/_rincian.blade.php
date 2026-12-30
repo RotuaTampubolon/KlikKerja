@@ -1,7 +1,7 @@
 {{-- Rincian lowongan. Dipakai di halaman publik dan pratinjau. Alamat lengkap sengaja tidak ditampilkan. --}}
 <x-category-cover :category="$job->category" class="h-40 w-full sm:h-56" />
 <div class="p-5 sm:p-9">
-<p class="text-base font-semibold text-brand">{{ $job->category->name }} di {{ $job->region->name }}</p>
+<p class="text-base font-semibold text-brand">{{ $job->category->name }} di {{ $job->region->label() }}</p>
 <{{ $tag ?? 'h1' }} class="mt-1 text-3xl font-bold sm:text-4xl">{{ $job->title }}</{{ $tag ?? 'h1' }}>
 
 <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">

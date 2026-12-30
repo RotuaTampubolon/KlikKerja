@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug', 'type', 'parent_id'])]
 class Region extends Model
 {
+    /** Relasi yang dimuat bersama daftar lowongan supaya label() tidak menjalankan query per baris. */
+    public const DENGAN_INDUK = 'region.parent.parent.parent';
+
     protected function casts(): array
     {
         return [
@@ -49,6 +52,34 @@ class Region extends Model
     public function employerProfiles(): HasMany
     {
         return $this->hasMany(EmployerProfile::class);
+    }
+
+    /**
+     * Nama lengkap sampai provinsi, mis. "Medan Baru, Medan, Sumatera Utara".
+     */
+    public function label(): string
+    {
+        $nama = [];
+
+        for ($wilayah = $this; $wilayah; $wilayah = $wilayah->parent) {
+            $nama[] = $wilayah->name;
+        }
+
+        return implode(', ', $nama);
+    }
+
+    /**
+     * Seperti label(), tetapi tanpa kecamatan dan kelurahan: dipakai untuk domisili orang di halaman publik.
+     */
+    public function labelKota(): string
+    {
+        $wilayah = $this;
+
+        while ($wilayah->parent && in_array($wilayah->type, [RegionType::District, RegionType::Village], true)) {
+            $wilayah = $wilayah->parent;
+        }
+
+        return $wilayah->label();
     }
 
     /**

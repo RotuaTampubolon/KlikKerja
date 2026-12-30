@@ -66,7 +66,7 @@
                             <x-category-cover :category="$job->category" class="size-16 rounded-control" />
                             <div class="min-w-0 flex-1">
                                 <h3 class="text-lg font-bold leading-6">{{ $job->title }}</h3>
-                                <p class="mt-1 text-sm text-muted">{{ $job->region->name }}, {{ $job->workDateLabel() }}</p>
+                                <p class="mt-1 text-sm text-muted">{{ $job->region->label() }}, {{ $job->workDateLabel() }}</p>
                                 <p class="mt-1 flex items-center gap-2 text-base"><strong>{{ $job->applications_count }}</strong> pelamar
                                     @if ($job->new_applications_count > 0)
                                         <x-ui.badge variant="danger">{{ $job->new_applications_count }} baru</x-ui.badge>
@@ -111,7 +111,7 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-brand">{{ $job->startsInLabel() }}</p>
                                     <h3 class="mt-1 text-lg font-bold leading-6"><a href="{{ route('job-postings.public.show', $job) }}" class="outline-none decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $job->title }}</a></h3>
-                                    <p class="mt-1 text-base text-muted">{{ $job->region->name }}, {{ $job->workTimeLabel() }}</p>
+                                    <p class="mt-1 text-base text-muted">{{ $job->region->label() }}, {{ $job->workTimeLabel() }}</p>
                                     <x-wage :job="$job" class="mt-3" />
                                 </div>
                                 <x-category-cover :category="$job->category" class="size-20 rounded-control sm:size-28" />

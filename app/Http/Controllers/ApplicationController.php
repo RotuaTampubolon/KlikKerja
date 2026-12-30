@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\JobPosting;
+use App\Models\Region;
 use App\Services\ApplicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class ApplicationController extends Controller
     {
         $profile = $request->user()->seekerProfile;
 
-        $applications = Application::with(['job.category', 'job.region'])
+        $applications = Application::with(['job.category', 'job.'.Region::DENGAN_INDUK])
             ->where('seeker_profile_id', $profile?->id)
             ->latest()
             ->paginate(10);

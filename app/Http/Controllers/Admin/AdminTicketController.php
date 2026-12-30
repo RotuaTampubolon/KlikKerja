@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AdminTaskType;
+use App\Enums\NotificationType;
 use App\Enums\SupportTicketStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateSupportTicketRequest;
@@ -10,9 +11,11 @@ use App\Models\Admin;
 use App\Models\SupportTicket;
 use App\Services\AdminTaskQueue;
 use App\Services\AuditLogger;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class AdminTicketController extends Controller
 {
@@ -57,6 +60,21 @@ class AdminTicketController extends Controller
 
         if ($ticket->status === SupportTicketStatus::Resolved) {
             AdminTaskQueue::complete(AdminTaskType::Ticket, 'support_ticket', $ticket->id, $request->user('admin'), 'tiket selesai');
+        }
+
+        if ($ticket->status !== $statusLama) {
+            // Notifikasi yang gagal tidak boleh membatalkan perubahan tiket.
+            try {
+                NotificationService::send(
+                    $ticket->user,
+                    NotificationType::TicketUpdated,
+                    "Tiket bantuan \"{$ticket->subject}\" sekarang berstatus {$ticket->status->label()}.",
+                    'support_ticket',
+                    $ticket->id,
+                );
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
 
         return back()->with('status', 'Tiket diperbarui.');

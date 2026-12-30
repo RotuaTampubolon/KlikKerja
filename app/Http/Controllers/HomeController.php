@@ -23,7 +23,7 @@ class HomeController extends Controller
         $banners = Content::active()->where('type', ContentType::Banner->value)->orderBy('sort_order')->get();
 
         $latestJobs = JobPosting::publiclyVisible()
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK])
             ->latest()
             ->limit(self::JUMLAH_KARTU)
             ->get();
@@ -43,7 +43,7 @@ class HomeController extends Controller
             'categories' => Category::orderBy('name')->get(),
             'latestJobs' => $latestJobs,
             'soonJobs' => JobPosting::publiclyVisible()
-                ->with(['category', 'region'])
+                ->with(['category', Region::DENGAN_INDUK])
                 ->whereDate('work_date', '>=', today())
                 ->orderBy('work_date')
                 ->limit(4)
@@ -54,7 +54,7 @@ class HomeController extends Controller
             'appliedJobIds' => $user->appliedJobIds(),
             'myJobs' => $user->role === Role::Employer
                 ? JobPosting::where('user_id', $user->id)
-                    ->with(['category', 'region'])
+                    ->with(['category', Region::DENGAN_INDUK])
                     ->withApplicantCounts()
                     ->latest()
                     ->limit(self::JUMLAH_KARTU)
