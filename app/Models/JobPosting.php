@@ -130,23 +130,13 @@ class JobPosting extends Model
         };
     }
 
-    // Jarak hari ke tanggal kerja, mis. "Hari ini", "Besok", "5 hari lagi".
-    public function startsInLabel(): string
-    {
-        $hari = (int) today()->diffInDays(Carbon::parse($this->work_date)->startOfDay());
-
-        return match (true) {
-            $hari < 0 => 'Sudah lewat',
-            $hari === 0 => 'Hari ini',
-            $hari === 1 => 'Besok',
-            default => "{$hari} hari lagi",
-        };
-    }
-
-    // Contoh: "08.00-16.00". Database menyimpan detik ("08:00:00"), pengguna tidak membutuhkannya.
+    // Contoh: "08.00-16.00", atau "20.00-05.00 (besoknya)" untuk kerja malam. Database menyimpan detik ("08:00:00"), pengguna tidak membutuhkannya.
     public function workTimeLabel(): string
     {
-        return str_replace(':', '.', substr($this->start_time, 0, 5).'-'.substr($this->end_time, 0, 5));
+        $mulai = substr($this->start_time, 0, 5);
+        $selesai = substr($this->end_time, 0, 5);
+
+        return str_replace(':', '.', "{$mulai}-{$selesai}").($selesai < $mulai ? ' (besoknya)' : '');
     }
 
     // Menambah applications_count dan new_applications_count (lamaran yang belum dibuka pemiliknya).

@@ -257,4 +257,71 @@ class PemberiKerjaTest extends TestCase
         $this->put(route('job-postings.update', $job), $this->isian($job, ['worker_count' => 2]));
         $this->assertSame(2, $job->fresh()->worker_count);
     }
+
+    public function test_kerja_malam_boleh_dan_ditulis_selesai_besoknya(): void
+    {
+        $contoh = $this->buatLowongan();
+        $this->actingAs($contoh->user)
+            ->post(route('job-postings.store'), $this->isian($contoh, ['title' => 'Jaga Malam', 'start_time' => '20:00', 'end_time' => '05:00']))
+            ->assertSessionHasNoErrors();
+
+        $malam = JobPosting::firstWhere('title', 'Jaga Malam');
+        $this->assertSame('20.00-05.00 (besoknya)', $malam->workTimeLabel());
+        $this->assertSame('08.00-16.00', $contoh->workTimeLabel());
+        $this->get(route('job-postings.public.show', $malam))->assertSee('20.00-05.00 (besoknya)');
+    }
+
+    public function test_pemilik_tidak_bisa_melaporkan_lowongannya_sendiri(): void
+    {
+        $job = $this->buatLowongan();
+        $url = route('job-postings.public.show', $job);
+
+        $this->actingAs($job->user)->get($url)
+            ->assertSee('Ini lowongan Anda')
+            ->assertDontSee('Kirim laporan')
+            ->assertDontSee('Hanya akun Pencari Kerja');
+        $this->from($url)->post(route('reports.store'), ['job_id' => $job->id, 'reason' => 'fraud'])
+            ->assertRedirect($url)
+            ->assertSessionHasErrors(['laporan' => 'Anda tidak bisa melaporkan lowongan sendiri.']);
+        $this->assertDatabaseCount('reports', 0);
+
+        $this->actingAs(User::factory()->employer()->identityVerified()->create())->get($url)
+            ->assertSee('Kirim laporan')
+            ->assertDontSee('Ini lowongan Anda');
+    }
+
+    public function test_beranda_pemberi_hanya_berisi_lowongannya_dengan_status(): void
+    {
+        $job = $this->buatLowongan(['title' => 'Lowongan Saya Ditutup', 'status' => 'closed']);
+        $this->buatLowongan(['title' => 'Milik Orang Lain']);
+
+        $this->actingAs($job->user)->get('/')
+            ->assertSeeInOrder(['Lowongan Saya Ditutup', 'Ditutup', 'Lihat pelamar'])
+            ->assertDontSee('Milik Orang Lain')
+            ->assertDontSee('Lowongan terbaru')
+            ->assertDontSee('Kategori pekerjaan');
+    }
+
+    public function test_judul_di_lowongan_saya_menuju_halaman_publik_selama_masih_tampil(): void
+    {
+        $job = $this->buatLowongan();
+        $tautan = 'href="'.route('job-postings.public.show', $job).'"';
+
+        $this->actingAs($job->user)->get(route('job-postings.index'))->assertSee($tautan, false);
+
+        $job->update(['status' => 'closed']);
+        $this->get(route('job-postings.index'))->assertDontSee($tautan, false);
+    }
+
+    public function test_formulir_menandai_pilihan_wajib_dan_menulis_upah_tanpa_desimal_kosong(): void
+    {
+        $job = $this->buatLowongan(['wage' => 120000]);
+
+        $isi = $this->actingAs($job->user)->get(route('job-postings.edit', $job))->assertOk()->getContent();
+        $this->assertStringContainsString('value="120000"', $isi);
+
+        foreach (['category_id', 'province', 'job_type', 'wage_unit', 'payment_method', 'payment_time'] as $id) {
+            $this->assertMatchesRegularExpression('~<label for="'.$id.'"[^>]*>[^<]*<span aria-hidden="true"~', $isi, $id);
+        }
+    }
 }

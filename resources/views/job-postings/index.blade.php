@@ -57,7 +57,14 @@
                                 <x-category-cover :category="$job->category" class="aspect-square w-20 rounded-control sm:aspect-[4/3] sm:w-32" />
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-2xl font-semibold leading-7">{{ $job->title }}</h2>
+                                        <h2 class="text-2xl font-semibold leading-7">
+                                            {{-- Halaman publiknya hanya ada selama lowongan aktif dan tidak diturunkan Admin. --}}
+                                            @if ($job->status === \App\Enums\JobStatus::Active && ! $job->is_hidden)
+                                                <a href="{{ route('job-postings.public.show', $job) }}" class="underline decoration-1 underline-offset-4 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->title }}</a>
+                                            @else
+                                                {{ $job->title }}
+                                            @endif
+                                        </h2>
                                         @if ($job->status === \App\Enums\JobStatus::Active && $job->sudahLewat())
                                             <x-ui.badge>Sudah lewat</x-ui.badge>
                                         @else

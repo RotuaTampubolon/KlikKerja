@@ -31,6 +31,11 @@ class ReportController extends Controller
         ]);
 
         $job = JobPosting::findOrFail($validated['job_id']);
+
+        if ((int) $job->user_id === (int) $request->user()->id) {
+            return back()->withErrors(['laporan' => 'Anda tidak bisa melaporkan lowongan sendiri.']);
+        }
+
         $reason = ReportReason::from($validated['reason']);
 
         $report = $job->reports()->createOrFirst(

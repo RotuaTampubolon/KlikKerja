@@ -42,12 +42,6 @@ class HomeController extends Controller
             'banners' => $banners,
             'categories' => Category::orderBy('name')->get(),
             'latestJobs' => $latestJobs,
-            'soonJobs' => JobPosting::publiclyVisible()
-                ->with(['category', Region::DENGAN_INDUK])
-                ->whereDate('work_date', '>=', today())
-                ->orderBy('work_date')
-                ->limit(4)
-                ->get(),
             'myApplications' => $user->seekerProfile
                 ? Application::where('seeker_profile_id', $user->seekerProfile->id)->with('job')->latest()->limit(3)->get()
                 : collect(),

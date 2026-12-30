@@ -153,14 +153,13 @@ class PencariKerjaTest extends TestCase
         $this->post(route('applications.store', $job))->assertRedirect(route('applications.index'));
     }
 
-    public function test_mulai_paling_dekat_menandai_yang_sudah_dilamar(): void
+    public function test_beranda_menandai_lowongan_yang_sudah_dilamar(): void
     {
         $this->actingAs($this->pencari);
         $job = $this->buatLowongan();
         $this->assertSame(0, substr_count($this->get('/')->getContent(), 'Dilamar'));
 
         $this->lamar($job);
-        // Sekali di "Lowongan terbaru", sekali di "Mulai paling dekat".
-        $this->assertSame(2, substr_count($this->get('/')->getContent(), 'Dilamar'));
+        $this->assertSame(1, substr_count($this->get('/')->getContent(), 'Dilamar'));
     }
 }

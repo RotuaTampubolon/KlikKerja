@@ -11,7 +11,7 @@
 
 <dl class="mt-8 grid grid-cols-2 gap-5 border-y border-line py-6">
     @foreach ([
-        ['calendar', 'Tanggal kerja', $job->workDateLabel()],
+        ['calendar', $job->wage_unit === \App\Enums\WageUnit::PerBulan ? 'Mulai kerja' : 'Tanggal kerja', $job->workDateLabel()],
         ['clock', 'Jam kerja', $job->workTimeLabel()],
         ['users', 'Dibutuhkan', $job->worker_count.' orang'],
         ['briefcase', 'Jenis pekerjaan', $job->job_type->label()],

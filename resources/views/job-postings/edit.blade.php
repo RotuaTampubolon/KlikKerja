@@ -125,7 +125,7 @@
                     name="wage"
                     type="number"
                     label="Upah (Rp)"
-                    :value="$jobPosting->wage"
+                    :value="(float) $jobPosting->wage"
                     :pakai-isian-lama="! $terkunci"
                     :readonly="$terkunci"
                     :class="$terkunci ? '!bg-paper' : ''"

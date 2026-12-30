@@ -49,9 +49,13 @@
                     @endif
                 @endif
 
+                @php($milikSendiri = auth()->id() === (int) $job->user_id)
                 {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
                 <div class="mt-5 border-t border-line pt-5">
-                    @if ($myApplication)
+                    @if ($milikSendiri)
+                        <p class="text-base font-semibold">Ini lowongan Anda</p>
+                        <x-ui.button href="{{ route('applicants.index', $job) }}" class="mt-3 w-full">Lihat pelamar</x-ui.button>
+                    @elseif ($myApplication)
                         <p class="mb-3 text-base text-muted">Anda sudah melamar. Status: <strong class="text-ink">{{ $myApplication->status->label() }}</strong></p>
                         <x-ui.button href="{{ route('applications.show', $myApplication) }}" variant="secondary" class="w-full">Lihat lamaran saya</x-ui.button>
                     @elseif ($job->sudahLewat())
@@ -78,12 +82,14 @@
                     @else
                         <p class="text-base text-muted">Hanya akun Pencari Kerja yang dapat melamar.</p>
                     @endif
+                    @unless ($milikSendiri)
                     <p class="mt-4 text-sm leading-5 text-muted">Alamat lengkap dan nomor WhatsApp terbuka setelah lamaran diterima. Jangan membayar biaya apa pun untuk mendapat pekerjaan.</p>
+                    @endunless
                 </div>
             </aside>
         </div>
 
-        @auth
+        @if (auth()->check() && ! $milikSendiri)
             {{-- Terbuka sendiri kalau laporan sebelumnya gagal divalidasi, supaya pesannya terlihat. --}}
             <details @if ($errors->hasAny(['reason', 'description'])) open @endif>
                 <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-base font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="flag" />Laporkan lowongan</summary>
@@ -107,7 +113,7 @@
                 </div>
             </form>
             </details>
-        @endauth
+        @endif
     </main>
 
     <x-site-footer :class="auth()->user()?->role === \App\Enums\Role::Seeker && ! $myApplication && ! $job->sudahLewat() ? 'max-lg:pb-20' : ''" />

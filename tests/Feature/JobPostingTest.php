@@ -227,21 +227,21 @@ class JobPostingTest extends TestCase
     }
 
     /**
-     * Jam selesai sebelum jam mulai harus ditolak.
+     * Jam selesai yang sama dengan jam mulai harus ditolak.
      */
-    public function test_job_posting_with_end_time_before_start_time_is_rejected(): void
+    public function test_job_posting_with_end_time_equal_to_start_time_is_rejected(): void
     {
         $user = User::factory()->employer()->identityVerified()->create();
         [$category, $region] = $this->createCategoryAndRegion();
 
         $data = $this->validJobPostingData($category, $region);
         $data['start_time'] = '17:00';
-        $data['end_time'] = '08:00';
+        $data['end_time'] = '17:00';
 
         $response = $this->actingAs($user)->post('/lowongan-saya', $data);
 
         $response->assertSessionHasErrors([
-            'end_time' => 'Jam selesai harus setelah jam mulai.',
+            'end_time' => 'Jam selesai tidak boleh sama dengan jam mulai.',
         ]);
 
         $this->assertDatabaseMissing('job_postings', [

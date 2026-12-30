@@ -60,7 +60,8 @@ class JobPostingRequest extends FormRequest
             'job_type' => ['required', Rule::enum(JobType::class)],
             'work_date' => ['bail', 'required', 'date_format:Y-m-d', ...($tanggalTetap ? [] : ['after_or_equal:today'])],
             'start_time' => ['bail', 'required', 'date_format:H:i'],
-            'end_time' => ['bail', 'required', 'date_format:H:i', 'after:start_time'],
+            // Jam selesai yang lebih awal dari jam mulai berarti kerja malam, selesai keesokan harinya.
+            'end_time' => ['bail', 'required', 'date_format:H:i', 'different:start_time'],
             'wage' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:1000000000'],
             'wage_unit' => ['required', Rule::enum(WageUnit::class)],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
@@ -115,7 +116,7 @@ class JobPostingRequest extends FormRequest
             'work_date.after_or_equal' => 'Tanggal kerja tidak boleh sebelum hari ini.',
             'start_time.date_format' => 'Jam mulai harus menggunakan format HH:MM.',
             'end_time.date_format' => 'Jam selesai harus menggunakan format HH:MM.',
-            'end_time.after' => 'Jam selesai harus setelah jam mulai.',
+            'end_time.different' => 'Jam selesai tidak boleh sama dengan jam mulai.',
         ];
     }
 
