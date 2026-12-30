@@ -16,7 +16,6 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])
     ->name('notifications.')
     ->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
-        Route::get('/jumlah', [NotificationController::class, 'count'])->name('count');
     });
 
 // Pusat bantuan

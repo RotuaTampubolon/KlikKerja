@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ApplicationStatus;
-use App\Enums\JobStatus;
 use App\Enums\JobType;
 use App\Http\Requests\JobPostingRequest;
 use App\Models\Category;

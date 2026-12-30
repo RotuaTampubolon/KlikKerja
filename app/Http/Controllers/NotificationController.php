@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -19,12 +18,5 @@ class NotificationController extends Controller
         $request->user()->notifications()->whereNull('read_at')->update(['read_at' => now()]);
 
         return view('notifikasi.index', compact('notifications'));
-    }
-
-    public function count(Request $request): JsonResponse
-    {
-        return response()->json([
-            'unread' => $request->user()->notifications()->whereNull('read_at')->count(),
-        ]);
     }
 }

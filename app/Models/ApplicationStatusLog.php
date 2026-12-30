@@ -25,10 +25,4 @@ class ApplicationStatusLog extends Model
     {
         return $this->belongsTo(Application::class);
     }
-
-    // Foreign key bernama changed_by (bukan user_id), jadi disebut eksplisit.
-    public function changedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'changed_by');
-    }
 }

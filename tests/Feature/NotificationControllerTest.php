@@ -50,14 +50,13 @@ class NotificationControllerTest extends TestCase
         $mine = $this->notify($me);
         $theirs = $this->notify($this->makeUser());
 
-        $this->actingAs($me)->getJson(route('notifications.count'))->assertOk()->assertJson(['unread' => 1]);
+        $this->actingAs($me);
 
         // Kunjungan pertama masih menandai mana yang baru, kunjungan berikutnya tidak.
         $this->get(route('notifications.index'))
             ->assertSee('>Baru<', false)
             ->assertDontSee('Tandai')
             ->assertDontSee('belum dibaca');
-        $this->getJson(route('notifications.count'))->assertJson(['unread' => 0]);
         $this->get(route('notifications.index'))->assertDontSee('>Baru<', false);
 
         $this->assertNotNull($mine->fresh()->read_at);
