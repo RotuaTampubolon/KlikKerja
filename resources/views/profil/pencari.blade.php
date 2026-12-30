@@ -80,22 +80,24 @@
                             <p class="mt-2 max-w-prose text-base leading-6">{{ $experience->description }}</p>
                         @endif
 
-                        <details data-form="{{ $experience->id }}" @if ($experienceErrors->isNotEmpty() && old('form_pengalaman') === (string) $experience->id) open @endif class="mt-3 border-t border-line pt-3">
-                            <summary class="flex min-h-11 cursor-pointer items-center text-base font-medium text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Ubah</summary>
-                            <form method="POST" action="{{ route('experience.update', $experience) }}" class="mt-3 grid gap-3">
-                                @csrf
-                                @method('PUT')
-                                @include('profil.form-pengalaman', ['experience' => $experience])
-                                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Simpan perubahan</x-ui.button>
-                            </form>
-                        </details>
+                        <div class="relative mt-3 border-t border-line pt-3">
+                            <details data-form="{{ $experience->id }}" @if ($experienceErrors->isNotEmpty() && old('form_pengalaman') === (string) $experience->id) open @endif>
+                                <summary class="flex min-h-11 w-fit cursor-pointer items-center rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Ubah</summary>
+                                <form method="POST" action="{{ route('experience.update', $experience) }}" class="mt-3 grid gap-3">
+                                    @csrf
+                                    @method('PUT')
+                                    @include('profil.form-pengalaman', ['experience' => $experience])
+                                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Simpan perubahan</x-ui.button>
+                                </form>
+                            </details>
 
-                        <form method="POST" action="{{ route('experience.destroy', $experience) }}" class="mt-2"
-                              onsubmit="return confirm('Hapus pengalaman ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="min-h-11 rounded-control px-2 text-sm font-medium text-danger underline underline-offset-2 hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">Hapus</button>
-                        </form>
+                            <form method="POST" action="{{ route('experience.destroy', $experience) }}" class="absolute right-0 top-3"
+                                  onsubmit="return confirm('Hapus pengalaman ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="min-h-11 rounded-control px-2 text-base font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">Hapus</button>
+                            </form>
+                        </div>
                     </li>
                 @empty
                     <li class="py-4">
