@@ -64,7 +64,15 @@ class PublicPagesTest extends TestCase
         $this->get('/cara-kerja')
             ->assertSee('Untuk pencari kerja')
             ->assertSee('Untuk pemberi kerja')
-            ->assertSee('Jangan membayar biaya apa pun');
+            ->assertSee('Jangan membayar biaya apa pun')
+            ->assertSee('KlikKerja tidak mengurus pembayaran upah');
+    }
+
+    public function test_beranda_menjelaskan_layanan_dan_menautkan_cara_kerja(): void
+    {
+        $this->get('/')
+            ->assertSee('mempertemukan pencari kerja harian')
+            ->assertSee('Baca cara kerjanya');
     }
 
     public function test_syarat_ketentuan_menampilkan_versi_dari_config_dan_syarat_verifikasi(): void

@@ -30,7 +30,7 @@
                             <input type="radio" name="role" value="seeker" class="mt-1 h-5 w-5 shrink-0 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @checked(old('role') === 'seeker')>
                             <span class="flex-1">
                                 <span class="block text-lg font-semibold">Pencari Kerja</span>
-                                <span class="mt-1 block text-base leading-6 text-muted">Temukan pekerjaan dan peluang baru.</span>
+                                <span class="mt-1 block text-base leading-6 text-muted">Saya ingin mencari lowongan dan melamar pekerjaan.</span>
                             </span>
                         </label>
 
@@ -39,7 +39,7 @@
                             <input type="radio" name="role" value="employer" class="mt-1 h-5 w-5 shrink-0 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" @checked(old('role') === 'employer')>
                             <span class="flex-1">
                                 <span class="block text-lg font-semibold">Pemberi Kerja</span>
-                                <span class="mt-1 block text-base leading-6 text-muted">Temukan tenaga kerja untuk kebutuhan usaha atau rumah tangga.</span>
+                                <span class="mt-1 block text-base leading-6 text-muted">Saya membutuhkan tenaga kerja untuk usaha atau rumah tangga.</span>
                             </span>
                         </label>
                     </div>

@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 sm:py-12">
         <x-ui.page-header
             title="Cara kerja KlikKerja"
-            description="Dua peran, satu alur yang sederhana. Komunikasi lanjutan dilakukan lewat WhatsApp setelah lamaran diterima."
+            description="KlikKerja membantu pencari kerja dan pemberi kerja saling menemukan. Setelah lamaran diterima, kedua pihak melanjutkan komunikasi melalui WhatsApp."
         />
 
         <div class="grid gap-8 md:grid-cols-2 md:gap-12">
@@ -39,6 +39,15 @@
                 </div>
             </section>
         </div>
+
+        <section class="rounded-card bg-surface p-5 shadow-soft sm:p-6">
+            <h2 class="text-xl font-semibold">Yang perlu diketahui</h2>
+            <ul class="mt-4 list-disc space-y-2 pl-5 text-base leading-6">
+                <li>Admin memeriksa foto KTP dan selfie sebelum pengguna dapat melamar atau memasang lowongan.</li>
+                <li>Nomor WhatsApp dan alamat kerja baru ditampilkan setelah lamaran diterima.</li>
+                <li>KlikKerja tidak mengurus pembayaran upah. Sepakati jumlah, waktu, dan cara pembayaran sebelum pekerjaan dimulai.</li>
+            </ul>
+        </section>
 
         <x-ui.alert variant="warning" title="Tetap waspada">
             <ul class="list-disc space-y-2 pl-5">

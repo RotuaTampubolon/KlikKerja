@@ -49,7 +49,8 @@
                 @endif
 
                 <p class="mt-3 max-w-prose text-base leading-6 text-muted">
-                    Foto KTP dan selfie hanya dipakai untuk memeriksa identitas Anda. Dokumen disimpan tertutup
+                    KTP diperlukan agar pencari kerja dan pemberi kerja sama-sama mengetahui bahwa identitas pihak lain
+                    sudah diperiksa. Foto KTP dan selfie hanya dipakai untuk memeriksa identitas Anda. Dokumen disimpan tertutup
                     dan hanya dapat dilihat Admin yang berwenang.
                 </p>
 
@@ -83,7 +84,7 @@
 
             @else
                 <p class="mt-3 max-w-prose text-base leading-6 text-muted">
-                    Masukkan nomor WhatsApp yang aktif. Nomor ini dipakai untuk menghubungi Anda setelah lamaran diterima.
+                    Masukkan nomor WhatsApp yang aktif. Nomor ini baru ditampilkan kepada pengguna lain setelah lamaran diterima.
                 </p>
 
                 <form method="POST" action="{{ route('verifikasi.nomor.store') }}" class="mt-5 grid gap-4">
