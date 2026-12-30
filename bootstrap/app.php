@@ -16,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Laravel membaca daftar server perantara dari trustedproxy.proxies.
+    ->booting(fn () => config(['trustedproxy.proxies' => config('klikkerja.trusted_proxies')]))
     ->withMiddleware(function (Middleware $middleware): void {
+        // Nama host dari server perantara sengaja tidak dipercaya, supaya tautan di email tidak bisa dibelokkan.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+
         // Alias = nama pendek yang dipakai di route. Nama-nama ini ditetapkan PRD.
         $middleware->alias([
             'role.chosen' => EnsureRoleChosen::class,
