@@ -27,13 +27,15 @@
             </x-ui.alert>
         @endif
 
-        <x-ui.alert variant="warning" title="Sebelum menghubungi">
-            <ul class="list-disc space-y-1 pl-5">
-                <li>Jangan pernah membayar biaya apa pun untuk mendapatkan pekerjaan.</li>
-                <li>Beri tahu keluarga atau orang tepercaya lokasi dan jam kerja Anda.</li>
-                <li>Jangan membagikan kode OTP, kata sandi, atau foto KTP lewat chat.</li>
-            </ul>
-        </x-ui.alert>
+        @if ($viewer === 'seeker')
+            <x-ui.alert variant="warning" title="Sebelum menghubungi">
+                <ul class="list-disc space-y-1 pl-5">
+                    <li>Jangan pernah membayar biaya apa pun untuk mendapatkan pekerjaan.</li>
+                    <li>Beri tahu keluarga atau orang tepercaya lokasi dan jam kerja Anda.</li>
+                    <li>Jangan membagikan kode OTP, kata sandi, atau foto KTP lewat chat.</li>
+                </ul>
+            </x-ui.alert>
+        @endif
 
         <article class="rounded-card bg-surface p-5 shadow-soft sm:p-6">
             <p class="text-sm font-semibold text-brand">{{ $viewer === 'seeker' ? 'Kontak Pemberi Kerja' : 'Kontak Pencari Kerja' }}</p>

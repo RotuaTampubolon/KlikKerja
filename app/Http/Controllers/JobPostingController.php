@@ -2,28 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\JobStatus;
 use App\Enums\JobType;
 use App\Http\Requests\JobPostingRequest;
 use App\Models\Category;
+use App\Models\ContactAccessLog;
 use App\Models\JobPosting;
 use App\Models\Region;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class JobPostingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $jobPostings = JobPosting::query()
             ->where('user_id', $request->user()->id)
-            ->with(['category', Region::DENGAN_INDUK])
+            ->with(['category', Region::DENGAN_INDUK, 'moderasiTerakhir'])
             ->withApplicantCounts()
             ->latest()
             ->paginate(10);
 
-        return view('job-postings.index', compact('jobPostings'));
+        $perluDikabari = $this->pekerjaPerluDikabari($request);
+
+        return response()
+            ->view('job-postings.index', compact('jobPostings', 'perluDikabari'))
+            ->withHeaders($perluDikabari->isEmpty() ? [] : ['Cache-Control' => 'no-store']); // nomor pekerja tidak boleh tersimpan di browser
     }
 
     public function create(): View
@@ -109,17 +118,23 @@ class JobPostingController extends Controller
 
         return view(
             'job-postings.edit',
-            compact('jobPosting', 'categories')
+            [
+                'jobPosting' => $jobPosting,
+                'categories' => $categories,
+                'terkunci' => $jobPosting->applications()->exists(),
+            ]
         );
     }
 
     public function update(JobPostingRequest $request, JobPosting $jobPosting): RedirectResponse
     {
+        $sebelum = $this->jadwalDanAlamat($jobPosting);
         $jobPosting->ubahIsi($request->validated());
 
         return redirect()
             ->route('job-postings.index')
-            ->with('success', 'Lowongan berhasil diperbarui.');
+            ->with('success', 'Lowongan berhasil diperbarui.')
+            ->with('jadwal_berubah', $sebelum !== $this->jadwalDanAlamat($jobPosting) ? $jobPosting->id : null);
     }
 
     // Berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
@@ -130,6 +145,39 @@ class JobPostingController extends Controller
         return $jobPosting->tutup()
             ? redirect()->route('job-postings.index')->with('success', 'Lowongan ditutup.')
             : redirect()->route('job-postings.index')->withErrors(['status' => 'Hanya lowongan aktif yang dapat ditutup.']);
+    }
+
+    // Disamakan bentuknya: database menyimpan detik, dan browser mengirim baris baru sebagai \r\n.
+    private function jadwalDanAlamat(JobPosting $job): array
+    {
+        return [
+            substr((string) $job->work_date, 0, 10),
+            substr((string) $job->start_time, 0, 5),
+            substr((string) $job->end_time, 0, 5),
+            (int) $job->region_id,
+            str_replace("\r\n", "\n", $job->location_detail),
+        ];
+    }
+
+    // Lamaran yang sudah diterima di lowongan yang jadwal atau alamatnya baru saja diubah.
+    // Aturannya sama dengan ContactController: akses diperiksa dan setiap nomor yang tampil dicatat.
+    private function pekerjaPerluDikabari(Request $request): Collection
+    {
+        $job = JobPosting::where('user_id', $request->user()->id)->find($request->session()->get('jadwal_berubah'));
+
+        if ($job === null) {
+            return collect();
+        }
+
+        return $job->applications()
+            ->where('status', ApplicationStatus::Accepted->value)
+            ->with(['seekerProfile.user', 'job.region'])
+            ->get()
+            ->filter(fn ($lamaran) => Gate::allows('openContact', $lamaran))
+            ->each(fn ($lamaran) => ContactAccessLog::create([
+                'application_id' => $lamaran->id,
+                'user_id' => $request->user()->id,
+            ]));
     }
 
     private function authorizeOwnership(

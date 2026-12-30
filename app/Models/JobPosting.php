@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -79,6 +80,11 @@ class JobPosting extends Model
         return $this->hasMany(JobModeration::class);
     }
 
+    public function moderasiTerakhir(): HasOne
+    {
+        return $this->hasOne(JobModeration::class)->latestOfMany();
+    }
+
     public function reports(): MorphMany
     {
         return $this->morphMany(Report::class, 'reportable');
@@ -100,6 +106,22 @@ class JobPosting extends Model
     public function sudahLewat(): bool
     {
         return Carbon::parse($this->work_date)->lt(today());
+    }
+
+    public function jumlahDiterima(): int
+    {
+        return $this->applications()->where('status', ApplicationStatus::Accepted->value)->count();
+    }
+
+    // Alasan pelamar tidak bisa diterima lagi, atau null kalau masih bisa. Menolak pelamar selalu boleh.
+    public function halanganMenerima(): ?string
+    {
+        return match (true) {
+            $this->is_hidden || $this->status === JobStatus::Unpublished => 'Lowongan ini diturunkan Admin, jadi pelamar tidak bisa diterima.',
+            $this->sudahLewat() => 'Tanggal kerja sudah lewat, jadi pelamar tidak bisa diterima.',
+            $this->jumlahDiterima() >= $this->worker_count => 'Jumlah pekerja sudah terpenuhi. Kalau butuh orang lagi, naikkan jumlah pekerja lewat Edit lowongan.',
+            default => null,
+        };
     }
 
     // Jarak hari ke tanggal kerja, mis. "Hari ini", "Besok", "5 hari lagi".

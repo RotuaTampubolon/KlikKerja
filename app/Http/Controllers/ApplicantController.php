@@ -36,7 +36,12 @@ class ApplicantController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('lamaran.pelamar', compact('job', 'applicants'));
+        return view('lamaran.pelamar', [
+            'job' => $job,
+            'applicants' => $applicants,
+            'diterima' => $job->jumlahDiterima(),
+            'halangan' => $job->halanganMenerima(),
+        ]);
     }
 
     public function update(UpdateApplicationStatusRequest $request, JobPosting $job, Application $application): RedirectResponse
@@ -60,13 +65,15 @@ class ApplicantController extends Controller
                 return 'Status akhir tidak dapat diubah lagi.';
             }
 
+            if ($new === ApplicationStatus::Accepted && ($halangan = $lowongan->halanganMenerima()) !== null) {
+                return $halangan;
+            }
+
             $this->changeStatus($locked, $new, $request->user()->id);
 
             // Pekerja sudah cukup: berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
             $ditutup = $new === ApplicationStatus::Accepted
-                && Application::where('job_id', $lowongan->id)
-                    ->where('status', ApplicationStatus::Accepted->value)
-                    ->count() >= $lowongan->worker_count
+                && $lowongan->jumlahDiterima() >= $lowongan->worker_count
                 && $lowongan->tutup();
 
             return null;

@@ -31,6 +31,11 @@
             @csrf
             @method('PUT')
 
+            {{-- Kolom yang terkunci tetap terkirim, tetapi hanya berisi nilai yang tersimpan. --}}
+            @if ($terkunci)
+                <x-ui.alert variant="info">Kategori, upah, dan satuan upah tidak bisa diubah karena sudah ada pelamar.</x-ui.alert>
+            @endif
+
             <x-ui.input
                 id="title"
                 name="title"
@@ -41,8 +46,8 @@
                 required
             />
 
-            <x-ui.select id="category_id" name="category_id" label="Kategori" required>
-                @foreach ($categories as $category)
+            <x-ui.select id="category_id" name="category_id" label="Kategori" required :class="$terkunci ? '!bg-paper' : ''">
+                @foreach ($terkunci ? $categories->where('id', $jobPosting->category_id) : $categories as $category)
                     <option value="{{ $category->id }}" @selected(old('category_id', $jobPosting->category_id) == $category->id)>{{ $category->name }}</option>
                 @endforeach
             </x-ui.select>
@@ -55,6 +60,7 @@
                 label="Deskripsi Pekerjaan"
                 :value="$jobPosting->description"
                 rows="4"
+                maxlength="5000"
                 required
             />
 
@@ -64,6 +70,7 @@
                 label="Persyaratan (Opsional)"
                 :value="$jobPosting->requirements"
                 rows="3"
+                maxlength="5000"
             />
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -74,6 +81,7 @@
                     label="Jumlah Pekerja"
                     :value="$jobPosting->worker_count"
                     min="1"
+                    max="1000"
                     required
                 />
                 <x-ui.select id="job_type" name="job_type" label="Jenis Pekerjaan" required>
@@ -118,11 +126,16 @@
                     type="number"
                     label="Upah (Rp)"
                     :value="$jobPosting->wage"
+                    :pakai-isian-lama="! $terkunci"
+                    :readonly="$terkunci"
+                    :class="$terkunci ? '!bg-paper' : ''"
                     min="1"
+                    max="1000000000"
                     required
                 />
-                <x-ui.select id="wage_unit" name="wage_unit" label="Satuan Upah" required>
+                <x-ui.select id="wage_unit" name="wage_unit" label="Satuan Upah" required :class="$terkunci ? '!bg-paper' : ''">
                     @foreach (['per_jam' => 'Per Jam', 'per_hari' => 'Per Hari', 'per_pekerjaan' => 'Per Pekerjaan', 'per_bulan' => 'Per Bulan'] as $value => $label)
+                        @continue($terkunci && $value !== $jobPosting->wage_unit->value)
                         <option value="{{ $value }}" @selected(old('wage_unit', $jobPosting->wage_unit->value) === $value)>{{ $label }}</option>
                     @endforeach
                 </x-ui.select>
@@ -141,12 +154,13 @@
                 </x-ui.select>
             </div>
 
-            <x-ui.input
+            <x-ui.textarea
                 id="location_detail"
                 name="location_detail"
-                type="text"
                 label="Detail Lokasi"
                 :value="$jobPosting->location_detail"
+                rows="3"
+                maxlength="1000"
                 required
             />
 

@@ -72,13 +72,14 @@ class ApplicantManagementTest extends TestCase
         $this->assertSame('active', $job->fresh()->getRawOriginal('status'));
     }
 
-    public function test_pelamar_lain_masih_bisa_diterima_setelah_lowongan_ditutup(): void
+    public function test_pengganti_bisa_diterima_setelah_lowongan_ditutup_kalau_jumlah_pekerja_dinaikkan(): void
     {
         $job = $this->lowongan(1);
         [$pertama, $pengganti] = [$this->pelamar($job), $this->pelamar($job)];
         $this->putuskan($pertama, 'accepted');
 
         // Untuk mencari pengganti kalau pekerja pertama batal.
+        $job->refresh()->update(['worker_count' => 2]);
         $this->putuskan($pengganti, 'accepted')->assertSessionHasNoErrors()->assertSessionHas('status', 'Status lamaran diperbarui.');
 
         $this->assertSame(ApplicationStatus::Accepted, $pengganti->fresh()->status);

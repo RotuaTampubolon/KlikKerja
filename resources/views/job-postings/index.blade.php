@@ -21,6 +21,29 @@
             <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
         @endif
 
+        @if ($perluDikabari->isNotEmpty())
+            <x-ui.alert variant="warning" title="Jadwal atau alamat berubah. Kabari pekerja yang sudah diterima.">
+                <ul class="mt-2 divide-y divide-warning/20">
+                    @foreach ($perluDikabari as $lamaran)
+                        @php
+                            $pekerja = $lamaran->seekerProfile->user;
+                            $pesan = "Halo {$pekerja->name}, jadwal atau alamat \"{$lamaran->job->title}\" di KlikKerja berubah.\n"
+                                ."Jadwal: {$lamaran->job->workDateLabel()}, {$lamaran->job->workTimeLabel()}\n"
+                                ."Alamat: {$lamaran->job->location_detail}, {$lamaran->job->region->label()}";
+                        @endphp
+                        <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
+                            <span class="font-semibold wrap-anywhere">{{ $pekerja->name }}</span>
+                            @if ($pekerja->whatsapp_number)
+                                <x-ui.button href="https://wa.me/{{ $pekerja->whatsapp_number }}?text={{ rawurlencode($pesan) }}" target="_blank" rel="noopener noreferrer" variant="secondary">Kabari lewat WhatsApp</x-ui.button>
+                            @else
+                                <span>Nomor WhatsApp belum tersedia</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
+        @endif
+
         @error('status')
             <x-ui.alert variant="danger">{{ $message }}</x-ui.alert>
         @enderror
@@ -46,6 +69,9 @@
                                     </div>
                                     <p class="mt-2"><x-wage :job="$job" /></p>
                                     <p class="mt-2 text-base text-muted">{{ $job->region?->label() ?? 'Wilayah belum tersedia' }}. {{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}. Butuh {{ $job->worker_count }} orang.</p>
+                                    @if ($job->is_hidden && $job->moderasiTerakhir)
+                                        <p class="mt-2 whitespace-pre-line wrap-anywhere text-base text-warning">Alasan Admin: {{ $job->moderasiTerakhir->reason }}</p>
+                                    @endif
                                 </div>
                             </div>
 

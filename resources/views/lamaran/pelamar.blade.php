@@ -17,7 +17,15 @@
             <a href="{{ route('job-postings.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke Lowongan Saya</a>
         </x-ui.page-header>
 
-        <p class="text-base text-muted"><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, butuh {{ $job->worker_count }} orang</p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted">
+            <p><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, <strong class="text-ink">{{ $diterima }}</strong> dari {{ $job->worker_count }} orang diterima</p>
+            <p>{{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}</p>
+            <p>Status: <strong class="text-ink">{{ $job->status === \App\Enums\JobStatus::Active && $job->sudahLewat() ? 'Sudah lewat' : $job->status->label() }}</strong></p>
+        </div>
+
+        @if ($halangan && $applicants->contains(fn ($application) => ! $application->status->isFinal()))
+            <x-ui.alert variant="warning">{{ $halangan }}</x-ui.alert>
+        @endif
 
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
@@ -67,7 +75,8 @@
                     </div>
 
                     @if (!$application->status->isFinal())
-                        <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
+                        <div @class(['grid w-full gap-2 sm:w-auto', 'sm:grid-cols-2' => ! $halangan])>
+                            @unless ($halangan)
                             <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
                                   onsubmit="return confirm('Terima pelamar ini? Keputusan tidak dapat diubah.')">
                                 @csrf
@@ -75,6 +84,7 @@
                                 <input type="hidden" name="status" value="accepted">
                                 <x-ui.button type="submit" class="w-full">Terima</x-ui.button>
                             </form>
+                            @endunless
 
                             <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
                                   onsubmit="return confirm('Tolak pelamar ini? Keputusan tidak dapat diubah.')">

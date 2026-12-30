@@ -29,6 +29,7 @@
                     type="text"
                     label="Judul Lowongan"
                     :value="old('title')"
+                    maxlength="255"
                     placeholder="Contoh: Pekerja Panen Sawit"
                     required
                 />
@@ -50,6 +51,7 @@
                     label="Deskripsi Pekerjaan"
                     :value="old('description')"
                     rows="5"
+                    maxlength="5000"
                     placeholder="Jelaskan pekerjaan yang harus dilakukan..."
                     required
                 />
@@ -60,6 +62,7 @@
                     label="Persyaratan Pekerjaan"
                     :value="old('requirements')"
                     rows="4"
+                    maxlength="5000"
                     placeholder="Tuliskan persyaratan pekerja (opsional)..."
                 />
             </section>
@@ -74,6 +77,7 @@
                         label="Jumlah Pekerja"
                         :value="old('worker_count')"
                         min="1"
+                        max="1000"
                         placeholder="Contoh: 5"
                         required
                     />
@@ -106,6 +110,7 @@
                         label="Besaran Upah (Rp)"
                         :value="old('wage')"
                         min="1"
+                        max="1000000000"
                         step="0.01"
                         placeholder="Contoh: 150000"
                         required
@@ -143,6 +148,7 @@
                     label="Detail Lokasi"
                     :value="old('location_detail')"
                     rows="3"
+                    maxlength="1000"
                     placeholder="Alamat atau petunjuk lokasi pekerjaan..."
                     required
                 />
@@ -150,7 +156,7 @@
 
             <div class="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:justify-end">
                 <x-ui.button href="{{ route('job-postings.index') }}" variant="secondary" class="w-full sm:w-fit">Batal</x-ui.button>
-                <x-ui.button type="submit" class="w-full sm:w-fit">Simpan Lowongan</x-ui.button>
+                <x-ui.button type="submit" class="w-full sm:w-fit">Lihat pratinjau</x-ui.button>
             </div>
 
         </form>
