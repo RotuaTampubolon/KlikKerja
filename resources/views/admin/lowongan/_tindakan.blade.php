@@ -3,11 +3,12 @@
     @if (! $job->is_hidden && $job->status !== \App\Enums\JobStatus::Unpublished)
         <form action="{{ route('admin.job-postings.hide', $job) }}" method="POST" class="grid content-start gap-3">
             @csrf
+            <input type="hidden" name="form" value="hide">
             <x-ui.textarea
                 id="hide-reason"
                 name="reason"
                 label="Alasan menyembunyikan"
-                :value="old('reason')"
+                :pakai-isian-lama="old('form') === 'hide'"
                 rows="3"
                 minlength="3"
                 maxlength="2000"
@@ -20,11 +21,12 @@
     @if ($job->is_hidden && $job->status !== \App\Enums\JobStatus::Unpublished)
         <form action="{{ route('admin.job-postings.restore', $job) }}" method="POST" class="grid content-start gap-3">
             @csrf
+            <input type="hidden" name="form" value="restore">
             <x-ui.textarea
                 id="restore-reason"
                 name="reason"
                 label="Alasan memulihkan"
-                :value="old('reason')"
+                :pakai-isian-lama="old('form') === 'restore'"
                 rows="3"
                 minlength="3"
                 maxlength="2000"
@@ -35,13 +37,15 @@
     @endif
 
     @if ($job->status !== \App\Enums\JobStatus::Unpublished)
-        <form action="{{ route('admin.job-postings.unpublish', $job) }}" method="POST" class="grid content-start gap-3">
+        <form action="{{ route('admin.job-postings.unpublish', $job) }}" method="POST" class="grid content-start gap-3"
+              onsubmit="return confirm('Hapus publikasi lowongan ini? Publikasi yang dihapus tidak bisa dipulihkan.')">
             @csrf
+            <input type="hidden" name="form" value="unpublish">
             <x-ui.textarea
                 id="unpublish-reason"
                 name="reason"
                 label="Alasan menghapus publikasi"
-                :value="old('reason')"
+                :pakai-isian-lama="old('form') === 'unpublish'"
                 rows="3"
                 minlength="3"
                 maxlength="2000"

@@ -4,10 +4,6 @@
             <a href="{{ route('admin.verifikasi.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke antrean</a>
         </x-ui.page-header>
 
-        @error('keputusan')
-            <x-ui.alert class="mt-5" variant="danger">{{ $message }}</x-ui.alert>
-        @enderror
-
         <dl class="mt-5 grid gap-4 border-b border-line pb-5 sm:grid-cols-2">
             <div>
                 <dt class="text-sm text-muted">Nama</dt>

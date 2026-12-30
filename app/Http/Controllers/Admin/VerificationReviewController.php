@@ -32,7 +32,7 @@ class VerificationReviewController extends Controller
         // Nilai filter dari URL (?status=...). Nilai asing dikembalikan ke 'pending' supaya
         // pengguna iseng tidak mendapat halaman aneh.
         $status = $request->query('status', 'pending');
-        $filter = array_key_exists($status, self::FILTER) ? $status : 'pending';
+        $filter = is_string($status) && array_key_exists($status, self::FILTER) ? $status : 'pending';
 
         // with('user') memuat data pemilik SEKALIGUS dalam satu query tambahan. Tanpa ini, setiap
         // baris tabel memicu satu query sendiri (masalah "N+1"): 15 baris = 16 query.

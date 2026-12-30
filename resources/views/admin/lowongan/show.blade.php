@@ -14,6 +14,9 @@
         <div class="mt-3 flex flex-wrap gap-2">
             <x-ui.badge>{{ $job->status->label() }}</x-ui.badge>
             <x-ui.badge :variant="$job->is_hidden ? 'warning' : 'success'">{{ $job->is_hidden ? 'Tersembunyi' : 'Tidak disembunyikan' }}</x-ui.badge>
+            @if ($job->user->currentRestriction())
+                <x-ui.badge variant="warning">Tidak tampil: akun pemilik dibatasi</x-ui.badge>
+            @endif
         </div>
         <dl class="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ([

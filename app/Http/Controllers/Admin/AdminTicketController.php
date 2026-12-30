@@ -21,8 +21,10 @@ class AdminTicketController extends Controller
 {
     public function index(Request $request): View
     {
+        $status = is_string($request->query('status')) ? SupportTicketStatus::tryFrom($request->query('status')) : null;
+
         $tickets = SupportTicket::with(['user', 'assignedAdmin'])
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->when($status, fn ($q) => $q->where('status', $status->value))
             ->latest()
             ->paginate(15)
             ->withQueryString();

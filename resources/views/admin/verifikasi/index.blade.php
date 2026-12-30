@@ -4,10 +4,6 @@
             <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke dashboard</a>
         </x-ui.page-header>
 
-        @if (session('status'))
-            <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
         <nav class="mt-5 flex flex-wrap gap-2" aria-label="Filter status">
             @foreach ($tab as $kode => $label)
                 <a href="{{ route('admin.verifikasi.index', ['status' => $kode]) }}"

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\JobStatus;
 use App\Enums\JobType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\JobPostingRequest;
@@ -36,7 +35,7 @@ class JobPostingController extends Controller
 
     public function show(JobPosting $job): JobPostingResource
     {
-        abort_unless($job->status === JobStatus::Active && ! $job->is_hidden, 404);
+        abort_unless($job->bisaDilihatPublik(), 404);
 
         return new JobPostingResource($job->load(self::RELASI));
     }

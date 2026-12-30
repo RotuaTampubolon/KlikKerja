@@ -10,16 +10,6 @@
         <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
     @endif
 
-    @if ($errors->any())
-        <x-ui.alert variant="danger" title="Periksa kembali informasi yang dimasukkan.">
-            <ul class="mt-2 list-disc space-y-1 pl-5 text-base">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </x-ui.alert>
-    @endif
-
     <section class="rounded-card border border-line bg-surface p-5 shadow-soft">
         <h2 class="text-xl font-semibold">Informasi laporan</h2>
         <dl class="mt-5 grid gap-5 sm:grid-cols-2">
@@ -48,6 +38,13 @@
                 <div>
                     <dt class="text-sm text-muted">Ditangani pada</dt>
                     <dd class="mt-1 text-base">{{ $report->handled_at->format('d/m/Y H:i') }}</dd>
+                </div>
+            @endif
+            @if ($penutupan)
+                <div>
+                    <dt class="text-sm text-muted">Alasan penutupan</dt>
+                    <dd class="mt-1 text-base">{{ $penutupan->meta['reason'] ?? '-' }}</dd>
+                    <dd class="text-sm text-muted">oleh {{ $penutupan->actor?->name ?? '(Admin dihapus)' }}</dd>
                 </div>
             @endif
             <div class="sm:col-span-2">
@@ -101,11 +98,12 @@
             <h2 class="text-xl font-semibold">Tutup laporan</h2>
             <form action="{{ route('admin.reports.close', $report) }}" method="POST" class="mt-5 grid gap-4">
                 @csrf
+                <input type="hidden" name="form" value="close">
                 <x-ui.textarea
                     id="close-reason"
                     name="reason"
                     label="Alasan penutupan"
-                    :value="old('reason')"
+                    :pakai-isian-lama="old('form') === 'close'"
                     rows="3"
                     minlength="3"
                     maxlength="2000"

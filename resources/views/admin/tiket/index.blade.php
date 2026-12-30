@@ -16,7 +16,7 @@
             @forelse ($tickets as $ticket)
                 <li class="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div class="grid gap-2 sm:grid-cols-[minmax(10rem,0.7fr)_minmax(0,1.3fr)_minmax(8rem,0.7fr)_minmax(8rem,0.7fr)] sm:items-center sm:gap-4">
-                        <p class="text-base">{{ $ticket->user?->name }}</p>
+                        <p class="text-base">{{ $ticket->user?->name }}<span class="block text-sm text-muted">{{ $ticket->created_at->translatedFormat('j M Y') }}</span></p>
                         <h2 class="text-base font-semibold">{{ $ticket->subject }}</h2>
                         <x-ui.badge>{{ $ticket->status->label() }}</x-ui.badge>
                         <p class="text-sm text-muted">Ditugaskan: {{ $ticket->assignedAdmin?->name ?? '-' }}</p>

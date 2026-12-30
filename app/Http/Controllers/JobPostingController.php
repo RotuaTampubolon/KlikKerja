@@ -58,6 +58,9 @@ class JobPostingController extends Controller
 
     public function publicIndex(Request $request): View
     {
+        // Isian seperti ?q[]=1 bukan dari formulir kita, jadi diabaikan.
+        $request->query->replace(array_filter($request->query(), 'is_string'));
+
         $jobPostings = JobPosting::query()
             ->publiclyVisible()
             ->with(['category', Region::DENGAN_INDUK])
@@ -77,10 +80,7 @@ class JobPostingController extends Controller
 
     public function publicShow(Request $request, JobPosting $job): View
     {
-        abort_unless(
-            $job->status === JobStatus::Active && ! $job->is_hidden,
-            404
-        );
+        abort_unless($job->bisaDilihatPublik(), 404);
 
         $job->load(['category', 'region', 'user.employerProfile']);
 

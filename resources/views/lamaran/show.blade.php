@@ -26,8 +26,8 @@
                 <x-application-status :status="$application->status" />
             </div>
 
-            @if ($application->job?->is_hidden && $application->status !== \App\Enums\ApplicationStatus::Rejected)
-                <x-ui.alert class="mt-6" variant="warning" title="Lowongan ini diturunkan Admin">
+            @if (($application->job?->is_hidden || $application->job?->user->currentRestriction()) && $application->status !== \App\Enums\ApplicationStatus::Rejected)
+                <x-ui.alert class="mt-6" variant="warning" :title="$application->job->is_hidden ? 'Lowongan ini diturunkan Admin' : 'Akun pemberi kerja dibatasi Admin'">
                     Berhati-hatilah sebelum datang atau menghubungi pemberi kerja, dan jangan membayar apa pun. <a href="{{ route('help.index') }}" class="font-semibold underline underline-offset-2">Tanya lewat Pusat Bantuan</a> kalau ragu.
                 </x-ui.alert>
             @elseif ($application->job && ! $application->status->isFinal() && $application->job->status === \App\Enums\JobStatus::Closed)

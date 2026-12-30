@@ -1,8 +1,4 @@
 <x-admin-layout :title="$ticket->subject">
-    @if (session('status'))
-        <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-    @endif
-
     <article class="rounded-card border border-line bg-surface p-5 shadow-soft">
         <x-ui.page-header :title="$ticket->subject">
             <x-ui.badge>{{ $ticket->status->label() }}</x-ui.badge>

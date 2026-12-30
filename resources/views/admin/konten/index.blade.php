@@ -4,10 +4,6 @@
             <x-ui.button href="{{ route('admin.contents.create') }}">Tambah konten</x-ui.button>
         </x-ui.page-header>
 
-        @if (session('status'))
-            <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
         <form method="GET" action="{{ route('admin.contents.index') }}" class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
             <x-ui.select id="type" name="type" label="Jenis konten">
                 <option value="">Semua jenis</option>

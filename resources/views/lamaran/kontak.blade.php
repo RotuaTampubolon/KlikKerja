@@ -21,8 +21,8 @@
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <a href="{{ $viewer === 'seeker' ? route('applications.show', $application) : route('applicants.index', $application->job) }}" class="inline-flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">&larr; Kembali</a>
 
-        @if ($viewer === 'seeker' && $application->job->is_hidden)
-            <x-ui.alert variant="danger" title="Lowongan ini diturunkan Admin">
+        @if ($viewer === 'seeker' && ($application->job->is_hidden || $contact->currentRestriction()))
+            <x-ui.alert variant="danger" :title="$application->job->is_hidden ? 'Lowongan ini diturunkan Admin' : 'Akun pemberi kerja dibatasi Admin'">
                 Berhati-hatilah sebelum datang atau menghubungi pemberi kerja, dan jangan membayar apa pun. <a href="{{ route('help.index') }}" class="font-semibold underline underline-offset-2">Tanya lewat Pusat Bantuan</a> kalau ragu.
             </x-ui.alert>
         @endif

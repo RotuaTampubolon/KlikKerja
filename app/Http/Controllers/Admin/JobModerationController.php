@@ -6,8 +6,10 @@ use App\Enums\AdminTaskType;
 use App\Enums\JobStatus;
 use App\Enums\ModerationAction;
 use App\Enums\NotificationType;
+use App\Enums\ReportPriority;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\JobModeration;
 use App\Models\JobPosting;
 use App\Models\Region;
@@ -26,8 +28,8 @@ class JobModerationController extends Controller
     // GET /admin/lowongan: semua lowongan, termasuk yang disembunyikan.
     public function index(Request $request): View
     {
-        $q = trim((string) $request->query('q', ''));
-        $filter = (string) $request->query('tampilan', '');
+        $q = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $filter = $request->query('tampilan');
 
         $jobPostings = JobPosting::query()
             ->with(['user', 'category', Region::DENGAN_INDUK])
@@ -61,6 +63,9 @@ class JobModerationController extends Controller
     {
         $reports = Report::query()
             ->with(['user', 'reportable'])
+            // Yang belum selesai di atas, dan di antaranya yang mendesak lebih dulu.
+            ->orderByRaw('case when status in (?, ?) then 0 else 1 end', [ReportStatus::Pending->value, ReportStatus::UnderReview->value])
+            ->orderByRaw('case when priority = ? then 0 else 1 end', [ReportPriority::High->value])
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -72,7 +77,10 @@ class JobModerationController extends Controller
     {
         $report->load(['user', 'reportable']);
 
-        return view('admin.laporan.show', compact('report'));
+        // Alasan penutupan hanya tercatat di audit log.
+        $penutupan = AuditLog::with('actor')->whereMorphedTo('subject', $report)->where('action', 'report.closed')->latest('id')->first();
+
+        return view('admin.laporan.show', compact('report', 'penutupan'));
     }
 
     public function closeReport(Request $request, Report $report): RedirectResponse

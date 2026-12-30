@@ -108,6 +108,12 @@ class JobPosting extends Model
         return Carbon::parse($this->work_date)->lt(today());
     }
 
+    // Halamannya boleh dibuka orang lain: aktif, tidak diturunkan Admin, dan akun pemiliknya tidak dibatasi.
+    public function bisaDilihatPublik(): bool
+    {
+        return $this->status === JobStatus::Active && ! $this->is_hidden && $this->user->currentRestriction() === null;
+    }
+
     public function jumlahDiterima(): int
     {
         return $this->applications()->where('status', ApplicationStatus::Accepted->value)->count();
@@ -212,6 +218,7 @@ class JobPosting extends Model
         return $query
             ->where('status', JobStatus::Active->value)
             ->where('is_hidden', false)
-            ->whereDate('work_date', '>=', today());
+            ->whereDate('work_date', '>=', today())
+            ->whereNotIn('user_id', User::dibatasi()->select('id'));
     }
 }

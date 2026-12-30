@@ -9,6 +9,7 @@ use App\Enums\VerificationStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -31,6 +32,9 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    // Jenis sanksi yang menentukan apakah akun dibatasi. Peringatan tidak ikut.
+    private const SANKSI_PENENTU = [SanctionType::Suspension->value, SanctionType::Ban->value, SanctionType::Restoration->value];
 
     protected function casts(): array
     {
@@ -123,11 +127,7 @@ class User extends Authenticatable implements MustVerifyEmail
         // Sanksi terbaru yang bukan peringatan. Pemulihan ikut dihitung karena
         // ia membatalkan suspend/blokir sebelumnya.
         $latest = $this->sanctions()
-            ->whereIn('type', [
-                SanctionType::Suspension->value,
-                SanctionType::Ban->value,
-                SanctionType::Restoration->value,
-            ])
+            ->whereIn('type', self::SANKSI_PENENTU)
             ->latest('id')
             ->first();
 
@@ -144,6 +144,22 @@ class User extends Authenticatable implements MustVerifyEmail
             // Restoration: akun bebas.
             default => null,
         };
+    }
+
+    // Akun yang sedang dibatasi. Aturannya harus sama dengan currentRestriction(), tapi untuk banyak akun sekaligus.
+    public function scopeDibatasi(Builder $query): Builder
+    {
+        return $query->whereHas('sanctions', fn ($sanksi) => $sanksi
+            ->where('user_sanctions.id', fn ($terbaru) => $terbaru
+                ->from('user_sanctions as terbaru')
+                ->selectRaw('max(terbaru.id)')
+                ->whereColumn('terbaru.user_id', 'user_sanctions.user_id')
+                ->whereIn('terbaru.type', self::SANKSI_PENENTU))
+            ->where(fn ($berlaku) => $berlaku
+                ->where('type', SanctionType::Ban->value)
+                ->orWhere(fn ($suspend) => $suspend
+                    ->where('type', SanctionType::Suspension->value)
+                    ->where(fn ($batas) => $batas->whereNull('expires_at')->orWhere('expires_at', '>', now())))));
     }
 
     /**

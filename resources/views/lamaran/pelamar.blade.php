@@ -43,12 +43,16 @@
 
         <div class="space-y-4">
             @forelse ($applicants as $application)
+                @php($akunDibatasi = $dibatasi->contains($application->seekerProfile->user_id))
                 <article class="flex flex-col gap-5 rounded-card bg-surface shadow-soft p-5 sm:flex-row sm:items-start">
                     <x-avatar :user="$application->seekerProfile->user" />
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-xl font-semibold">{{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}</h2>
                             <x-application-status :status="$application->status" />
+                            @if ($akunDibatasi)
+                                <x-ui.badge variant="danger">Akun dibatasi</x-ui.badge>
+                            @endif
                         </div>
                         <p class="mt-1 text-sm text-muted">Melamar {{ $application->created_at->diffForHumans() }}</p>
 
@@ -75,8 +79,8 @@
                     </div>
 
                     @if (!$application->status->isFinal())
-                        <div @class(['grid w-full gap-2 sm:w-auto', 'sm:grid-cols-2' => ! $halangan])>
-                            @unless ($halangan)
+                        <div @class(['grid w-full gap-2 sm:w-auto', 'sm:grid-cols-2' => ! $halangan && ! $akunDibatasi])>
+                            @unless ($halangan || $akunDibatasi)
                             <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
                                   onsubmit="return confirm('Terima pelamar ini? Keputusan tidak dapat diubah.')">
                                 @csrf

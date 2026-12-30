@@ -7,6 +7,7 @@ use App\Enums\NotificationType;
 use App\Http\Requests\UpdateApplicationStatusRequest;
 use App\Models\Application;
 use App\Models\JobPosting;
+use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class ApplicantController extends Controller
             'applicants' => $applicants,
             'diterima' => $job->jumlahDiterima(),
             'halangan' => $job->halanganMenerima(),
+            'dibatasi' => User::dibatasi()->whereKey($applicants->pluck('seekerProfile.user_id'))->pluck('id'),
         ]);
     }
 
@@ -67,6 +69,10 @@ class ApplicantController extends Controller
 
             if ($new === ApplicationStatus::Accepted && ($halangan = $lowongan->halanganMenerima()) !== null) {
                 return $halangan;
+            }
+
+            if ($new === ApplicationStatus::Accepted && $locked->seekerProfile->user->currentRestriction() !== null) {
+                return 'Akun pelamar ini sedang dibatasi Admin, jadi tidak bisa diterima.';
             }
 
             $this->changeStatus($locked, $new, $request->user()->id);

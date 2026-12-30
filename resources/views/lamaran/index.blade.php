@@ -17,6 +17,7 @@
         @endif
 
         @if ($applications->isNotEmpty())
+            @php($pemilikDibatasi = \App\Models\User::dibatasi()->whereKey($applications->pluck('job.user_id'))->pluck('id'))
             <ul class="space-y-3">
                 @foreach ($applications as $application)
                     <li class="relative flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-card bg-surface shadow-soft p-4 transition-shadow hover:shadow-lift sm:p-5">
@@ -30,6 +31,7 @@
                             <x-application-status :status="$application->status" class="mt-2 sm:hidden" />
                             @if ($application->job && $keterangan = match (true) {
                                 $application->job->is_hidden && $application->status !== \App\Enums\ApplicationStatus::Rejected => 'Lowongan diturunkan Admin',
+                                $pemilikDibatasi->contains($application->job->user_id) && $application->status !== \App\Enums\ApplicationStatus::Rejected => 'Akun pemberi kerja dibatasi Admin',
                                 $application->status->isFinal() => null,
                                 $application->job->status === \App\Enums\JobStatus::Closed => 'Lowongan sudah ditutup',
                                 $application->job->sudahLewat() => 'Tanggal kerja sudah lewat',
