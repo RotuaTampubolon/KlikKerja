@@ -49,16 +49,16 @@ class SecurityBasicsTest extends TestCase
         }
     }
 
-    public function test_permintaan_otp_dibatasi_10_kali_per_menit(): void
+    public function test_pengisian_nomor_dibatasi_10_kali_per_menit(): void
     {
         $this->actingAs(User::factory()->seeker()->create());
 
         // Nomor tidak valid: ditolak validasi, tetapi tetap MENGHITUNG sebagai permintaan.
         for ($i = 1; $i <= 10; $i++) {
-            $this->post(route('verifikasi.otp.kirim'), ['nomor' => 'x'])->assertRedirect();
+            $this->post(route('verifikasi.nomor.store'), ['nomor' => 'x'])->assertRedirect();
         }
 
-        $this->post(route('verifikasi.otp.kirim'), ['nomor' => 'x'])->assertStatus(429); // 429 = Too Many Requests
+        $this->post(route('verifikasi.nomor.store'), ['nomor' => 'x'])->assertStatus(429); // 429 = Too Many Requests
     }
 
     public function test_unggah_dokumen_dibatasi_5_kali_per_menit(): void

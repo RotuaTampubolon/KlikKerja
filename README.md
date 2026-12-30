@@ -18,7 +18,7 @@ Papan tugas: https://trello.com/invite/b/6af961d2680fcaea4c10424c/ATTIe8d675c0cd
 3. cp .env.example .env
 4. php artisan key:generate
 5. Buat database kosong bernama klikkerja (MySQL 8)
-6. Isi DB_USERNAME dan DB_PASSWORD di .env, lalu ubah OTP_DRIVER menjadi `tanpa`
+6. Isi DB_USERNAME dan DB_PASSWORD di .env
 7. php artisan migrate --seed
 8. npm install
 9. npm run build

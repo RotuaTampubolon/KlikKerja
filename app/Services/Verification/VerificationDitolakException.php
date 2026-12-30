@@ -7,7 +7,7 @@ use RuntimeException;
 // Dilempar saat pengiriman dokumen DITOLAK karena syarat belum terpenuhi (bukan karena sistem rusak).
 class VerificationDitolakException extends RuntimeException
 {
-    public const OTP_BELUM_SELESAI = 'otp_belum_selesai';         // nomor WhatsApp belum diverifikasi
+    public const NOMOR_BELUM_DIISI = 'nomor_belum_diisi';         // nomor WhatsApp belum diisi
     public const SEDANG_DIPERIKSA = 'sedang_diperiksa';           // dokumen sebelumnya masih menunggu Admin
     public const SUDAH_TERVERIFIKASI = 'sudah_terverifikasi';     // tidak perlu mengirim lagi
 
@@ -16,9 +16,9 @@ class VerificationDitolakException extends RuntimeException
         parent::__construct($pesan);
     }
 
-    public static function otpBelumSelesai(): self
+    public static function nomorBelumDiisi(): self
     {
-        return new self(self::OTP_BELUM_SELESAI, 'Verifikasi nomor WhatsApp Anda terlebih dahulu sebelum mengunggah dokumen.');
+        return new self(self::NOMOR_BELUM_DIISI, 'Isi nomor WhatsApp Anda terlebih dahulu sebelum mengunggah dokumen.');
     }
 
     public static function sedangDiperiksa(): self

@@ -17,7 +17,7 @@ class DocumentUploadController extends Controller
             // $request->file() mengambil objek file yang sudah lolos validasi.
             $layanan->kirimDokumen($request->user(), $request->file('ktp'), $request->file('selfie'));
         } catch (VerificationDitolakException $e) {
-            // Syarat belum terpenuhi (OTP belum selesai, sedang diperiksa, dst): tampilkan pesannya.
+            // Syarat belum terpenuhi (nomor belum diisi, sedang diperiksa, dst): tampilkan pesannya.
             return redirect()->route('verifikasi.show')->withErrors(['dokumen' => $e->getMessage()]);
         }
 

@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 // Aturan validasi buatan sendiri: nomor harus berupa nomor seluler Indonesia yang bisa dinormalisasi.
-// Dipakai di dua Form Request (kirim dan cek), jadi cukup ditulis sekali di sini.
+// Dipakai oleh WhatsAppNumberRequest.
 class NomorSeluler implements ValidationRule
 {
     // Laravel memanggil method ini; $fail("pesan") menandai input sebagai tidak valid.

@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Models\Verification;
 use App\Services\AdminTaskQueue;
 use App\Services\AuditLogger;
-use App\Services\Otp\OtpService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,19 +19,15 @@ class VerificationService
     // Disk privat dari Tahap 1: tanpa URL, tidak bisa dibuka lewat alamat web.
     public const DISK = 'private';
 
-    public function __construct(private OtpService $otp)
-    {
-    }
-
     // Menyimpan dokumen, membuat pengajuan, mengubah status menjadi Menunggu pemeriksaan,
     // lalu memasukkannya ke antrean Admin. Melempar VerificationDitolakException jika syarat belum terpenuhi.
     public function kirimDokumen(User $user, UploadedFile $ktp, UploadedFile $selfie): Verification
     {
-        // Syarat dari panduan: nomor WhatsApp harus sudah lolos OTP. Nomor itulah yang dicatat di pengajuan.
-        $nomor = $this->otp->nomorTerverifikasi($user);
+        // Syarat dari panduan: nomor WhatsApp harus sudah diisi. Nomor itulah yang dicatat di pengajuan.
+        $nomor = $user->pending_whatsapp_number;
 
         if ($nomor === null) {
-            throw VerificationDitolakException::otpBelumSelesai();
+            throw VerificationDitolakException::nomorBelumDiisi();
         }
 
         $disk = Storage::disk(self::DISK);

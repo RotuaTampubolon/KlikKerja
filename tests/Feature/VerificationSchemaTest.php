@@ -8,11 +8,9 @@ use App\Enums\VerificationStatus;                    // enum status verifikasi (
 use App\Models\Admin;
 use App\Models\AdminTask;
 use App\Models\AuditLog;
-use App\Models\OtpRequest;
 use App\Models\User;
 use App\Models\Verification;
 use Illuminate\Foundation\Testing\RefreshDatabase;   // database dibangun ulang tiap test
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;               // untuk memeriksa tabel dan kolom
 use Tests\TestCase;                                  // kelas dasar test Laravel
 
@@ -53,7 +51,7 @@ class VerificationSchemaTest extends TestCase
 
     public function test_semua_tabel_modul_verifikasi_tersedia(): void
     {
-        foreach (['verifications', 'otp_requests', 'admin_tasks', 'audit_logs'] as $tabel) {
+        foreach (['verifications', 'admin_tasks', 'audit_logs'] as $tabel) {
             $this->assertTrue(Schema::hasTable($tabel), "Tabel {$tabel} tidak ada."); // pesan jika gagal
         }
     }
@@ -122,29 +120,6 @@ class VerificationSchemaTest extends TestCase
         $user->delete();                                     // pemilik dihapus
 
         $this->assertDatabaseMissing('verifications', ['id' => $v->id]); // pengajuan ikut hilang (cascade)
-    }
-
-    // ---------- Model OtpRequest ----------
-
-    public function test_kode_otp_disimpan_sebagai_hash_dan_disembunyikan(): void
-    {
-        $user = $this->buatUser();
-        $otp = new OtpRequest([
-            'phone_number' => '6281234567890',
-            'code_hash' => Hash::make('123456'),             // yang disimpan hash-nya, bukan '123456'
-            'expires_at' => now()->addMinutes(5),
-        ]);
-        $otp->user_id = $user->id;                           // user_id sengaja tidak fillable
-        $otp->save();
-
-        $segar = $otp->fresh();                              // muat ulang agar default database terlihat
-
-        $this->assertNotSame('123456', $segar->code_hash);                // bukan kode aslinya
-        $this->assertTrue(Hash::check('123456', $segar->code_hash));      // kode benar cocok dengan hash
-        $this->assertFalse(Hash::check('654321', $segar->code_hash));     // kode salah tidak cocok
-        $this->assertArrayNotHasKey('code_hash', $segar->toArray());      // hash tidak ikut ke JSON
-        $this->assertSame(0, $segar->attempts);                           // percobaan awal 0
-        $this->assertNull($segar->verified_at);                           // belum pernah berhasil
     }
 
     // ---------- Model AdminTask ----------

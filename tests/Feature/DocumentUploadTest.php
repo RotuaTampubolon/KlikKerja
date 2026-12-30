@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\VerificationStatus;
-use App\Models\OtpRequest;
 use App\Models\User;
 use App\Models\Verification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
 
-// Test unggah KTP dan selfie: validasi file, syarat OTP, penyimpanan privat, status, dan antrean Admin.
+// Test unggah KTP dan selfie: validasi file, syarat nomor WhatsApp, penyimpanan privat, status, dan antrean Admin.
 class DocumentUploadTest extends TestCase
 {
     use RefreshDatabase;
@@ -34,12 +33,10 @@ class DocumentUploadTest extends TestCase
         return User::factory()->seeker()->create();
     }
 
-    // Membuat OTP yang SUDAH terverifikasi (syarat unggah dokumen). Langsung ke database agar test fokus.
-    private function denganOtpSelesai(User $user): User
+    // Pengguna yang SUDAH mengisi nomor WhatsApp (syarat unggah dokumen).
+    private function denganNomor(User $user): User
     {
-        $otp = new OtpRequest(['phone_number' => self::NOMOR_BAKU, 'code_hash' => 'x', 'expires_at' => now()->addMinutes(5)]);
-        $otp->user_id = $user->id;
-        $otp->forceFill(['verified_at' => now()])->save();
+        $user->forceFill(['pending_whatsapp_number' => self::NOMOR_BAKU])->save();
 
         return $user;
     }
@@ -74,9 +71,9 @@ class DocumentUploadTest extends TestCase
         $this->post(route('verifikasi.dokumen.store'), [])->assertRedirectToRoute('login');
     }
 
-    public function test_tanpa_otp_selesai_ditolak_dan_tidak_menyimpan_file(): void
+    public function test_tanpa_nomor_whatsapp_ditolak_dan_tidak_menyimpan_file(): void
     {
-        $user = $this->pencariKerja(); // belum verifikasi OTP
+        $user = $this->pencariKerja(); // belum mengisi nomor WhatsApp
 
         $this->kirim($user)->assertSessionHasErrors('dokumen');
 
@@ -89,7 +86,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_unggah_berhasil_menyimpan_privat_mengubah_status_dan_masuk_antrean(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         $this->kirim($user)
             ->assertRedirectToRoute('verifikasi.show')
@@ -97,7 +94,7 @@ class DocumentUploadTest extends TestCase
 
         $v = Verification::first();
 
-        // Pengajuan tercatat atas nama user, dengan nomor yang lolos OTP, berstatus menunggu.
+        // Pengajuan tercatat atas nama user, dengan nomor yang diisi pengguna, berstatus menunggu.
         $this->assertSame($user->id, $v->user_id);
         $this->assertSame(self::NOMOR_BAKU, $v->phone_number);
         $this->assertSame(VerificationStatus::Pending, $v->status);
@@ -124,7 +121,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_pemberi_kerja_juga_bisa_mengunggah(): void
     {
-        $user = $this->denganOtpSelesai(User::factory()->employer()->create());
+        $user = $this->denganNomor(User::factory()->employer()->create());
 
         $this->kirim($user)->assertSessionHas('status');
 
@@ -135,7 +132,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_file_wajib_ada(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         $this->actingAs($user)->post(route('verifikasi.dokumen.store'), [])
             ->assertSessionHasErrors(['ktp', 'selfie']);
@@ -145,7 +142,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_format_selain_jpg_jpeg_png_ditolak(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         $this->kirim($user, ['ktp' => UploadedFile::fake()->create('ktp.pdf', 100, 'application/pdf')])
             ->assertSessionHasErrors(['ktp' => 'Foto KTP harus berformat JPG, JPEG, atau PNG.']);
@@ -155,7 +152,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_batas_ukuran_tepat_4_mb(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         // 4097 KB (lebih dari 4 MB) ditolak.
         $this->kirim($user, ['selfie' => $this->foto('selfie.jpg', 4097)])
@@ -172,7 +169,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_yang_sedang_diperiksa_tidak_bisa_mengirim_lagi(): void
     {
-        $user = $this->denganStatus($this->denganOtpSelesai($this->pencariKerja()), VerificationStatus::Pending);
+        $user = $this->denganStatus($this->denganNomor($this->pencariKerja()), VerificationStatus::Pending);
 
         $this->kirim($user)->assertSessionHasErrors('dokumen');
 
@@ -182,7 +179,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_yang_sudah_terverifikasi_tidak_bisa_mengirim_lagi(): void
     {
-        $user = $this->denganStatus($this->denganOtpSelesai($this->pencariKerja()), VerificationStatus::Verified);
+        $user = $this->denganStatus($this->denganNomor($this->pencariKerja()), VerificationStatus::Verified);
 
         $this->kirim($user)->assertSessionHasErrors('dokumen');
 
@@ -191,7 +188,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_yang_ditolak_boleh_mengirim_ulang_dan_riwayat_tetap_ada(): void
     {
-        $user = $this->denganStatus($this->denganOtpSelesai($this->pencariKerja()), VerificationStatus::Rejected);
+        $user = $this->denganStatus($this->denganNomor($this->pencariKerja()), VerificationStatus::Rejected);
 
         // Pengajuan lama yang ditolak.
         $lama = new Verification(['phone_number' => self::NOMOR_BAKU, 'ktp_path' => 'ktp/lama.jpg', 'selfie_path' => 'selfie/lama.jpg']);
@@ -210,7 +207,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_jika_penyimpanan_gagal_file_dibersihkan_dan_status_tidak_berubah(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         // Memaksa kegagalan SETELAH kedua file sudah ditulis, tepat saat baris pengajuan dibuat.
         Verification::creating(fn() => throw new RuntimeException('simulasi gagal'));
@@ -231,9 +228,9 @@ class DocumentUploadTest extends TestCase
 
     // ---------- Tampilan ----------
 
-    public function test_halaman_menampilkan_form_unggah_setelah_otp_selesai(): void
+    public function test_halaman_menampilkan_form_unggah_setelah_nomor_diisi(): void
     {
-        $user = $this->denganOtpSelesai($this->pencariKerja());
+        $user = $this->denganNomor($this->pencariKerja());
 
         $this->actingAs($user)->get('/verifikasi')
             ->assertOk()
@@ -244,7 +241,7 @@ class DocumentUploadTest extends TestCase
 
     public function test_halaman_menampilkan_alasan_penolakan_terakhir(): void
     {
-        $user = $this->denganStatus($this->denganOtpSelesai($this->pencariKerja()), VerificationStatus::Rejected);
+        $user = $this->denganStatus($this->denganNomor($this->pencariKerja()), VerificationStatus::Rejected);
         $v = new Verification(['phone_number' => self::NOMOR_BAKU, 'ktp_path' => 'ktp/a.jpg', 'selfie_path' => 'selfie/a.jpg']);
         $v->user_id = $user->id;
         $v->forceFill(['status' => VerificationStatus::Rejected, 'rejected_reason' => 'Foto KTP tidak terbaca.'])->save();

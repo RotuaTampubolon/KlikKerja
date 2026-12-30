@@ -24,10 +24,10 @@ use Laravel\Sanctum\HasApiTokens;
 // Kolom yang BOLEH diisi massal. Sengaja TIDAK ada:
 // - password: pengguna login lewat Google
 // - role: diisi eksplisit lewat kode saat memilih peran (cegah mass assignment)
-// - verification_status, whatsapp_number, deletion_requested_at: diisi sistem
+// - verification_status, whatsapp_number, pending_whatsapp_number, deletion_requested_at: diisi sistem
 #[Fillable(['name', 'email', 'google_id', 'avatar_url'])]
 // Disembunyikan saat model diubah ke array/JSON.
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'pending_whatsapp_number'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */

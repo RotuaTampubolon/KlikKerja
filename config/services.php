@@ -35,10 +35,6 @@ return [
         ],
 
     ],
-    // Pengirim OTP WhatsApp. Token diambil dari menu Device di dashboard Fonnte.
-    'fonnte' => [
-        'token' => env('FONNTE_TOKEN'),
-    ],
 
     // Konfigurasi login Google untuk Laravel Socialite.
     // Nilainya dibaca dari .env lewat env(), bukan ditulis di sini,

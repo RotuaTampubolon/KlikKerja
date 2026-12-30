@@ -57,23 +57,13 @@
         <x-ui.card>
             <h2 class="text-xl font-semibold">Nomor WhatsApp</h2>
             @if ($user->verification_status === \App\Enums\VerificationStatus::Verified)
-                @php($pakaiOtp = \App\Services\Otp\OtpService::wajib())
-                @php($nomorBaru = $pakaiOtp ? session('pengaturan.nomor_baru') : null)
                 <p class="mt-2 text-base text-muted">Nomor saat ini: <strong class="text-ink">{{ $user->whatsapp_number ? '+'.$user->whatsapp_number : 'Belum ada' }}</strong></p>
 
-                <form method="POST" action="{{ route('settings.whatsapp.send') }}" class="mt-4 grid gap-3">
+                <form method="POST" action="{{ route('settings.whatsapp.update') }}" class="mt-4 grid gap-3">
                     @csrf
-                    <x-ui.input id="nomor" name="nomor" type="tel" label="Nomor WhatsApp baru" :value="$nomorBaru" placeholder="0812xxxxxxxx" required />
-                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">{{ ! $pakaiOtp ? 'Simpan nomor baru' : ($nomorBaru ? 'Kirim ulang kode' : 'Kirim kode') }}</x-ui.button>
+                    <x-ui.input id="nomor" name="nomor" type="tel" label="Nomor WhatsApp baru" placeholder="0812xxxxxxxx" required />
+                    <x-ui.button type="submit" variant="secondary" class="w-full sm:w-fit">Simpan nomor baru</x-ui.button>
                 </form>
-
-                @if ($nomorBaru)
-                    <form method="POST" action="{{ route('settings.whatsapp.confirm') }}" class="mt-5 grid gap-3 border-t border-line pt-5">
-                        @csrf
-                        <x-ui.input id="kode" name="kode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" label="Kode 6 angka" required />
-                        <x-ui.button type="submit" class="w-full sm:w-fit">Simpan nomor baru</x-ui.button>
-                    </form>
-                @endif
             @else
                 <p class="mt-2 text-base text-muted">Nomor WhatsApp diisi lewat verifikasi akun.</p>
                 <x-ui.button href="{{ route('verifikasi.show') }}" variant="secondary" class="mt-4">Buka verifikasi</x-ui.button>
