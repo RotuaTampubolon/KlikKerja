@@ -9,14 +9,15 @@
         <div class="mt-5 border-t border-line pt-5 text-base leading-7">
             {!! nl2br(e($ticket->message)) !!}
         </div>
-        @if ($ticket->user)
-            <x-ui.button href="mailto:{{ $ticket->user->email }}?subject={{ rawurlencode('Re: '.$ticket->subject) }}" variant="secondary" class="mt-5 w-full sm:w-fit">Balas lewat email</x-ui.button>
-        @endif
     </article>
 
     <form method="POST" action="{{ route('admin.tickets.update', $ticket) }}" class="mt-5 grid gap-5 rounded-card border border-line bg-surface p-5 shadow-soft sm:grid-cols-2">
         @csrf
         @method('PATCH')
+
+        <div class="sm:col-span-2">
+            <x-ui.textarea name="admin_reply" label="Balasan" :value="$ticket->admin_reply" rows="5" maxlength="2000" hint="Dibaca pengirim di halaman tiketnya. Wajib diisi sebelum tiket ditandai Selesai." />
+        </div>
 
         <x-ui.select id="status" name="status" label="Status" required>
             @foreach ($statuses as $status)

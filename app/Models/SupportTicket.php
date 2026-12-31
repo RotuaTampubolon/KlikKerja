@@ -12,6 +12,7 @@ class SupportTicket extends Model
         'user_id',
         'subject',
         'message',
+        'admin_reply',
         'status',
         'assigned_to',   // <- baru
     ];

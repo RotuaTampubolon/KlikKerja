@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Notification;
 use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -204,6 +205,7 @@ class SupportTicketTest extends TestCase
         $this->actingAs($admin, 'admin')->patch("/admin/tiket/{$ticket->id}", [
             'status' => 'resolved',
             'assigned_to' => $admin->id,
+            'admin_reply' => 'Silakan muat ulang halaman.',
         ]);
 
         $this->assertDatabaseHas('audit_logs', ['action' => 'ticket.updated']);
@@ -254,5 +256,103 @@ class SupportTicketTest extends TestCase
             ->assertOk()
             ->assertSee('Tiket selesai')
             ->assertDontSee('Tiket terbuka');
+    }
+
+    // ---- Balasan Admin ----
+
+    public function test_admin_membalas_tiket_dan_pengirim_membaca_balasannya(): void
+    {
+        $user = User::factory()->seeker()->create();
+        $ticket = $this->tiket($user);
+
+        $this->actingAs($this->admin(), 'admin')->patch("/admin/tiket/{$ticket->id}", [
+            'status' => 'resolved',
+            'admin_reply' => 'Silakan muat ulang halaman, lalu coba lagi.',
+        ])->assertSessionHasNoErrors();
+
+        $kabar = Notification::sole();
+        $this->assertSame($user->id, (int) $kabar->user_id);
+        $this->assertSame('Tiket bantuan "Tidak bisa melamar" sudah dibalas Admin. Status: Selesai.', $kabar->message);
+
+        $this->actingAs($user)->get($kabar->url())
+            ->assertOk()
+            ->assertSee('Balasan Admin')
+            ->assertSee('Silakan muat ulang halaman, lalu coba lagi.')
+            ->assertSee('kirim tiket baru');
+    }
+
+    public function test_tiket_tidak_bisa_diselesaikan_tanpa_balasan(): void
+    {
+        $ticket = $this->tiket(User::factory()->seeker()->create());
+
+        $this->actingAs($this->admin(), 'admin')->patch("/admin/tiket/{$ticket->id}", [
+            'status' => 'resolved',
+            'admin_reply' => '   ',
+        ])->assertSessionHasErrors(['admin_reply' => 'Balasan wajib diisi sebelum tiket ditandai Selesai.']);
+
+        $this->assertDatabaseHas('support_tickets', ['id' => $ticket->id, 'status' => 'open']);
+        $this->assertDatabaseCount('notifications', 0);
+    }
+
+    public function test_balasan_yang_diperbaiki_dikabarkan_lagi_tetapi_simpan_ulang_tidak(): void
+    {
+        $ticket = $this->tiket(User::factory()->seeker()->create());
+        $this->actingAs($this->admin(), 'admin');
+        $kirim = fn (string $balasan) => $this->patch("/admin/tiket/{$ticket->id}", ['status' => 'in_progress', 'admin_reply' => $balasan]);
+
+        $kirim('Sedang diperiksa.');
+        $kirim('Sedang diperiksa.');
+        $this->assertDatabaseCount('notifications', 1);
+
+        $kirim('Sudah diperbaiki.');
+        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseHas('support_tickets', ['id' => $ticket->id, 'admin_reply' => 'Sudah diperbaiki.']);
+    }
+
+    public function test_balasan_yang_sudah_dikirim_tidak_bisa_dikosongkan(): void
+    {
+        $ticket = $this->tiket(User::factory()->seeker()->create());
+        $ticket->forceFill(['admin_reply' => 'Sudah dijawab.'])->save();
+
+        $this->actingAs($this->admin(), 'admin')->patch("/admin/tiket/{$ticket->id}", [
+            'status' => 'open',
+            'admin_reply' => '',
+        ])->assertSessionHasErrors('admin_reply');
+
+        $this->assertDatabaseHas('support_tickets', ['id' => $ticket->id, 'admin_reply' => 'Sudah dijawab.']);
+    }
+
+    public function test_tiket_belum_dibalas_tidak_menampilkan_kotak_balasan_dan_isinya_aman(): void
+    {
+        $user = User::factory()->seeker()->create();
+        $ticket = $this->tiket($user);
+
+        $this->actingAs($user)->get("/bantuan/tiket/{$ticket->id}")->assertDontSee('Balasan Admin');
+
+        $ticket->forceFill(['admin_reply' => '<script>alert(1)</script>'])->save();
+        $this->get("/bantuan/tiket/{$ticket->id}")
+            ->assertSee('<script>alert(1)</script>')
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_pengguna_tidak_bisa_mengisi_balasan_sendiri(): void
+    {
+        $this->actingAs(User::factory()->seeker()->create())->post('/bantuan/tiket', [
+            'subject' => 'Coba curang',
+            'message' => 'Isi.',
+            'admin_reply' => 'Balasan palsu.',
+        ]);
+
+        $this->assertDatabaseMissing('support_tickets', ['admin_reply' => 'Balasan palsu.']);
+        $this->assertDatabaseHas('support_tickets', ['subject' => 'Coba curang', 'admin_reply' => null]);
+    }
+
+    public function test_halaman_tiket_admin_punya_kotak_balasan_dan_tanpa_tombol_email(): void
+    {
+        $ticket = $this->tiket(User::factory()->seeker()->create());
+
+        $this->actingAs($this->admin(), 'admin')->get("/admin/tiket/{$ticket->id}")
+            ->assertSee('name="admin_reply"', false)
+            ->assertDontSee('mailto:');
     }
 }

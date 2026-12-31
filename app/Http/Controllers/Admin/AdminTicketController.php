@@ -50,27 +50,32 @@ class AdminTicketController extends Controller
     {
         $statusLama = $ticket->status;
         $penugasLama = $ticket->assigned_to;
+        $balasanLama = $ticket->admin_reply;
 
         $ticket->update($request->validated());
+        $balasanBerubah = $ticket->admin_reply !== $balasanLama;
 
         AuditLogger::log($request->user('admin'), 'ticket.updated', $ticket, [
             'status_dari' => $statusLama->value,
             'status_ke' => $ticket->status->value,
             'ditugaskan_dari' => $penugasLama,
             'ditugaskan_ke' => $ticket->assigned_to,
+            'balasan_berubah' => $balasanBerubah,
         ]);
 
         if ($ticket->status === SupportTicketStatus::Resolved) {
             AdminTaskQueue::complete(AdminTaskType::Ticket, 'support_ticket', $ticket->id, $request->user('admin'), 'tiket selesai');
         }
 
-        if ($ticket->status !== $statusLama) {
+        if ($balasanBerubah || $ticket->status !== $statusLama) {
             // Notifikasi yang gagal tidak boleh membatalkan perubahan tiket.
             try {
                 NotificationService::send(
                     $ticket->user,
                     NotificationType::TicketUpdated,
-                    "Tiket bantuan \"{$ticket->subject}\" sekarang berstatus {$ticket->status->label()}.",
+                    $balasanBerubah
+                        ? "Tiket bantuan \"{$ticket->subject}\" sudah dibalas Admin. Status: {$ticket->status->label()}."
+                        : "Tiket bantuan \"{$ticket->subject}\" sekarang berstatus {$ticket->status->label()}.",
                     'support_ticket',
                     $ticket->id,
                 );

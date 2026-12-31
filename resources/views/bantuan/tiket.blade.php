@@ -19,6 +19,15 @@
             <div class="mt-5 border-t border-line pt-5 text-base leading-7 text-ink">
                 {!! nl2br(e($ticket->message)) !!}
             </div>
+            @if ($ticket->admin_reply)
+                <section class="mt-6 rounded-control bg-brand-soft p-4 sm:p-5">
+                    <h2 class="text-lg font-semibold">Balasan Admin</h2>
+                    <div class="mt-2 break-words text-base leading-7 text-ink">
+                        {!! nl2br(e($ticket->admin_reply)) !!}
+                    </div>
+                </section>
+                <p class="mt-4 text-sm text-muted">Jika masalah belum teratasi, silakan kirim tiket baru di Pusat Bantuan.</p>
+            @endif
         </article>
     </main>
 

@@ -208,13 +208,13 @@ class KelengkapanTampilanTest extends TestCase
 
         $this->get(route('admin.tickets.show', $tiket))
             ->assertSee($pengirim->email)
-            ->assertSee('mailto:'.$pengirim->email.'?subject='.rawurlencode('Re: Tidak bisa melamar'), false);
+            ->assertSee('name="admin_reply"', false);
 
         // Hanya menugaskan, status tetap: tidak ada yang perlu dikabarkan.
         $this->patch(route('admin.tickets.update', $tiket), ['status' => 'open', 'assigned_to' => Admin::first()->id]);
         $this->assertDatabaseCount('notifications', 0);
 
-        $this->patch(route('admin.tickets.update', $tiket), ['status' => 'resolved'])->assertSessionHasNoErrors();
+        $this->patch(route('admin.tickets.update', $tiket), ['status' => 'resolved', 'admin_reply' => 'Silakan coba lagi.'])->assertSessionHasNoErrors();
         $kabar = Notification::sole();
         $this->assertSame($pengirim->id, (int) $kabar->user_id);
         $this->assertStringContainsString('Tidak bisa melamar', $kabar->message);
