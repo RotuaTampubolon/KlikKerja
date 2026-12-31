@@ -25,6 +25,7 @@ class JobPostingController extends Controller
             ->with(['category', Region::DENGAN_INDUK, 'moderasiTerakhir'])
             ->withApplicantCounts()
             ->latest()
+            ->latest('id') // urutan tetap saat waktu pembuatannya sama
             ->paginate(10);
 
         $perluDikabari = $this->pekerjaPerluDikabari($request);
@@ -65,6 +66,7 @@ class JobPostingController extends Controller
             ->with(['category', Region::DENGAN_INDUK])
             ->saring($request->only(['q', 'category', 'region', 'job_type']))
             ->latest()
+            ->latest('id') // urutan tetap saat waktu pembuatannya sama
             ->paginate(12)
             ->withQueryString();
 

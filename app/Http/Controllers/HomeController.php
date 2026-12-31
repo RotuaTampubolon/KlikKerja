@@ -25,6 +25,7 @@ class HomeController extends Controller
         $latestJobs = JobPosting::publiclyVisible()
             ->with(['category', Region::DENGAN_INDUK])
             ->latest()
+            ->latest('id')
             ->limit(self::JUMLAH_KARTU)
             ->get();
 
@@ -50,7 +51,9 @@ class HomeController extends Controller
                 ? JobPosting::where('user_id', $user->id)
                     ->with(['category', Region::DENGAN_INDUK])
                     ->withApplicantCounts()
+                    ->orderByDesc('new_applications_count') // yang menunggu jawaban tampil lebih dulu
                     ->latest()
+                    ->latest('id')
                     ->limit(self::JUMLAH_KARTU)
                     ->get()
                 : collect(),

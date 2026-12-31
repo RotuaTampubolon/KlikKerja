@@ -523,6 +523,22 @@ class JobPostingTest extends TestCase
             ->assertSee('Lowongan berhasil diperbarui.');
     }
 
+    public function test_lowongan_yang_dibuat_bersamaan_urutannya_tetap_di_semua_halaman(): void
+    {
+        $this->freezeTime();
+        $pemilik = User::factory()->employer()->identityVerified()->create();
+        $ids = collect(range(1, 13))->map(fn () => $this->buatLowongan(['user_id' => $pemilik->id])->id);
+        $terbaruDulu = $ids->reverse()->values()->all();
+
+        foreach (['/lowongan', '/lowongan-saya'] as $alamat) {
+            $tampil = collect([1, 2])->flatMap(
+                fn (int $halaman) => $this->actingAs($pemilik)->get("{$alamat}?page={$halaman}")->viewData('jobPostings')->pluck('id')
+            );
+
+            $this->assertSame($terbaruDulu, $tampil->all(), $alamat);
+        }
+    }
+
     public function test_pemilik_menutup_lowongan_sehingga_tidak_tampil_dan_tidak_bisa_dilamar(): void
     {
         $job = $this->buatLowongan(['title' => 'Jaga Toko']);

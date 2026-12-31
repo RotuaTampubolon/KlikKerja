@@ -95,6 +95,27 @@ class HomePageTest extends TestCase
             ->assertSee('2 pelamar');
     }
 
+    public function test_lowongan_dengan_pelamar_baru_tampil_paling_atas_di_beranda_pemberi_kerja(): void
+    {
+        $pemberi = User::factory()->employer()->identityVerified()->create();
+        $lama = $this->buatLowongan(['user_id' => $pemberi->id, 'title' => 'Lowongan Lama']);
+        $this->travel(1)->hours();
+        foreach (range(1, 6) as $nomor) {
+            $this->buatLowongan(['user_id' => $pemberi->id, 'title' => "Lowongan Baru {$nomor}"]);
+        }
+
+        Application::create([
+            'job_id' => $lama->id,
+            'seeker_profile_id' => User::factory()->seeker()->create()->seekerProfile()->create()->id,
+        ]);
+
+        // Tanpa pelamar baru, lowongan lama tidak masuk enam lowongan yang ditampilkan.
+        $judul = $this->actingAs($pemberi)->get('/')->viewData('myJobs')->pluck('title');
+
+        $this->assertCount(6, $judul);
+        $this->assertSame(['Lowongan Lama', 'Lowongan Baru 6', 'Lowongan Baru 5'], $judul->take(3)->all());
+    }
+
     public function test_banner_yang_diterbitkan_tampil_di_beranda(): void
     {
         Content::create(['type' => 'banner', 'title' => 'Libur layanan', 'body' => 'Tutup hari Minggu.', 'is_published' => true, 'sort_order' => 0]);
