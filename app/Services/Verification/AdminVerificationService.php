@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Verification;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Throwable;
 
 // Mengatur keputusan Admin atas pengajuan verifikasi identitas (setujui atau tolak).
@@ -48,8 +49,8 @@ class AdminVerificationService
             $v->reviewed_at = now();
             $v->save();
 
-            // Status akun pengguna ikut berubah, dan nomor WhatsApp resmi diisi dari nomor yang SUDAH lolos
-            // OTP di pengajuan ini. Bukan dari input Admin: inilah satu-satunya tempat kolom itu diisi.
+            // Status akun pengguna ikut berubah, dan nomor WhatsApp resmi diisi dari nomor di
+            // pengajuan ini, bukan dari input Admin. Setelah itu pengguna bisa menggantinya di Pengaturan.
             $user->verification_status = VerificationStatus::Verified;
             $user->whatsapp_number = $v->phone_number;
             $user->save();
@@ -100,7 +101,7 @@ class AdminVerificationService
         $this->beritahu(
             $diputuskan->user,
             $diputuskan,
-            "Verifikasi identitas Anda ditolak. Alasan: {$alasan} Silakan unggah ulang dokumen Anda."
+            'Verifikasi identitas Anda ditolak. Alasan: '.Str::finish($alasan, '.').' Silakan unggah ulang dokumen Anda.'
         );
     }
 

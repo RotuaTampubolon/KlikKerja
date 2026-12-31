@@ -11,7 +11,12 @@
 @endphp
 
 <div class="grid gap-2">
-    <label for="{{ $id }}" class="text-base font-medium text-ink">{{ $label }}</label>
+    <label for="{{ $id }}" class="text-base font-medium text-ink">
+        {{ $label }}
+        @if ($required)
+            <span aria-hidden="true" class="text-danger">*</span>
+        @endif
+    </label>
     <select
         id="{{ $id }}"
         @if ($name) name="{{ $name }}" @endif

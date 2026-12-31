@@ -4,16 +4,17 @@ namespace App\Http\Controllers\Verification;
 
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
-use App\Services\Otp\OtpService;
+use App\Http\Requests\WhatsAppNumberRequest;
+use App\Models\Verification;
+use App\Services\WhatsAppNumberService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Models\Verification;
 
-// Halaman verifikasi identitas. Tahap 3 akan menambahkan unggah dokumen di controller ini.
+// Halaman verifikasi identitas: isi nomor WhatsApp, lalu unggah dokumen.
 class VerificationController extends Controller
 {
-    public function show(Request $request, OtpService $otp): View|RedirectResponse
+    public function show(Request $request): View|RedirectResponse
     {
         $user = $request->user();
 
@@ -22,26 +23,38 @@ class VerificationController extends Controller
             return redirect('/');
         }
 
-        // Tautan "Gunakan nomor lain": lupakan nomor yang sedang menunggu kode.
-        if ($request->boolean('ganti')) {
-            $request->session()->forget('verifikasi.nomor');
-        }
+        // Nomor yang salah ketik bisa diisi ulang. Kalau isiannya ditolak, formulirnya tetap tampil.
+        $isiUlangNomor = $request->boolean('ganti') || $request->session()->get('errors')?->has('nomor');
 
         return view('verifikasi.show', [
-            // Dokumen sudah dikirim dan menunggu Admin (diisi Tahap 3): form OTP tidak ditampilkan.
+            // Dokumen sudah dikirim dan menunggu Admin: formulir tidak ditampilkan.
             'sedangDiperiksa' => $user->verification_status === VerificationStatus::Pending,
-            // Nomor yang kodenya sedang ditunggu (disimpan di session saat kode dikirim).
-            'nomorAktif' => $request->session()->get('verifikasi.nomor'),
-            // Nomor yang SUDAH lolos OTP, atau null.
-            'nomorTerverifikasi' => $otp->nomorTerverifikasi($user),
+            'nomorTersimpan' => $isiUlangNomor ? null : $user->pending_whatsapp_number,
             // Alasan penolakan terakhir, hanya jika akun sedang berstatus Ditolak (supaya pengguna tahu apa yang harus diperbaiki).
             'alasanPenolakan' => $user->verification_status === VerificationStatus::Rejected
                 ? Verification::query()
-                ->where('user_id', $user->id)
-                ->where('status', VerificationStatus::Rejected->value)
-                ->orderByDesc('id')
-                ->value('rejected_reason')
+                    ->where('user_id', $user->id)
+                    ->where('status', VerificationStatus::Rejected->value)
+                    ->orderByDesc('id')
+                    ->value('rejected_reason')
                 : null,
         ]);
+    }
+
+    // POST /verifikasi/nomor : menyimpan nomor, lalu halaman menampilkan unggah dokumen.
+    public function simpanNomor(WhatsAppNumberRequest $request, WhatsAppNumberService $layanan): RedirectResponse
+    {
+        $user = $request->user();
+        $nomor = $layanan->yangBolehDipakai($user, $request->validated('nomor'));
+
+        if ($nomor === null) {
+            return redirect()->route('verifikasi.show')
+                ->withInput()
+                ->withErrors(['nomor' => WhatsAppNumberService::PESAN_DITOLAK]);
+        }
+
+        $user->forceFill(['pending_whatsapp_number' => $nomor])->save();
+
+        return redirect()->route('verifikasi.show')->with('status', 'Nomor WhatsApp tersimpan.');
     }
 }

@@ -108,7 +108,7 @@ Dipakai oleh `POST`, `PUT`, dan `PATCH`. `PUT` mengganti seluruh isi, jadi semua
 | `worker_count` | Angka, minimal 1 |
 | `job_type` | Nilai dari `/job-types` |
 | `work_date` | `YYYY-MM-DD`, tidak boleh sebelum hari ini |
-| `start_time`, `end_time` | `HH:MM`, jam selesai setelah jam mulai |
+| `start_time`, `end_time` | `HH:MM`, tidak boleh sama. Jam selesai yang lebih awal berarti selesai besoknya |
 | `wage` | Angka, minimal 1 |
 | `wage_unit` | `per_jam`, `per_hari`, `per_pekerjaan`, `per_bulan` |
 | `payment_method` | `tunai`, `transfer` |

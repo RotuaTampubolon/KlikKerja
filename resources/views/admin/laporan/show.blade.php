@@ -1,23 +1,12 @@
 <x-admin-layout title="Detail Laporan">
     <section>
+        <a href="{{ route('admin.reports.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Laporan</a>
         <p class="text-sm font-semibold text-brand">Laporan #{{ $report->id }}</p>
-        <x-ui.page-header title="Detail Laporan">
-            <a href="{{ route('admin.reports.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke laporan</a>
-        </x-ui.page-header>
+        <x-ui.page-header title="Detail Laporan" />
     </section>
 
     @if (session('success'))
         <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
-    @endif
-
-    @if ($errors->any())
-        <x-ui.alert variant="danger" title="Periksa kembali informasi yang dimasukkan.">
-            <ul class="mt-2 list-disc space-y-1 pl-5 text-base">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </x-ui.alert>
     @endif
 
     <section class="rounded-card border border-line bg-surface p-5 shadow-soft">
@@ -25,7 +14,7 @@
         <dl class="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
                 <dt class="text-sm text-muted">Pelapor</dt>
-                <dd class="mt-1 text-base font-medium">{{ $report->user->name }}</dd>
+                <dd class="mt-1"><a href="{{ route('admin.users.show', $report->user) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $report->user->name }}</a></dd>
                 <dd class="text-sm text-muted">ID pengguna #{{ $report->user_id }}</dd>
             </div>
             <div>
@@ -50,6 +39,13 @@
                     <dd class="mt-1 text-base">{{ $report->handled_at->format('d/m/Y H:i') }}</dd>
                 </div>
             @endif
+            @if ($penutupan)
+                <div>
+                    <dt class="text-sm text-muted">Alasan penutupan</dt>
+                    <dd class="mt-1 text-base">{{ $penutupan->meta['reason'] ?? '-' }}</dd>
+                    <dd class="text-sm text-muted">oleh {{ $penutupan->actor?->name ?? '(Admin dihapus)' }}</dd>
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <dt class="text-sm text-muted">Keterangan dari pelapor</dt>
                 <dd class="mt-1 whitespace-pre-line text-base leading-6">{{ $report->description ?: 'Tidak ada keterangan tambahan.' }}</dd>
@@ -64,7 +60,12 @@
             <dl class="mt-5 grid gap-5 border-b border-line pb-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <dt class="text-sm text-muted">Judul lowongan</dt>
-                    <dd class="mt-1 text-xl font-semibold">{{ $job->title }}</dd>
+                    <dd class="mt-1"><a href="{{ route('admin.job-postings.show', $job) }}" class="text-xl font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->title }}</a></dd>
+                </div>
+                <div class="sm:col-span-2">
+                    <dt class="text-sm text-muted">Pemilik lowongan</dt>
+                    <dd class="mt-1"><a href="{{ route('admin.users.show', $job->user) }}" class="text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{{ $job->user->name }}</a></dd>
+                    <dd class="text-sm text-muted">Peringatan dan sanksi diberikan dari halaman pemiliknya.</dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Kategori</dt>
@@ -72,7 +73,7 @@
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Wilayah</dt>
-                    <dd class="mt-1 text-base">{{ $job->region->name }}</dd>
+                    <dd class="mt-1 text-base">{{ $job->region->label() }}</dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Status lowongan</dt>
@@ -80,7 +81,7 @@
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Tanggal kerja</dt>
-                    <dd class="mt-1 text-base">{{ $job->work_date }}</dd>
+                    <dd class="mt-1 text-base">{{ $job->workDateLabel() }}</dd>
                 </div>
                 <div class="sm:col-span-2">
                     <dt class="text-sm text-muted">Deskripsi lowongan</dt>
@@ -101,11 +102,12 @@
             <h2 class="text-xl font-semibold">Tutup laporan</h2>
             <form action="{{ route('admin.reports.close', $report) }}" method="POST" class="mt-5 grid gap-4">
                 @csrf
+                <input type="hidden" name="form" value="close">
                 <x-ui.textarea
                     id="close-reason"
                     name="reason"
                     label="Alasan penutupan"
-                    :value="old('reason')"
+                    :pakai-isian-lama="old('form') === 'close'"
                     rows="3"
                     minlength="3"
                     maxlength="2000"

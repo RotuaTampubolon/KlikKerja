@@ -8,7 +8,7 @@
         <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-x-10">
             <div>
                 <h1 class="text-4xl font-extrabold leading-[1.12] sm:text-5xl">Cari kerja harian di dekat rumah Anda</h1>
-                <p class="mt-4 max-w-[48ch] text-lg leading-7 text-muted">Upah tertulis sejak awal, identitas pengguna diperiksa Admin, dan gratis untuk pencari kerja.</p>
+                <p class="mt-4 max-w-[48ch] text-lg leading-7 text-muted">KlikKerja mempertemukan pencari kerja harian dengan perorangan atau usaha yang membutuhkan tenaga kerja. Upah, jadwal, dan wilayah kerja tercantum di setiap lowongan, dan melamar tidak dikenakan biaya. Setelah lamaran diterima, kedua pihak dapat berkomunikasi melalui WhatsApp.</p>
             </div>
 
             <div class="md:col-span-2 md:row-start-2">
@@ -16,9 +16,10 @@
                     <x-ui.input id="q" name="q" type="text" label="Kata kunci" placeholder="Contoh: pegawai warung" />
                     <x-ui.select id="region" name="region" label="Wilayah">
                         <option value="">Semua wilayah</option>
-                        @foreach ($regionGroups as $jenis => $regions)
-                            <optgroup label="{{ $jenis }}">
-                                @foreach ($regions as $region)
+                        @foreach ($provinces as $province)
+                            <optgroup label="{{ $province->name }}">
+                                <option value="{{ $province->id }}">Semua {{ $province->name }}</option>
+                                @foreach ($province->children as $region)
                                     <option value="{{ $region->id }}">{{ $region->name }}</option>
                                 @endforeach
                             </optgroup>
@@ -37,6 +38,8 @@
                     Mau melamar atau memasang lowongan?
                     <a href="{{ route('login') }}" class="{{ $tautan }}">Masuk</a> atau
                     <a href="{{ route('register') }}" class="{{ $tautan }}">daftar dengan email</a>.
+                    Baru pertama kali menggunakan KlikKerja?
+                    <a href="{{ route('cara-kerja') }}" class="{{ $tautan }}">Baca cara kerjanya</a>.
                 </p>
             </div>
 

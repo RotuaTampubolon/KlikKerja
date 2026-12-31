@@ -14,7 +14,7 @@
 
             <x-ui.select id="type" name="type" label="Jenis" required>
                 @foreach ($types as $type)
-                    <option value="{{ $type->value }}" @selected(old('type', $content->type?->value) === $type->value)>{{ $type->name }}</option>
+                    <option value="{{ $type->value }}" @selected(old('type', $content->type?->value) === $type->value)>{{ $type->label() }}</option>
                 @endforeach
             </x-ui.select>
 

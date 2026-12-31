@@ -42,10 +42,20 @@
                         @endif
                     </div>
                 </div>
+                @if ($profil = $job->user->employerProfile)
+                    <p class="mt-3 text-base text-muted">{{ collect([$profil->account_type?->label(), $wilayahPemberi?->labelKota()])->filter()->join(' di ') }}</p>
+                    @if ($profil->additional_info)
+                        <p class="mt-2 whitespace-pre-line wrap-anywhere text-base leading-6">{{ $profil->additional_info }}</p>
+                    @endif
+                @endif
 
+                @php($milikSendiri = auth()->id() === (int) $job->user_id)
                 {{-- Tombol mengikuti keadaan pengunjung. Hak akses sebenarnya tetap dijaga route dan policy. --}}
                 <div class="mt-5 border-t border-line pt-5">
-                    @if ($myApplication)
+                    @if ($milikSendiri)
+                        <p class="text-base font-semibold">Ini lowongan Anda</p>
+                        <x-ui.button href="{{ route('applicants.index', $job) }}" class="mt-3 w-full">Lihat pelamar</x-ui.button>
+                    @elseif ($myApplication)
                         <p class="mb-3 text-base text-muted">Anda sudah melamar. Status: <strong class="text-ink">{{ $myApplication->status->label() }}</strong></p>
                         <x-ui.button href="{{ route('applications.show', $myApplication) }}" variant="secondary" class="w-full">Lihat lamaran saya</x-ui.button>
                     @elseif ($job->sudahLewat())
@@ -57,6 +67,9 @@
                         <x-ui.button href="{{ route('role.show') }}" class="w-full">Pilih peran untuk melamar</x-ui.button>
                     @elseif (auth()->user()->role === \App\Enums\Role::Seeker)
                         @if (auth()->user()->verification_status === \App\Enums\VerificationStatus::Verified)
+                            @if (! auth()->user()->seekerProfile?->summary && ! auth()->user()->seekerProfile?->workExperiences()->exists())
+                                <p class="mb-3 text-base text-muted">Profil Anda masih kosong. <a href="{{ route('profile.show') }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Isi profil</a> supaya pemberi kerja mengenal Anda.</p>
+                            @endif
                             {{-- Di HP menempel di bawah layar, supaya tidak perlu menggulir untuk melamar. --}}
                             <form method="POST" action="{{ route('applications.store', $job) }}" class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:p-3">
                                 @csrf
@@ -69,36 +82,16 @@
                     @else
                         <p class="text-base text-muted">Hanya akun Pencari Kerja yang dapat melamar.</p>
                     @endif
+                    @unless ($milikSendiri)
                     <p class="mt-4 text-sm leading-5 text-muted">Alamat lengkap dan nomor WhatsApp terbuka setelah lamaran diterima. Jangan membayar biaya apa pun untuk mendapat pekerjaan.</p>
+                    @endunless
                 </div>
             </aside>
         </div>
 
-        @auth
-            {{-- Terbuka sendiri kalau laporan sebelumnya gagal divalidasi, supaya pesannya terlihat. --}}
-            <details @if ($errors->hasAny(['reason', 'description'])) open @endif>
-                <summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-base font-semibold text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="flag" />Laporkan lowongan</summary>
-            <form action="{{ route('reports.store') }}" method="POST" class="mt-3 max-w-2xl rounded-card bg-surface shadow-soft p-5">
-                @csrf
-                <input type="hidden" name="job_id" value="{{ $job->id }}">
-                <div class="mt-4 grid gap-4">
-                    <x-ui.select id="reason" name="reason" label="Alasan laporan" required>
-                        @foreach (\App\Enums\ReportReason::cases() as $reason)
-                            <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
-                        @endforeach
-                    </x-ui.select>
-                    <x-ui.textarea
-                        id="description"
-                        name="description"
-                        label="Keterangan tambahan (opsional)"
-                        rows="3"
-                        placeholder="Jelaskan alasan laporan jika diperlukan"
-                    />
-                    <x-ui.button type="submit" variant="danger" class="w-full sm:w-fit">Kirim laporan</x-ui.button>
-                </div>
-            </form>
-            </details>
-        @endauth
+        @if (auth()->check() && ! $milikSendiri)
+            @include('job-postings._laporkan')
+        @endif
     </main>
 
     <x-site-footer :class="auth()->user()?->role === \App\Enums\Role::Seeker && ! $myApplication && ! $job->sudahLewat() ? 'max-lg:pb-20' : ''" />

@@ -95,6 +95,27 @@ class HomePageTest extends TestCase
             ->assertSee('2 pelamar');
     }
 
+    public function test_lowongan_dengan_pelamar_baru_tampil_paling_atas_di_beranda_pemberi_kerja(): void
+    {
+        $pemberi = User::factory()->employer()->identityVerified()->create();
+        $lama = $this->buatLowongan(['user_id' => $pemberi->id, 'title' => 'Lowongan Lama']);
+        $this->travel(1)->hours();
+        foreach (range(1, 6) as $nomor) {
+            $this->buatLowongan(['user_id' => $pemberi->id, 'title' => "Lowongan Baru {$nomor}"]);
+        }
+
+        Application::create([
+            'job_id' => $lama->id,
+            'seeker_profile_id' => User::factory()->seeker()->create()->seekerProfile()->create()->id,
+        ]);
+
+        // Tanpa pelamar baru, lowongan lama tidak masuk enam lowongan yang ditampilkan.
+        $judul = $this->actingAs($pemberi)->get('/')->viewData('myJobs')->pluck('title');
+
+        $this->assertCount(6, $judul);
+        $this->assertSame(['Lowongan Lama', 'Lowongan Baru 6', 'Lowongan Baru 5'], $judul->take(3)->all());
+    }
+
     public function test_banner_yang_diterbitkan_tampil_di_beranda(): void
     {
         Content::create(['type' => 'banner', 'title' => 'Libur layanan', 'body' => 'Tutup hari Minggu.', 'is_published' => true, 'sort_order' => 0]);
@@ -140,16 +161,42 @@ class HomePageTest extends TestCase
             ->assertSeeInOrder(['Perjalanan lamaran', 'Terkirim', 'Dilihat', 'Ditolak', 'Cari lowongan lain']);
     }
 
-    public function test_mulai_paling_dekat_mengurutkan_tanggal_dan_melewati_yang_lampau(): void
+    public function test_beranda_pencari_menaruh_lamaran_terakhir_di_atas_lowongan_terbaru(): void
     {
-        $this->buatLowongan(['title' => 'Kerja Minggu Depan', 'work_date' => today()->addDays(7)->toDateString()]);
-        $this->buatLowongan(['title' => 'Kerja Besok', 'work_date' => today()->addDay()->toDateString()]);
-        $lewat = $this->buatLowongan(['title' => 'Sudah Lampau', 'work_date' => today()->subDay()->toDateString()]);
+        $job = $this->buatLowongan();
+        $user = User::factory()->seeker()->identityVerified()->create();
+        $profil = $user->seekerProfile()->create();
 
-        $respons = $this->actingAs(User::factory()->seeker()->identityVerified()->create())->get('/')
-            ->assertSeeInOrder(['Mulai paling dekat', 'Besok', 'Kerja Besok', '7 hari lagi', 'Kerja Minggu Depan']);
+        $this->actingAs($user)->get('/')
+            ->assertSee('Lowongan terbaru')
+            ->assertDontSee('Lamaran terakhir Anda')
+            ->assertDontSee('Mulai paling dekat');
 
-        $this->assertFalse($respons->viewData('soonJobs')->contains($lewat));
+        Application::create(['job_id' => $job->id, 'seeker_profile_id' => $profil->id]);
+
+        $this->actingAs($user->fresh())->get('/')
+            ->assertSeeInOrder(['Lamaran terakhir Anda', $job->title, 'Lowongan terbaru']);
+    }
+
+    public function test_lowongan_bergaji_bulanan_menulis_mulai_kerja(): void
+    {
+        $bulanan = $this->buatLowongan(['title' => 'Penjaga Toko', 'wage_unit' => 'per_bulan']);
+        $harian = $this->buatLowongan(['title' => 'Tukang Cat', 'wage_unit' => 'per_hari']);
+
+        $this->get(route('job-postings.public.show', $bulanan))->assertSee('Mulai kerja')->assertDontSee('Tanggal kerja');
+        $this->get(route('job-postings.public.show', $harian))->assertSee('Tanggal kerja')->assertDontSee('Mulai kerja');
+    }
+
+    public function test_tanya_jawab_bantuan_tampil_dan_suntingan_admin_tidak_ditimpa(): void
+    {
+        $this->seed(\Database\Seeders\ContentSeeder::class);
+        $this->get(route('help.index'))->assertSeeInOrder(['Pertanyaan umum', 'Apakah mencari kerja di KlikKerja berbayar?', 'Bagaimana cara menghapus akun?']);
+
+        \App\Models\Content::first()->update(['body' => 'Disunting Admin']);
+        $this->seed(\Database\Seeders\ContentSeeder::class);
+
+        $this->assertSame(8, \App\Models\Content::count());
+        $this->assertSame('Disunting Admin', \App\Models\Content::first()->body);
     }
 
     public function test_beranda_tamu_tanpa_lowongan_menampilkan_pesan_dan_ajakan_memasang(): void

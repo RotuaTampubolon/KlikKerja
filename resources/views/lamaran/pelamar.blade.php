@@ -10,14 +10,21 @@
     <x-user-nav />
 
     <main class="w-full mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        <a href="{{ route('job-postings.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Lowongan Saya</a>
         <x-ui.page-header
             title="Daftar Pelamar"
             :description="$job->title"
-        >
-            <a href="{{ route('job-postings.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke Lowongan Saya</a>
-        </x-ui.page-header>
+        />
 
-        <p class="text-base text-muted"><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, butuh {{ $job->worker_count }} orang</p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted">
+            <p><strong class="text-ink">{{ $applicants->total() }}</strong> pelamar, <strong class="text-ink">{{ $diterima }}</strong> dari {{ $job->worker_count }} orang diterima</p>
+            <p>{{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}</p>
+            <p>Status: <strong class="text-ink">{{ $job->status === \App\Enums\JobStatus::Active && $job->sudahLewat() ? 'Sudah lewat' : $job->status->label() }}</strong></p>
+        </div>
+
+        @if ($halangan && $applicants->contains(fn ($application) => ! $application->status->isFinal()))
+            <x-ui.alert variant="warning">{{ $halangan }}</x-ui.alert>
+        @endif
 
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
@@ -35,12 +42,16 @@
 
         <div class="space-y-4">
             @forelse ($applicants as $application)
+                @php($akunDibatasi = $dibatasi->contains($application->seekerProfile->user_id))
                 <article class="flex flex-col gap-5 rounded-card bg-surface shadow-soft p-5 sm:flex-row sm:items-start">
                     <x-avatar :user="$application->seekerProfile->user" />
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-xl font-semibold">{{ $application->seekerProfile->user->name ?? 'Nama tidak tersedia' }}</h2>
                             <x-application-status :status="$application->status" />
+                            @if ($akunDibatasi)
+                                <x-ui.badge variant="danger">Akun dibatasi</x-ui.badge>
+                            @endif
                         </div>
                         <p class="mt-1 text-sm text-muted">Melamar {{ $application->created_at->diffForHumans() }}</p>
 
@@ -56,6 +67,9 @@
                                     @if ($experience->started_at)
                                         ({{ $experience->started_at->translatedFormat('M Y') }} - {{ $experience->ended_at?->translatedFormat('M Y') ?? 'sekarang' }})
                                     @endif
+                                    @if ($experience->description)
+                                        <p class="max-w-prose whitespace-pre-line wrap-anywhere text-sm leading-6">{{ $experience->description }}</p>
+                                    @endif
                                 </li>
                             @empty
                                 <li>Belum ada pengalaman yang diisi.</li>
@@ -64,7 +78,8 @@
                     </div>
 
                     @if (!$application->status->isFinal())
-                        <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
+                        <div @class(['grid w-full gap-2 sm:w-auto', 'sm:grid-cols-2' => ! $halangan && ! $akunDibatasi])>
+                            @unless ($halangan || $akunDibatasi)
                             <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
                                   onsubmit="return confirm('Terima pelamar ini? Keputusan tidak dapat diubah.')">
                                 @csrf
@@ -72,6 +87,7 @@
                                 <input type="hidden" name="status" value="accepted">
                                 <x-ui.button type="submit" class="w-full">Terima</x-ui.button>
                             </form>
+                            @endunless
 
                             <form method="POST" action="{{ route('applicants.update', [$job, $application]) }}"
                                   onsubmit="return confirm('Tolak pelamar ini? Keputusan tidak dapat diubah.')">

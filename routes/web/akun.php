@@ -139,13 +139,10 @@ Route::middleware(['auth', 'not.blocked', 'role.chosen'])->group(function () {
     Route::get('/pengaturan', [AccountSettingsController::class, 'show'])->name('settings.show');
     Route::put('/pengaturan', [AccountSettingsController::class, 'update'])->name('settings.update');
 
-    // Ganti nomor WhatsApp: kirim kode ke nomor baru, lalu periksa kodenya.
-    Route::post('/pengaturan/whatsapp', [WhatsAppChangeController::class, 'send'])
+    // Ganti nomor WhatsApp.
+    Route::post('/pengaturan/whatsapp', [WhatsAppChangeController::class, 'update'])
         ->middleware('throttle:10,1')
-        ->name('settings.whatsapp.send');
-    Route::post('/pengaturan/whatsapp/cek', [WhatsAppChangeController::class, 'confirm'])
-        ->middleware('throttle:10,1')
-        ->name('settings.whatsapp.confirm');
+        ->name('settings.whatsapp.update');
 
     Route::post('/pengaturan/hapus-akun', [AccountSettingsController::class, 'requestDeletion'])
         ->middleware('throttle:5,1')

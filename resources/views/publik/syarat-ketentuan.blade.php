@@ -5,12 +5,8 @@
 @section('konten')
     <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div class="max-w-prose">
-            <x-ui.page-header title="Syarat &amp; Ketentuan" />
+            <x-ui.page-header title="Syarat & Ketentuan" />
             <p class="mt-4 text-base text-muted">Versi {{ config('legal.terms_version') }}</p>
-
-            <x-ui.alert class="mt-5" variant="warning" role="note">
-                Dokumen ini masih berupa draf dan akan ditinjau sebelum peluncuran.
-            </x-ui.alert>
 
             <div class="mt-8 space-y-7 text-base leading-7 text-muted">
                 <section>
@@ -19,7 +15,7 @@
                 </section>
                 <section>
                     <h2 class="text-lg font-semibold text-ink">2. Akun dan verifikasi</h2>
-                    <p class="mt-2">Pengguna masuk dengan email dan kata sandi, atau dengan akun Google, lalu memilih satu peran yang tidak dapat diubah. Untuk memakai fitur utama, pengguna wajib memverifikasi nomor WhatsApp dan identitasnya melalui foto KTP serta selfie memegang KTP yang diperiksa Admin.</p>
+                    <p class="mt-2">Pengguna masuk dengan email dan kata sandi, atau dengan akun Google, lalu memilih satu peran yang tidak dapat diubah. Untuk memakai fitur utama, pengguna wajib mengisi nomor WhatsApp yang aktif serta mengunggah foto KTP dan selfie memegang KTP untuk diperiksa Admin.</p>
                 </section>
                 <section>
                     <h2 class="text-lg font-semibold text-ink">3. Kewajiban pengguna</h2>

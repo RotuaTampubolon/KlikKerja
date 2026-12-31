@@ -1,6 +1,7 @@
 @extends('layouts.publik')
 
 @php
+    use App\Enums\JobStatus;
     use App\Enums\Role;
     use App\Enums\VerificationStatus;
 
@@ -65,8 +66,17 @@
                         <li class="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-4 sm:flex-nowrap sm:p-5">
                             <x-category-cover :category="$job->category" class="size-16 rounded-control" />
                             <div class="min-w-0 flex-1">
-                                <h3 class="text-lg font-bold leading-6">{{ $job->title }}</h3>
-                                <p class="mt-1 text-sm text-muted">{{ $job->region->name }}, {{ $job->workDateLabel() }}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg font-bold leading-6">{{ $job->title }}</h3>
+                                    @if ($job->is_hidden)
+                                        <x-ui.badge variant="warning">Disembunyikan Admin</x-ui.badge>
+                                    @elseif ($job->status === JobStatus::Active && $job->sudahLewat())
+                                        <x-ui.badge>Sudah lewat</x-ui.badge>
+                                    @else
+                                        <x-ui.badge :variant="$job->status === JobStatus::Active ? 'success' : 'neutral'">{{ $job->status->label() }}</x-ui.badge>
+                                    @endif
+                                </div>
+                                <p class="mt-1 text-sm text-muted">{{ $job->region->label() }}, {{ $job->workDateLabel() }}</p>
                                 <p class="mt-1 flex items-center gap-2 text-base"><strong>{{ $job->applications_count }}</strong> pelamar
                                     @if ($job->new_applications_count > 0)
                                         <x-ui.badge variant="danger">{{ $job->new_applications_count }} baru</x-ui.badge>
@@ -85,6 +95,25 @@
             @endif
         @endif
 
+        @if ($myApplications->isNotEmpty())
+            <section>
+                <div class="flex items-center justify-between gap-4">
+                    <h2 class="text-2xl font-bold">Lamaran terakhir Anda</h2>
+                    <a href="{{ route('applications.index') }}" class="flex min-h-11 items-center whitespace-nowrap px-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat semua</a>
+                </div>
+                <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-surface">
+                    @foreach ($myApplications as $application)
+                        <li class="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 sm:px-5">
+                            <a href="{{ route('applications.show', $application) }}" class="text-base font-bold outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
+                            <x-application-status :status="$application->status" />
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        {{-- Untuk mencari kerja, jadi tidak ditampilkan ke pemberi kerja. --}}
+        @unless ($pemberi)
         @if ($latestJobs->isNotEmpty())
             <section>
                 <div class="flex items-center justify-between gap-4">
@@ -101,42 +130,7 @@
             <x-ui.empty-state title="Belum ada lowongan" description="Lowongan baru akan langsung tampil di sini." />
         @endif
 
-        @if (! $pemberi && $soonJobs->isNotEmpty())
-            <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-                <section>
-                    <h2 class="text-2xl font-bold">Mulai paling dekat</h2>
-                    <ul class="mt-4 divide-y divide-line border-y border-line">
-                        @foreach ($soonJobs as $job)
-                            <li class="group relative flex items-center gap-4 py-5 sm:gap-6">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-semibold text-brand">{{ $job->startsInLabel() }}</p>
-                                    <h3 class="mt-1 text-lg font-bold leading-6"><a href="{{ route('job-postings.public.show', $job) }}" class="outline-none decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $job->title }}</a></h3>
-                                    <p class="mt-1 text-base text-muted">{{ $job->region->name }}, {{ $job->workTimeLabel() }}</p>
-                                    <x-wage :job="$job" class="mt-3" />
-                                </div>
-                                <x-category-cover :category="$job->category" class="size-20 rounded-control sm:size-28" />
-                            </li>
-                        @endforeach
-                    </ul>
-                </section>
-
-                <aside class="rounded-card bg-surface p-5 shadow-soft">
-                    <h2 class="flex items-center gap-2 text-xl font-semibold"><x-icon name="file" class="text-brand" />Lamaran terakhir Anda</h2>
-                    @forelse ($myApplications as $application)
-                        <div class="relative mt-4 border-t border-line pt-4">
-                            <a href="{{ route('applications.show', $application) }}" class="text-base font-bold outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{{ $application->job?->title ?? 'Lowongan tidak tersedia' }}</a>
-                            <p class="mt-2"><x-application-status :status="$application->status" /></p>
-                        </div>
-                    @empty
-                        <p class="mt-3 text-base leading-6 text-muted">Belum ada. Setelah Anda melamar, perkembangannya tampil di sini.</p>
-                    @endforelse
-                    @if ($myApplications->isNotEmpty())
-                        <a href="{{ route('applications.index') }}" class="mt-4 inline-flex min-h-11 items-center font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Lihat semua lamaran</a>
-                    @endif
-                </aside>
-            </div>
-        @endif
-
         @include('publik._kategori')
+        @endunless
     </div>
 @endsection

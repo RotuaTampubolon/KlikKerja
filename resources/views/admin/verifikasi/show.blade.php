@@ -1,12 +1,7 @@
 <x-admin-layout title="Periksa Verifikasi">
     <section class="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-6">
-        <x-ui.page-header title="Periksa Verifikasi">
-            <a href="{{ route('admin.verifikasi.index') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke antrean</a>
-        </x-ui.page-header>
-
-        @error('keputusan')
-            <x-ui.alert class="mt-5" variant="danger">{{ $message }}</x-ui.alert>
-        @enderror
+        <a href="{{ route('admin.verifikasi.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Antrean verifikasi</a>
+        <x-ui.page-header title="Periksa Verifikasi" />
 
         <dl class="mt-5 grid gap-4 border-b border-line pb-5 sm:grid-cols-2">
             <div>
@@ -22,8 +17,8 @@
                 <dd class="mt-1 text-base font-medium">{{ $verification->user->role?->value === 'employer' ? 'Pemberi Kerja' : 'Pencari Kerja' }}</dd>
             </div>
             <div>
-                <dt class="text-sm text-muted">Nomor WhatsApp (sudah lolos OTP)</dt>
-                <dd class="mt-1 text-base font-medium">{{ $verification->phone_number }}</dd>
+                <dt class="text-sm text-muted">Nomor WhatsApp (diisi pengguna)</dt>
+                <dd class="mt-1 text-base font-medium">+{{ $verification->phone_number }}</dd>
             </div>
             <div>
                 <dt class="text-sm text-muted">Dikirim pada</dt>

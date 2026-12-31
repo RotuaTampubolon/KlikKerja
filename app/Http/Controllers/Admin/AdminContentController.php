@@ -15,8 +15,10 @@ class AdminContentController extends Controller
 {
     public function index(Request $request): View
     {
+        $jenis = is_string($request->query('type')) ? ContentType::tryFrom($request->query('type')) : null;
+
         $contents = Content::query()
-            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
+            ->when($jenis, fn ($q) => $q->where('type', $jenis->value))
             ->orderBy('type')
             ->orderBy('sort_order')
             ->paginate(15)

@@ -1,7 +1,7 @@
 {{-- Rincian lowongan. Dipakai di halaman publik dan pratinjau. Alamat lengkap sengaja tidak ditampilkan. --}}
 <x-category-cover :category="$job->category" class="h-40 w-full sm:h-56" />
 <div class="p-5 sm:p-9">
-<p class="text-base font-semibold text-brand">{{ $job->category->name }} di {{ $job->region->name }}</p>
+<p class="text-base font-semibold text-brand">{{ $job->category->name }} di {{ $job->region->label() }}</p>
 <{{ $tag ?? 'h1' }} class="mt-1 text-3xl font-bold sm:text-4xl">{{ $job->title }}</{{ $tag ?? 'h1' }}>
 
 <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -9,12 +9,12 @@
     <p class="text-base text-muted">Dibayar {{ mb_strtolower($job->payment_method->label()) }}, {{ mb_strtolower($job->payment_time->label()) }}</p>
 </div>
 
-<dl class="mt-8 grid grid-cols-2 gap-5 border-y border-line py-6">
+<dl class="mt-8 grid gap-5 sm:grid-cols-2 border-y border-line py-6">
     @foreach ([
-        ['calendar', 'Tanggal kerja', $job->workDateLabel()],
+        ['calendar', $job->wage_unit === \App\Enums\WageUnit::PerBulan ? 'Mulai kerja' : 'Tanggal kerja', $job->workDateLabel()],
         ['clock', 'Jam kerja', $job->workTimeLabel()],
         ['users', 'Dibutuhkan', $job->worker_count.' orang'],
-        ['briefcase', 'Jenis pekerjaan', $job->job_type->label()],
+        ['briefcase', 'Jenis pekerjaan', str($job->job_type->label())->lower()->ucfirst()],
     ] as [$ikon, $label, $nilai])
         <div class="flex items-start gap-3">
             <x-icon :name="$ikon" class="mt-0.5 text-brand" />

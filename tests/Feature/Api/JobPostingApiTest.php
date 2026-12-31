@@ -232,7 +232,7 @@ class JobPostingApiTest extends TestCase
         $job = $this->buatLowongan(['user_id' => $this->pemberi()->id]);
 
         // Jam selesai diperiksa terhadap jam mulai yang tersimpan (08:00).
-        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['end_time' => '07:00'])
+        $this->patchJson("/api/v1/my/jobs/{$job->id}", ['end_time' => '08:00'])
             ->assertUnprocessable()->assertJsonValidationErrors('end_time');
         $this->patchJson("/api/v1/my/jobs/{$job->id}", ['title' => ''])
             ->assertUnprocessable()->assertJsonValidationErrors('title');

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApplicationStatus;
 use App\Http\Requests\UpdateSeekerProfileRequest;
+use App\Models\Application;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,10 +24,16 @@ class ProfileController extends Controller
         $profile = $request->user()->seekerProfile()->firstOrCreate([]);
         $experiences = $profile->workExperiences()->orderByDesc('started_at')->get();
 
+        $lamaran = Application::where('seeker_profile_id', $profile->id);
+
         return view('profil.pencari', [
             'user' => $request->user(),
             'profile' => $profile,
             'experiences' => $experiences,
+            'angka' => [
+                'Lamaran dikirim' => $lamaran->count(),
+                'Diterima' => (clone $lamaran)->where('status', ApplicationStatus::Accepted->value)->count(),
+            ],
         ]);
     }
 

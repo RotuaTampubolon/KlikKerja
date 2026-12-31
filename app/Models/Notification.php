@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 class Notification extends Model
 {
     // read_at sengaja tidak di sini; controller mengisinya langsung.
-    protected $fillable = ['user_id', 'type', 'message', 'ref_type', 'ref_id']; // ASUMSI: nama kolom
+    protected $fillable = ['user_id', 'type', 'message', 'ref_type', 'ref_id'];
 
     protected function casts(): array
     {
@@ -35,6 +35,10 @@ class Notification extends Model
 
         if ($this->type === NotificationType::ModerationAction) {
             return route('job-postings.index');
+        }
+
+        if ($this->type === NotificationType::TicketUpdated) {
+            return route('support-tickets.show', $this->ref_id);
         }
 
         if ($this->ref_type !== 'application' || $this->ref_id === null) {

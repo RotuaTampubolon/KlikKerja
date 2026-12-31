@@ -2,37 +2,44 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\JobStatus;
+use App\Enums\ApplicationStatus;
 use App\Enums\JobType;
-use App\Enums\RegionType;
 use App\Http\Requests\JobPostingRequest;
 use App\Models\Category;
+use App\Models\ContactAccessLog;
 use App\Models\JobPosting;
 use App\Models\Region;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class JobPostingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $jobPostings = JobPosting::query()
             ->where('user_id', $request->user()->id)
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK, 'moderasiTerakhir'])
             ->withApplicantCounts()
             ->latest()
+            ->latest('id') // urutan tetap saat waktu pembuatannya sama
             ->paginate(10);
 
-        return view('job-postings.index', compact('jobPostings'));
+        $perluDikabari = $this->pekerjaPerluDikabari($request);
+
+        return response()
+            ->view('job-postings.index', compact('jobPostings', 'perluDikabari'))
+            ->withHeaders($perluDikabari->isEmpty() ? [] : ['Cache-Control' => 'no-store']); // nomor pekerja tidak boleh tersimpan di browser
     }
 
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
-        $regions = Region::orderBy('name')->get();
 
-        return view('job-postings.create', compact('categories', 'regions'));
+        return view('job-postings.create', compact('categories'));
     }
 
     public function preview(JobPostingRequest $request): View
@@ -51,21 +58,22 @@ class JobPostingController extends Controller
 
     public function publicIndex(Request $request): View
     {
+        // Isian seperti ?q[]=1 bukan dari formulir kita, jadi diabaikan.
+        $request->query->replace(array_filter($request->query(), 'is_string'));
+
         $jobPostings = JobPosting::query()
             ->publiclyVisible()
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK])
             ->saring($request->only(['q', 'category', 'region', 'job_type']))
             ->latest()
+            ->latest('id') // urutan tetap saat waktu pembuatannya sama
             ->paginate(12)
             ->withQueryString();
 
         return view('job-postings.public-index', [
             'jobPostings' => $jobPostings,
             'categories' => Category::orderBy('name')->get(),
-            // Dikelompokkan per tingkat, karena daftar datar ratusan wilayah sulit dicari.
-            'regionGroups' => Region::orderBy('name')->get()
-                ->sortBy(fn (Region $region) => array_search($region->type, RegionType::cases(), true))
-                ->groupBy(fn (Region $region) => $region->type->label()),
+            'provinces' => Region::perProvinsi(),
             'appliedJobIds' => $request->user()?->appliedJobIds() ?? [],
             'jobTypes' => JobType::cases(),
         ]);
@@ -73,10 +81,7 @@ class JobPostingController extends Controller
 
     public function publicShow(Request $request, JobPosting $job): View
     {
-        abort_unless(
-            $job->status === JobStatus::Active && ! $job->is_hidden,
-            404
-        );
+        abort_unless($job->bisaDilihatPublik(), 404);
 
         $job->load(['category', 'region', 'user.employerProfile']);
 
@@ -90,6 +95,7 @@ class JobPostingController extends Controller
 
         return view('job-postings.public-show', [
             'job' => $job,
+            'wilayahPemberi' => Region::find($job->user->employerProfile?->region_id),
             'myApplication' => $profile
                 ? $job->applications()->where('seeker_profile_id', $profile->id)->first()
                 : null,
@@ -110,21 +116,26 @@ class JobPostingController extends Controller
         $this->authorizeOwnership($request, $jobPosting);
 
         $categories = Category::orderBy('name')->get();
-        $regions = Region::orderBy('name')->get();
 
         return view(
             'job-postings.edit',
-            compact('jobPosting', 'categories', 'regions')
+            [
+                'jobPosting' => $jobPosting,
+                'categories' => $categories,
+                'terkunci' => $jobPosting->applications()->exists(),
+            ]
         );
     }
 
     public function update(JobPostingRequest $request, JobPosting $jobPosting): RedirectResponse
     {
+        $sebelum = $this->jadwalDanAlamat($jobPosting);
         $jobPosting->ubahIsi($request->validated());
 
         return redirect()
             ->route('job-postings.index')
-            ->with('success', 'Lowongan berhasil diperbarui.');
+            ->with('success', 'Lowongan berhasil diperbarui.')
+            ->with('jadwal_berubah', $sebelum !== $this->jadwalDanAlamat($jobPosting) ? $jobPosting->id : null);
     }
 
     // Berhenti menerima lamaran. Pelamar yang sudah masuk tetap bisa diputuskan.
@@ -135,6 +146,39 @@ class JobPostingController extends Controller
         return $jobPosting->tutup()
             ? redirect()->route('job-postings.index')->with('success', 'Lowongan ditutup.')
             : redirect()->route('job-postings.index')->withErrors(['status' => 'Hanya lowongan aktif yang dapat ditutup.']);
+    }
+
+    // Disamakan bentuknya: database menyimpan detik, dan browser mengirim baris baru sebagai \r\n.
+    private function jadwalDanAlamat(JobPosting $job): array
+    {
+        return [
+            substr((string) $job->work_date, 0, 10),
+            substr((string) $job->start_time, 0, 5),
+            substr((string) $job->end_time, 0, 5),
+            (int) $job->region_id,
+            str_replace("\r\n", "\n", $job->location_detail),
+        ];
+    }
+
+    // Lamaran yang sudah diterima di lowongan yang jadwal atau alamatnya baru saja diubah.
+    // Aturannya sama dengan ContactController: akses diperiksa dan setiap nomor yang tampil dicatat.
+    private function pekerjaPerluDikabari(Request $request): Collection
+    {
+        $job = JobPosting::where('user_id', $request->user()->id)->find($request->session()->get('jadwal_berubah'));
+
+        if ($job === null) {
+            return collect();
+        }
+
+        return $job->applications()
+            ->where('status', ApplicationStatus::Accepted->value)
+            ->with(['seekerProfile.user', 'job.region'])
+            ->get()
+            ->filter(fn ($lamaran) => Gate::allows('openContact', $lamaran))
+            ->each(fn ($lamaran) => ContactAccessLog::create([
+                'application_id' => $lamaran->id,
+                'user_id' => $request->user()->id,
+            ]));
     }
 
     private function authorizeOwnership(

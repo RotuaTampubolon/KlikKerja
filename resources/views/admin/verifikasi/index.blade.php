@@ -1,12 +1,7 @@
 <x-admin-layout title="Antrean Verifikasi">
     <section>
-        <x-ui.page-header title="Antrean Verifikasi">
-            <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center rounded-control px-2 text-base font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Kembali ke dashboard</a>
-        </x-ui.page-header>
-
-        @if (session('status'))
-            <x-ui.alert class="mt-5" variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
+        <a href="{{ route('admin.dashboard') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Dashboard</a>
+        <x-ui.page-header title="Antrean Verifikasi" />
 
         <nav class="mt-5 flex flex-wrap gap-2" aria-label="Filter status">
             @foreach ($tab as $kode => $label)

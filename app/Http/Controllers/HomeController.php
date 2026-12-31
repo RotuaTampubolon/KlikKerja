@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ContentType;
-use App\Enums\RegionType;
 use App\Enums\Role;
 use App\Models\Application;
 use App\Models\Category;
@@ -24,8 +23,9 @@ class HomeController extends Controller
         $banners = Content::active()->where('type', ContentType::Banner->value)->orderBy('sort_order')->get();
 
         $latestJobs = JobPosting::publiclyVisible()
-            ->with(['category', 'region'])
+            ->with(['category', Region::DENGAN_INDUK])
             ->latest()
+            ->latest('id')
             ->limit(self::JUMLAH_KARTU)
             ->get();
 
@@ -34,9 +34,7 @@ class HomeController extends Controller
                 'banners' => $banners,
                 'categories' => Category::orderBy('name')->get(),
                 'latestJobs' => $latestJobs,
-                'regionGroups' => Region::orderBy('name')->get()
-                    ->sortBy(fn (Region $region) => array_search($region->type, RegionType::cases(), true))
-                    ->groupBy(fn (Region $region) => $region->type->label()),
+                'provinces' => Region::perProvinsi(),
             ]);
         }
 
@@ -45,21 +43,17 @@ class HomeController extends Controller
             'banners' => $banners,
             'categories' => Category::orderBy('name')->get(),
             'latestJobs' => $latestJobs,
-            'soonJobs' => JobPosting::publiclyVisible()
-                ->with(['category', 'region'])
-                ->whereDate('work_date', '>=', today())
-                ->orderBy('work_date')
-                ->limit(4)
-                ->get(),
             'myApplications' => $user->seekerProfile
                 ? Application::where('seeker_profile_id', $user->seekerProfile->id)->with('job')->latest()->limit(3)->get()
                 : collect(),
             'appliedJobIds' => $user->appliedJobIds(),
             'myJobs' => $user->role === Role::Employer
                 ? JobPosting::where('user_id', $user->id)
-                    ->with(['category', 'region'])
+                    ->with(['category', Region::DENGAN_INDUK])
                     ->withApplicantCounts()
+                    ->orderByDesc('new_applications_count') // yang menunggu jawaban tampil lebih dulu
                     ->latest()
+                    ->latest('id')
                     ->limit(self::JUMLAH_KARTU)
                     ->get()
                 : collect(),

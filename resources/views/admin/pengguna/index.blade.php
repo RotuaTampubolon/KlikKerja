@@ -13,7 +13,8 @@
             />
             <x-ui.select id="tampilan" name="tampilan" label="Tampilan">
                 <option value="">Semua</option>
-                <option value="hapus" @selected($mintaDihapus)>Minta dihapus</option>
+                <option value="hapus" @selected($tampilan === 'hapus')>Minta dihapus</option>
+                <option value="dibatasi" @selected($tampilan === 'dibatasi')>Diblokir atau ditangguhkan</option>
             </x-ui.select>
             <x-ui.button type="submit" class="w-full sm:w-fit">Cari</x-ui.button>
         </form>
@@ -35,6 +36,9 @@
                             <tr>
                                 <td class="break-words py-3 pr-3 font-medium">
                                     {{ $user->name }}
+                                    @if ($dibatasi->contains($user->id))
+                                        <x-ui.badge variant="warning">Akun dibatasi</x-ui.badge>
+                                    @endif
                                     @if ($user->deletion_requested_at)
                                         <x-ui.badge variant="danger">Minta dihapus</x-ui.badge>
                                     @endif
@@ -62,6 +66,9 @@
                             <p class="text-base">{{ $user->role?->label() ?? 'Belum memilih' }}</p>
                             <div class="flex flex-wrap gap-2">
                                 <x-verification-badge :status="$user->verification_status" />
+                                @if ($dibatasi->contains($user->id))
+                                    <x-ui.badge variant="warning">Akun dibatasi</x-ui.badge>
+                                @endif
                                 @if ($user->deletion_requested_at)
                                     <x-ui.badge variant="danger">Minta dihapus</x-ui.badge>
                                 @endif

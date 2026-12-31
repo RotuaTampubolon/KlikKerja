@@ -5,23 +5,26 @@ namespace App\Http\Requests;
 use App\Rules\NomorSeluler;
 use Illuminate\Foundation\Http\FormRequest;
 
-// Validasi permintaan kirim OTP.
-class SendOtpRequest extends FormRequest
+// Validasi nomor WhatsApp. Dipakai halaman verifikasi dan Pengaturan.
+class WhatsAppNumberRequest extends FormRequest
 {
-    // Kalau validasi gagal, kembali ke halaman verifikasi (bukan "halaman sebelumnya" yang bisa tidak pasti).
-    protected $redirectRoute = 'verifikasi.show';
-
     // Akses sudah dijaga middleware auth, role.chosen, dan not.blocked di route.
     public function authorize(): bool
     {
         return true;
     }
 
+    // Kalau validasi gagal, kembali ke halaman asal formulirnya.
+    protected function getRedirectUrl(): string
+    {
+        return route($this->routeIs('settings.*') ? 'settings.show' : 'verifikasi.show');
+    }
+
     public function rules(): array
     {
         return [
             // 'bail' = berhenti di aturan pertama yang gagal, supaya NomorSeluler tidak menerima data aneh.
-            'nomor' => ['bail', 'required', 'string', 'max:30', new NomorSeluler()],
+            'nomor' => ['bail', 'required', 'string', 'max:30', new NomorSeluler],
         ];
     }
 

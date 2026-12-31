@@ -3,27 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Enums\VerificationStatus;
-use App\Http\Requests\SendNewWhatsAppOtpRequest;
+use App\Http\Requests\WhatsAppNumberRequest;
 use App\Services\AuditLogger;
-use App\Services\Otp\OtpDitolakException;
-use App\Services\Otp\OtpGagalTerkirimException;
-use App\Services\Otp\OtpService;
+use App\Services\WhatsAppNumberService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Mengganti nomor WhatsApp dari Pengaturan. Nomor baru wajib lolos OTP.
+// Mengganti nomor WhatsApp dari Pengaturan.
 class WhatsAppChangeController extends Controller
 {
-    private const SESI = 'pengaturan.nomor_baru';
-
-    public function __construct(private OtpService $otp)
-    {
-    }
-
-    // POST /pengaturan/whatsapp: kirim kode ke nomor baru.
-    public function send(SendNewWhatsAppOtpRequest $request): RedirectResponse
+    // POST /pengaturan/whatsapp
+    public function update(WhatsAppNumberRequest $request, WhatsAppNumberService $layanan): RedirectResponse
     {
         $user = $request->user();
 
@@ -32,62 +23,28 @@ class WhatsAppChangeController extends Controller
             return redirect()->route('verifikasi.show');
         }
 
-        try {
-            $permintaan = $this->otp->kirim($user, $request->validated('nomor'));
-        } catch (OtpDitolakException $e) {
-            return $this->gagal($e->getMessage());
-        } catch (OtpGagalTerkirimException $e) {
-            report($e);
-
-            return $this->gagal(OtpGagalTerkirimException::PESAN_PENGGUNA);
-        }
-
-        $request->session()->put(self::SESI, $permintaan->phone_number);
-
-        return redirect()->route('settings.show')->with('status', 'Kode telah dikirim ke nomor WhatsApp baru Anda.');
-    }
-
-    // POST /pengaturan/whatsapp/cek: periksa kode, lalu simpan nomor baru.
-    public function confirm(Request $request): RedirectResponse
-    {
-        // Nomor diambil dari sesi, bukan dari form: hanya nomor yang barusan dikirimi kode yang bisa disimpan.
-        $nomor = $request->session()->get(self::SESI);
+        $nomor = $layanan->yangBolehDipakai($user, $request->validated('nomor'));
 
         if ($nomor === null) {
-            return $this->gagal('Minta kode untuk nomor baru terlebih dahulu.');
+            return $this->ditolak();
         }
 
-        $data = $request->validate(['kode' => ['required', 'digits:6']], [
-            'kode.required' => 'Kode verifikasi wajib diisi.',
-            'kode.digits' => 'Kode verifikasi harus terdiri dari 6 angka.',
-        ]);
-
-        $user = $request->user();
-
         try {
-            $this->otp->cek($user, $nomor, $data['kode']);
-
             DB::transaction(function () use ($user, $nomor) {
                 $lama = $user->whatsapp_number;
                 $user->forceFill(['whatsapp_number' => $nomor])->save();
                 AuditLogger::log($user, 'user.whatsapp_changed', $user, ['dari' => $lama, 'ke' => $nomor]);
             });
-        } catch (OtpDitolakException $e) {
-            return $this->gagal($e->getMessage());
         } catch (UniqueConstraintViolationException) {
-            // Nomor keburu disahkan untuk akun lain sejak kode dikirim.
-            $request->session()->forget(self::SESI);
-
-            return $this->gagal('Nomor ini tidak dapat digunakan. Gunakan nomor WhatsApp lain.');
+            // Nomor keburu disahkan untuk akun lain di antara pemeriksaan dan penyimpanan.
+            return $this->ditolak();
         }
-
-        $request->session()->forget(self::SESI);
 
         return redirect()->route('settings.show')->with('status', 'Nomor WhatsApp berhasil diganti.');
     }
 
-    private function gagal(string $pesan): RedirectResponse
+    private function ditolak(): RedirectResponse
     {
-        return redirect()->route('settings.show')->withErrors(['whatsapp' => $pesan]);
+        return redirect()->route('settings.show')->withErrors(['whatsapp' => WhatsAppNumberService::PESAN_DITOLAK]);
     }
 }

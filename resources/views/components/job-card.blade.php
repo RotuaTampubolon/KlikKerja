@@ -11,8 +11,8 @@
             </h3>
             <p class="mt-1 text-sm font-semibold text-brand">{{ $job->category->name }}, {{ mb_strtolower($job->job_type->label()) }}</p>
             <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                <li class="flex items-center gap-1.5"><x-icon name="pin" class="size-4" />{{ $job->region->name }}</li>
-                <li class="flex items-center gap-1.5"><x-icon name="calendar" class="size-4" />{{ $job->workDateLabel() }}, {{ $job->workTimeLabel() }}</li>
+                <li class="flex items-center gap-1.5"><x-icon name="pin" class="size-4" />{{ $job->region->label() }}</li>
+                <li class="flex items-center gap-1.5"><x-icon name="calendar" class="size-4" /><span>{{ $job->workDateLabel() }}, <span class="whitespace-nowrap">{{ $job->workTimeLabel() }}</span></span></li>
                 <li class="flex items-center gap-1.5"><x-icon name="users" class="size-4" />Butuh {{ $job->worker_count }} orang</li>
             </ul>
         </div>
