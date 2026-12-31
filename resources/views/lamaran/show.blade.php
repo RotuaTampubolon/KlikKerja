@@ -12,6 +12,14 @@
     <main class="w-full mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <a href="{{ route('applications.index') }}" class="inline-flex min-h-11 items-center gap-1 rounded-control pr-2 text-base font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><x-icon name="left" />Lamaran Saya</a>
 
+        @if (session('success'))
+            <x-ui.alert variant="success">{{ session('success') }}</x-ui.alert>
+        @endif
+
+        @if ($errors->any())
+            <x-ui.alert variant="danger">{{ $errors->first() }}</x-ui.alert>
+        @endif
+
         <article class="overflow-hidden rounded-card bg-surface shadow-soft">
             <x-category-cover :category="$application->job?->category" class="aspect-[4/1] w-full" />
             <div class="p-5 sm:p-8">
@@ -93,6 +101,9 @@
                     <p class="mt-1 max-w-prose whitespace-pre-line wrap-anywhere text-base leading-7">{{ $job->requirements }}</p>
                 @endif
             </section>
+
+            {{-- Halaman lowongannya hilang setelah ditutup, jadi laporan juga bisa dikirim dari sini. --}}
+            @include('job-postings._laporkan')
         @endif
     </main>
 

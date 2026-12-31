@@ -17,7 +17,7 @@ class Application extends Model
 
     public function job(): BelongsTo
     {
-        return $this->belongsTo(JobPosting::class, 'job_id'); // ASUMSI: model Doy bernama JobPosting
+        return $this->belongsTo(JobPosting::class, 'job_id');
     }
 
     public function seekerProfile(): BelongsTo

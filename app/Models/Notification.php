@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 class Notification extends Model
 {
     // read_at sengaja tidak di sini; controller mengisinya langsung.
-    protected $fillable = ['user_id', 'type', 'message', 'ref_type', 'ref_id']; // ASUMSI: nama kolom
+    protected $fillable = ['user_id', 'type', 'message', 'ref_type', 'ref_id'];
 
     protected function casts(): array
     {

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Verification;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Throwable;
 
 // Mengatur keputusan Admin atas pengajuan verifikasi identitas (setujui atau tolak).
@@ -100,7 +101,7 @@ class AdminVerificationService
         $this->beritahu(
             $diputuskan->user,
             $diputuskan,
-            "Verifikasi identitas Anda ditolak. Alasan: {$alasan} Silakan unggah ulang dokumen Anda."
+            'Verifikasi identitas Anda ditolak. Alasan: '.Str::finish($alasan, '.').' Silakan unggah ulang dokumen Anda.'
         );
     }
 

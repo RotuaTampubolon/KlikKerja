@@ -4,6 +4,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\URL;
 use App\Http\Middleware\EnsureIdentityVerified;
 use App\Http\Middleware\EnsureNotBlocked;
 use App\Http\Middleware\EnsureRole;
@@ -49,4 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Tautan verifikasi email yang asli tetapi kedaluwarsa (tautan palsu tetap 403). Tombol kirim ulang muncul di halaman Masuk setelah mencoba masuk.
+        $exceptions->render(fn (InvalidSignatureException $e, Request $request) => $request->routeIs('verification.verify') && URL::hasCorrectSignature($request)
+            ? redirect()->route('login')->withErrors([
+                'email' => 'Tautan verifikasi sudah kedaluwarsa. Masuk dengan email dan kata sandi Anda untuk meminta tautan baru.',
+            ])
+            : null);
     })->create();

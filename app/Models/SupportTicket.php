@@ -14,7 +14,7 @@ class SupportTicket extends Model
         'message',
         'admin_reply',
         'status',
-        'assigned_to',   // <- baru
+        'assigned_to',
     ];
 
     protected function casts(): array
@@ -29,7 +29,6 @@ class SupportTicket extends Model
         return $this->belongsTo(User::class);
     }
 
-    // <- baru
     public function assignedAdmin(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'assigned_to');

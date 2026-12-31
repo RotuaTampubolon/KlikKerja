@@ -53,7 +53,7 @@
             <ul class="list-disc space-y-2 pl-5">
                 <li>Jangan membayar biaya apa pun untuk mendapatkan pekerjaan. Pencari kerja tidak dikenakan biaya di KlikKerja.</li>
                 <li>Beri tahu keluarga atau orang tepercaya mengenai lokasi dan jadwal kerja Anda.</li>
-                <li>Laporkan lowongan atau profil yang mencurigakan.</li>
+                <li>Laporkan lowongan yang mencurigakan.</li>
                 <li>Lowongan yang melibatkan pekerja anak, eksploitasi, atau pekerjaan berbahaya tanpa perlindungan dilarang.</li>
             </ul>
         </x-ui.alert>
